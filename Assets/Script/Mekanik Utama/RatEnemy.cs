@@ -3,7 +3,8 @@ using UnityEngine;
 
 /// <summary>
 /// Tikus pembawa wabah. Ia mencari area yang SUDAH bersih lalu mengotorinya lagi.
-/// Kabur jika Player mendekat, dan bisa dipukul (Spasi) agar pingsan sementara.
+/// Berjalan memutari tembok (butuh GridPathfinder2D di scene; tanpa itu ia berjalan lurus).
+/// Kabur jika Player mendekat dan terlihat, dan bisa dipukul (Spasi) agar pingsan.
 /// Bisa dipakai juga untuk lalat: kecepatan tinggi, waktu mengotori singkat, penalti kecil.
 /// </summary>
 public class RatEnemy : MonoBehaviour
@@ -19,13 +20,16 @@ public class RatEnemy : MonoBehaviour
     [SerializeField] private bool flipWithDirection = true;
 
     [Header("Perilaku")]
-    [Tooltip("Tikus kabur jika Player lebih dekat dari jarak ini")]
+    [Tooltip("Tikus kabur jika Player lebih dekat dari jarak ini (dan terlihat)")]
     [SerializeField, Min(0f)] private float fleeRadius = 2f;
-    [SerializeField, Min(0f)] private float fleeDuration = 1.2f;
+    [SerializeField, Min(0f)] private float fleeDuration = 1.5f;
+    [SerializeField, Min(0f)] private float fleeDistance = 4f;
     [Tooltip("Jeda sebelum tikus mencari area bersih berikutnya")]
     [SerializeField, Min(0.5f)] private float huntInterval = 6f;
 
     [Header("Menyebarkan Wabah")]
+    [Tooltip("Jarak maksimal ke area agar bisa mengotorinya")]
+    [SerializeField, Min(0.1f)] private float contaminateReach = 1f;
     [SerializeField, Min(0f)] private float contaminateTime = 1.5f;
     [SerializeField, Min(0f)] private float localPenalty = 6f;
     [SerializeField, Min(0f)] private float globalPenalty = 1f;
@@ -37,14 +41,19 @@ public class RatEnemy : MonoBehaviour
     private State state = State.Idle;
     private float timer;
     private float huntTimer;
+    private float wanderPause;
 
     private Vector3 home;
-    private Vector3 wanderPoint;
-    private float wanderPause;
+
+    private readonly List<Vector3> path = new List<Vector3>();
+    private int pathIndex;
+
+    private readonly List<SweepableArea> candidates = new List<SweepableArea>();
 
     private SweepableArea target;
     private Transform player;
     private ContaminationGaugeManager manager;
+    private GridPathfinder2D pathfinder;
 
     private SpriteRenderer sr;
     private Color baseColor = Color.white;
@@ -77,6 +86,17 @@ public class RatEnemy : MonoBehaviour
 
         manager = FindAnyObjectByType<ContaminationGaugeManager>();
 
+        pathfinder = GridPathfinder2D.Instance;
+
+        if (pathfinder == null)
+        {
+            Debug.LogWarning(
+                "[RatEnemy] GridPathfinder2D tidak ditemukan di scene. " +
+                "Tikus akan berjalan lurus dan menembus tembok.",
+                this
+            );
+        }
+
         huntTimer = Random.Range(huntInterval * 0.5f, huntInterval);
 
         PickWanderPoint();
@@ -103,20 +123,19 @@ public class RatEnemy : MonoBehaviour
 
     private void UpdateIdle(float dt)
     {
+        // Tunggu sampai peta selesai dipindai.
+        if (pathfinder != null && !pathfinder.IsReady)
+            return;
+
         // Berkeliaran santai di sekitar titik awal.
         if (wanderPause > 0f)
         {
             wanderPause -= dt;
         }
-        else
+        else if (FollowPath(moveSpeed * 0.5f, dt))
         {
-            MoveTowards(wanderPoint, moveSpeed * 0.5f, dt);
-
-            if (Distance(transform.position, wanderPoint) < 0.1f)
-            {
-                wanderPause = Random.Range(0.5f, 2f);
-                PickWanderPoint();
-            }
+            wanderPause = Random.Range(0.5f, 2f);
+            PickWanderPoint();
         }
 
         huntTimer -= dt;
@@ -124,7 +143,7 @@ public class RatEnemy : MonoBehaviour
         if (huntTimer <= 0f)
         {
             if (!TryStartHunt())
-                huntTimer = 2f; // belum ada area bersih, coba lagi nanti.
+                huntTimer = 2f; // belum ada area bersih yang terjangkau.
         }
     }
 
@@ -142,14 +161,19 @@ public class RatEnemy : MonoBehaviour
             return;
         }
 
-        Vector3 goal = target.transform.position;
-
-        MoveTowards(goal, moveSpeed, dt);
-
-        if (Distance(transform.position, goal) < 0.25f)
+        if (FollowPath(moveSpeed, dt))
         {
-            state = State.Contaminating;
-            timer = contaminateTime;
+            if (Distance(transform.position, target.transform.position)
+                <= contaminateReach)
+            {
+                state = State.Contaminating;
+                timer = contaminateTime;
+            }
+            else
+            {
+                // Area tidak terjangkau sepenuhnya, coba lagi nanti.
+                ResetToIdle(3f);
+            }
         }
     }
 
@@ -174,7 +198,9 @@ public class RatEnemy : MonoBehaviour
         if (sr != null)
         {
             float blink = 0.5f + 0.5f * Mathf.Sin(Time.time * 18f);
-            sr.color = Color.Lerp(baseColor, new Color(0.6f, 1f, 0.4f, 1f), blink);
+
+            sr.color = Color.Lerp(
+                baseColor, new Color(0.6f, 1f, 0.4f, 1f), blink);
         }
 
         if (timer <= 0f)
@@ -189,22 +215,11 @@ public class RatEnemy : MonoBehaviour
 
     private void UpdateFleeing(float dt)
     {
-        Vector2 away = player != null
-            ? (Vector2)(transform.position - player.position)
-            : Random.insideUnitCircle;
-
-        if (away.sqrMagnitude < 0.0001f)
-            away = Vector2.up;
-
-        away.Normalize();
-
-        Vector3 goal = transform.position + (Vector3)(away * 2f);
-
-        MoveTowards(goal, fleeSpeed, dt);
-
         timer -= dt;
 
-        if (timer <= 0f)
+        bool arrived = FollowPath(fleeSpeed, dt);
+
+        if (arrived || timer <= 0f)
             ResetToIdle(huntInterval * 0.5f);
     }
 
@@ -226,8 +241,7 @@ public class RatEnemy : MonoBehaviour
 
     private bool TryStartHunt()
     {
-        SweepableArea best = null;
-        float bestDistance = float.MaxValue;
+        candidates.Clear();
 
         foreach (SweepableArea area in SweepableArea.All)
         {
@@ -237,22 +251,34 @@ public class RatEnemy : MonoBehaviour
             if (IsTargetedByOtherRat(area))
                 continue;
 
-            float d = Distance(transform.position, area.transform.position);
+            candidates.Add(area);
+        }
 
-            if (d < bestDistance)
+        if (candidates.Count == 0)
+            return false;
+
+        // Urutkan dari yang terdekat.
+        Vector3 pos = transform.position;
+
+        candidates.Sort((a, b) =>
+            Distance(pos, a.transform.position)
+                .CompareTo(Distance(pos, b.transform.position)));
+
+        // Coba beberapa area terdekat sampai ada yang bisa dicapai.
+        int attempts = Mathf.Min(3, candidates.Count);
+
+        for (int i = 0; i < attempts; i++)
+        {
+            if (SetDestination(candidates[i].transform.position))
             {
-                bestDistance = d;
-                best = area;
+                target = candidates[i];
+                state = State.Hunting;
+
+                return true;
             }
         }
 
-        if (best == null)
-            return false;
-
-        target = best;
-        state = State.Hunting;
-
-        return true;
+        return false;
     }
 
     private bool IsTargetedByOtherRat(SweepableArea area)
@@ -273,22 +299,51 @@ public class RatEnemy : MonoBehaviour
         timer = fleeDuration;
 
         RestoreColor();
+
+        Vector3 threat = player != null ? player.position : transform.position;
+
+        Vector3 goal;
+
+        if (pathfinder != null)
+        {
+            goal = pathfinder.FindFleePoint(
+                transform.position, threat, fleeDistance);
+        }
+        else
+        {
+            Vector2 away = (Vector2)(transform.position - threat);
+
+            if (away.sqrMagnitude < 0.0001f)
+                away = Random.insideUnitCircle;
+
+            goal = transform.position + (Vector3)(away.normalized * fleeDistance);
+        }
+
+        SetDestination(goal);
     }
 
     // Dipanggil PlayerBroomSwing saat Player memukul.
     public void Stun(Vector2 hitOrigin)
     {
-        Vector2 direction =
-            (Vector2)transform.position - hitOrigin;
+        Vector2 direction = (Vector2)transform.position - hitOrigin;
 
         if (direction.sqrMagnitude < 0.0001f)
             direction = Vector2.up;
 
         direction.Normalize();
 
-        transform.position += (Vector3)(direction * knockbackDistance);
+        Vector3 desired =
+            transform.position + (Vector3)(direction * knockbackDistance);
+
+        // Terpental, tetapi tidak menembus tembok.
+        transform.position = pathfinder != null
+            ? pathfinder.SafePoint(transform.position, desired)
+            : desired;
 
         target = null;
+        path.Clear();
+        pathIndex = 0;
+
         state = State.Stunned;
         timer = stunDuration;
 
@@ -308,20 +363,65 @@ public class RatEnemy : MonoBehaviour
 
 
     // =====================================
+    // PATHFINDING
+    // =====================================
+
+    // Susun jalur ke 'goal'. False jika tidak ada jalur.
+    private bool SetDestination(Vector3 goal)
+    {
+        path.Clear();
+        pathIndex = 0;
+
+        if (pathfinder == null)
+        {
+            path.Add(goal); // tanpa pathfinder: jalan lurus.
+            return true;
+        }
+
+        return pathfinder.FindPath(transform.position, goal, path);
+    }
+
+    // Ikuti jalur. True jika sudah sampai di titik terakhir.
+    private bool FollowPath(float speed, float dt)
+    {
+        if (pathIndex >= path.Count)
+            return true;
+
+        Vector3 waypoint = path[pathIndex];
+
+        MoveTowards(waypoint, speed, dt);
+
+        if (Distance(transform.position, waypoint) < 0.08f)
+            pathIndex++;
+
+        return pathIndex >= path.Count;
+    }
+
+    private void PickWanderPoint()
+    {
+        Vector3 goal = pathfinder != null
+            ? pathfinder.RandomWalkablePoint(home, wanderRadius)
+            : home + (Vector3)(Random.insideUnitCircle * wanderRadius);
+
+        SetDestination(goal);
+    }
+
+
+    // =====================================
     // HELPER
     // =====================================
 
     private bool PlayerTooClose()
     {
-        return player != null &&
-            Distance(transform.position, player.position) < fleeRadius;
-    }
+        if (player == null)
+            return false;
 
-    private void PickWanderPoint()
-    {
-        Vector2 offset = Random.insideUnitCircle * wanderRadius;
+        if (Distance(transform.position, player.position) >= fleeRadius)
+            return false;
 
-        wanderPoint = home + (Vector3)offset;
+        // Tembok menghalangi pandangan: tikus tidak "melihat" Player di balik tembok.
+        return pathfinder == null ||
+            pathfinder.HasLineOfSight(transform.position, player.position);
     }
 
     private void MoveTowards(Vector3 goal, float speed, float dt)
@@ -358,5 +458,16 @@ public class RatEnemy : MonoBehaviour
     {
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, fleeRadius);
+
+        // Jalur yang sedang ditempuh.
+        Gizmos.color = Color.cyan;
+
+        Vector3 previous = transform.position;
+
+        for (int i = pathIndex; i < path.Count; i++)
+        {
+            Gizmos.DrawLine(previous, path[i]);
+            previous = path[i];
+        }
     }
 }

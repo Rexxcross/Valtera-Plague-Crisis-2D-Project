@@ -46,18 +46,38 @@ public class PlagueWaveEvent : MonoBehaviour
 
         while (manager == null || !manager.IsGameOver)
         {
-            // 1. Peringatan.
-            yield return ShowBanner("GELOMBANG WABAH! BERSIAPLAH...", warningTime);
+            yield return RunWave();
 
-            // 2. Serangan.
-            ApplyWave();
-
-            yield return ShowBanner("WABAH MENYEBAR!", 2f);
-
-            // 3. Jeda sampai gelombang berikutnya.
+            // Jeda sampai gelombang berikutnya.
             yield return new WaitForSeconds(
                 Random.Range(intervalRange.x, intervalRange.y));
         }
+    }
+
+    // Satu gelombang penuh: peringatan, serangan, lalu pesan penutup.
+    private IEnumerator RunWave()
+    {
+        // 1. Peringatan.
+        yield return ShowBanner("GELOMBANG WABAH! BERSIAPLAH...", warningTime);
+
+        // 2. Serangan.
+        ApplyWave();
+
+        yield return ShowBanner("WABAH MENYEBAR!", 2f);
+    }
+
+    // UNTUK TESTING: saat Play, klik kanan judul komponen ini di Inspector
+    // lalu pilih "Picu Gelombang Sekarang".
+    [ContextMenu("Picu Gelombang Sekarang")]
+    public void TriggerNow()
+    {
+        if (!Application.isPlaying)
+        {
+            Debug.LogWarning("[Wave] Jalankan permainan (Play) dulu.");
+            return;
+        }
+
+        StartCoroutine(RunWave());
     }
 
     private void ApplyWave()
@@ -86,6 +106,12 @@ public class PlagueWaveEvent : MonoBehaviour
 
         for (int i = 0; i < count; i++)
             cleaned[i].Recontaminate();
+
+        Debug.Log(
+            "[Wave] Gelombang menyerang: " + count +
+            " area dikotori lagi (area bersih sebelumnya: " +
+            cleaned.Count + ")."
+        );
 
         if (manager != null)
             manager.AddContamination(localPenalty, globalPenalty);
