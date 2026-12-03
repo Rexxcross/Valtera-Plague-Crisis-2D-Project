@@ -25,6 +25,9 @@ public class PlayerSweep : MonoBehaviour
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip cleaningSFX;
 
+    [Tooltip("AudioSource terpisah dengan klip suara sapu dan Loop aktif")]
+    [SerializeField] private AudioSource sweepLoopSource;
+
     [Header("Sector Completion")]
     [SerializeField] private GameObject sectorCompletePanel;
     [SerializeField] private TMP_Text victoryStatsText;
@@ -134,7 +137,7 @@ public class PlayerSweep : MonoBehaviour
                     // Kurangi contamination gauge.
                     if (contaminationManager != null)
                     {
-                        contaminationManager.RegisterCleaningSuccess();
+                        contaminationManager.RegisterCleaningSuccess(area.RewardMultiplier);
                     }
 
                     currentArea = null;
@@ -172,6 +175,7 @@ public class PlayerSweep : MonoBehaviour
         }
 
         UpdateInteractionUI(holdingE);
+        UpdateSweepLoop(holdingE);
     }
 
 
@@ -289,6 +293,7 @@ public class PlayerSweep : MonoBehaviour
 
     private void HidePrompt()
     {
+        UpdateSweepLoop(false);
         SetActive(promptRoot, false);
         SetActive(interactionText, false);
         SetActive(sweepSlider, false);
@@ -307,6 +312,18 @@ public class PlayerSweep : MonoBehaviour
     // =====================================
     // UPDATE PROGRESS TEXT
     // =====================================
+
+    // Suara menyapu berulang selama E ditahan di dekat debu.
+    private void UpdateSweepLoop(bool sweeping)
+    {
+        if (sweepLoopSource == null)
+            return;
+
+        if (sweeping && !sweepLoopSource.isPlaying)
+            sweepLoopSource.Play();
+        else if (!sweeping && sweepLoopSource.isPlaying)
+            sweepLoopSource.Stop();
+    }
 
     private void UpdateProgressText()
     {
@@ -354,6 +371,16 @@ public class PlayerSweep : MonoBehaviour
             GameProgress.SaveStars(
                 sceneName,
                 contaminationManager.CalculateStars());
+
+            // Catatan untuk playtest: salin baris ini ke spreadsheet.
+            Debug.Log(
+                "[Playtest] " + sceneName +
+                " | waktu " + contaminationManager.ElapsedTime.ToString("0") + "s" +
+                " | bintang " + contaminationManager.CalculateStars() + "/3" +
+                " | pernah kritis: " + contaminationManager.ReachedCritical +
+                " | global " + contaminationManager.GlobalValue.ToString("0") + "%" +
+                " | lokal " + contaminationManager.LocalValue.ToString("0") + "%" +
+                " | kotoran bersih " + contaminationManager.CleanCount);
         }
 
         HidePrompt();

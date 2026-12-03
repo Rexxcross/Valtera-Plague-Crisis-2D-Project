@@ -191,6 +191,30 @@ public static class ValteraUIBuilder
         beP.SetActive(false);
         vP.SetActive(false);
 
+        // ================= PETUNJUK TUTORIAL & KARTU INTRO =================
+        var hint = BorderPanel(cv, "HintPanel", Border, PanelFill, 3f);
+        Anchor(hint.outer, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(1000f, 76f));
+        var hintText = Txt(hint.inner, "Text", "", 28, Parchment, TextAlignmentOptions.Center, FontStyles.Bold, C, C, Vector2.zero, new Vector2(970f, 64f));
+        var hintGroup = hint.outer.gameObject.AddComponent<CanvasGroup>();
+        hintGroup.alpha = 0f;
+        hintGroup.interactable = false;
+        hintGroup.blocksRaycasts = false;
+
+        var introRoot = NewUI("IntroCard", cv);
+        AddImage(introRoot, Hex("120B07", 0.96f), false).raycastTarget = true;
+        Stretch(Rect(introRoot));
+        var introGroup = introRoot.AddComponent<CanvasGroup>();
+        var introKicker = Txt(introRoot.transform, "Kicker", "SEKTOR 1", 30, Gold, TextAlignmentOptions.Center, FontStyles.Bold, C, C, new Vector2(0f, 250f), new Vector2(1400f, 50f));
+        introKicker.characterSpacing = 10f;
+        var introTitle = Txt(introRoot.transform, "Title", "PEMUKIMAN", 130, Parchment, TextAlignmentOptions.Center, FontStyles.Bold, C, C, new Vector2(0f, 140f), new Vector2(1600f, 170f));
+        introTitle.characterSpacing = 12f;
+        var introBody = Txt(introRoot.transform, "Body", "", 36, Parchment, TextAlignmentOptions.Center, FontStyles.Normal, C, C, new Vector2(0f, -60f), new Vector2(1300f, 260f));
+        var introPrompt = Txt(introRoot.transform, "Prompt", "Tekan tombol apa saja untuk mulai", 26, Gold, TextAlignmentOptions.Center, FontStyles.Bold, C, C, new Vector2(0f, -320f), new Vector2(1000f, 44f));
+
+        var tutorial = Object.FindAnyObjectByType<TutorialHints>();
+        var intro = Object.FindAnyObjectByType<IntroCard>();
+        introRoot.SetActive(intro != null);
+
         // ================= SAMBUNGKAN KE SCRIPT =================
         SetRef(manager, "globalGaugeFill", globalFill);
         SetRef(manager, "globalGaugeText", globalText);
@@ -217,6 +241,21 @@ public static class ValteraUIBuilder
         {
             SetRef(wave, "bannerGroup", bannerGroup);
             SetRef(wave, "bannerText", bannerText);
+        }
+
+        if (tutorial != null)
+        {
+            SetRef(tutorial, "hintGroup", hintGroup);
+            SetRef(tutorial, "hintText", hintText);
+        }
+
+        if (intro != null)
+        {
+            SetRef(intro, "cardGroup", introGroup);
+            SetRef(intro, "kickerText", introKicker);
+            SetRef(intro, "titleText", introTitle);
+            SetRef(intro, "bodyText", introBody);
+            SetRef(intro, "promptText", introPrompt);
         }
 
         EditorUtility.SetDirty(manager);

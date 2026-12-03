@@ -14,6 +14,10 @@ public class SectorSelection : MonoBehaviour
 
         [Tooltip("Opsional: gambar gembok, disembunyikan jika sektor sudah terbuka")]
         public GameObject lockIcon;
+
+        [Tooltip("Opsional: SectorHover pada Sector01/Sector02 untuk efek hover, " +
+                 "gembok, dan getar saat terkunci")]
+        public SectorHover hover;
     }
 
     [SerializeField] private string mainMenuSceneName = "Scn_MainMenu";
@@ -30,6 +34,18 @@ public class SectorSelection : MonoBehaviour
     {
         Time.timeScale = 1f;
 
+        RefreshSectors();
+    }
+
+
+    // =====================================
+    // REFRESH STATUS SEKTOR
+    // (dipanggil otomatis di Start, jadi setiap scene ini dibuka
+    //  sektor yang baru terbuka langsung kehilangan gemboknya)
+    // =====================================
+
+    public void RefreshSectors()
+    {
         if (sectors == null)
             return;
 
@@ -43,9 +59,36 @@ public class SectorSelection : MonoBehaviour
             bool unlocked =
                 index < 0 || GameProgress.IsUnlocked(index);
 
+            if (index < 0)
+            {
+                Debug.LogWarning(
+                    "[SectorSelection] Scene '" + entry.sceneName +
+                    "' TIDAK terdaftar di GameProgress, jadi dianggap TERBUKA. " +
+                    "Cek ejaan sceneName atau daftar scene di GameProgress."
+                );
+            }
+            else
+            {
+                Debug.Log(
+                    "[SectorSelection] " + entry.sceneName +
+                    " | index=" + index +
+                    " | unlocked=" + unlocked
+                );
+            }
+
+            // Efek visual hover + gembok
+            if (entry.hover != null)
+                entry.hover.SetLocked(!unlocked);
+
             if (entry.button != null)
             {
-                entry.button.interactable = unlocked;
+                // Jika memakai SectorHover, tombol dibiarkan interactable
+                // supaya klik pada sektor terkunci tetap terdeteksi
+                // (untuk efek getar) dan warna "Disabled" bawaan Button
+                // tidak membuat sektor tampak transparan.
+                // SelectSector() tetap menolak sektor yang terkunci.
+                entry.button.interactable =
+                    entry.hover != null ? true : unlocked;
 
                 // Pasang klik otomatis hanya jika tombol belum punya OnClick
                 // dari Inspector (agar tidak terpanggil dua kali).
@@ -53,6 +96,7 @@ public class SectorSelection : MonoBehaviour
                 {
                     string scene = entry.sceneName;
 
+                    entry.button.onClick.RemoveAllListeners();
                     entry.button.onClick.AddListener(
                         () => SelectSector(scene));
                 }
@@ -76,6 +120,11 @@ public class SectorSelection : MonoBehaviour
         if (index >= 0 && !GameProgress.IsUnlocked(index))
         {
             Debug.Log("Sektor masih terkunci: " + sceneName);
+
+            SectorEntry locked = FindEntry(sceneName);
+            if (locked != null && locked.hover != null)
+                locked.hover.PlayLockedFeedback();
+
             return;
         }
 
@@ -97,5 +146,19 @@ public class SectorSelection : MonoBehaviour
     public void BackToMainMenu()
     {
         SceneManager.LoadScene(mainMenuSceneName);
+    }
+
+    private SectorEntry FindEntry(string sceneName)
+    {
+        if (sectors == null)
+            return null;
+
+        foreach (SectorEntry entry in sectors)
+        {
+            if (entry != null && entry.sceneName == sceneName)
+                return entry;
+        }
+
+        return null;
     }
 }
