@@ -75,6 +75,12 @@ public class PowerUpPickup : MonoBehaviour
                 break;
         }
 
+        TutorialHints.Show(
+            type == PowerUpType.Kapur
+                ? "Kapur! Gauge berhenti naik " + freezeSeconds.ToString("0") + " detik."
+                : "Ramuan! Gauge lokal turun " + localReduction.ToString("0") + ".",
+            3f);
+
         if (pickupSFX != null)
             AudioSource.PlayClipAtPoint(pickupSFX, transform.position);
 

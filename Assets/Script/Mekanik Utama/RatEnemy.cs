@@ -38,6 +38,11 @@ public class RatEnemy : MonoBehaviour
     [SerializeField, Min(0f)] private float stunDuration = 3f;
     [SerializeField, Min(0f)] private float knockbackDistance = 1.5f;
 
+    [Header("Varian & Suara")]
+    [Tooltip("Centang untuk LALAT: terbang lurus melewati tembok")]
+    [SerializeField] private bool ignoreWalls = false;
+    [SerializeField] private AudioClip squeakSFX;
+
     private State state = State.Idle;
     private float timer;
     private float huntTimer;
@@ -86,9 +91,9 @@ public class RatEnemy : MonoBehaviour
 
         manager = FindAnyObjectByType<ContaminationGaugeManager>();
 
-        pathfinder = GridPathfinder2D.Instance;
+        pathfinder = ignoreWalls ? null : GridPathfinder2D.Instance;
 
-        if (pathfinder == null)
+        if (pathfinder == null && !ignoreWalls)
         {
             Debug.LogWarning(
                 "[RatEnemy] GridPathfinder2D tidak ditemukan di scene. " +
@@ -245,7 +250,7 @@ public class RatEnemy : MonoBehaviour
 
         foreach (SweepableArea area in SweepableArea.All)
         {
-            if (area == null || !area.IsCleaned)
+            if (area == null || !area.IsCleaned || !area.CanBeRecontaminated)
                 continue;
 
             if (IsTargetedByOtherRat(area))
@@ -298,6 +303,8 @@ public class RatEnemy : MonoBehaviour
         state = State.Fleeing;
         timer = fleeDuration;
 
+        PlaySqueak();
+
         RestoreColor();
 
         Vector3 threat = player != null ? player.position : transform.position;
@@ -347,8 +354,16 @@ public class RatEnemy : MonoBehaviour
         state = State.Stunned;
         timer = stunDuration;
 
+        PlaySqueak();
+
         if (sr != null)
             sr.color = new Color(0.6f, 0.7f, 1f, 1f);
+    }
+
+    private void PlaySqueak()
+    {
+        if (squeakSFX != null)
+            AudioSource.PlayClipAtPoint(squeakSFX, transform.position);
     }
 
     private void ResetToIdle(float nextHuntDelay)

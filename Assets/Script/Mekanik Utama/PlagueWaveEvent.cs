@@ -90,7 +90,7 @@ public class PlagueWaveEvent : MonoBehaviour
 
         foreach (SweepableArea area in SweepableArea.All)
         {
-            if (area != null && area.IsCleaned)
+            if (area != null && area.IsCleaned && area.CanBeRecontaminated)
                 cleaned.Add(area);
         }
 
