@@ -251,6 +251,7 @@ public class ContaminationGaugeManager : MonoBehaviour
     public float LocalValue => localContamination;
     public float ElapsedTime => elapsedTime;
     public int CleanCount => cleanCount;
+    public bool ReachedCritical => reachedCritical;
 
 
     // =====================================
@@ -504,7 +505,7 @@ public class ContaminationGaugeManager : MonoBehaviour
     // PLAYER BERHASIL MEMBERSIHKAN DEBU
     // =====================================
 
-    public void RegisterCleaningSuccess()
+    public void RegisterCleaningSuccess(float rewardMultiplier = 1f)
     {
         if (isGameOver || sectorEnded)
             return;
@@ -516,7 +517,8 @@ public class ContaminationGaugeManager : MonoBehaviour
         combo = Mathf.Min(combo + 1, maxCombo);
         lastCleanTime = Time.time;
 
-        float multiplier = 1f + (combo - 1) * comboBonusPerLevel;
+        float multiplier =
+            (1f + (combo - 1) * comboBonusPerLevel) * rewardMultiplier;
 
         globalContamination = Mathf.Clamp(
             globalContamination - globalDecreasePerClean * multiplier,
