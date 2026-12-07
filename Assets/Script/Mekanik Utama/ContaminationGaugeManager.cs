@@ -171,6 +171,14 @@ public class ContaminationGaugeManager : MonoBehaviour
     // PENALTI GAGAL MENYAPU
     // =====================================
 
+    [Header("Batal Menyapu (lepas E / keluar area)")]
+
+    [Tooltip("Aman secara bawaan: melepas E atau keluar area TIDAK menaikkan gauge. Centang untuk memakai penalti 'Gagal Menyapu' di bawah.")]
+    [SerializeField] private bool penalizeCancelledSweep = false;
+
+    [Tooltip("Membatalkan menyapu memutus kombo")]
+    [SerializeField] private bool cancelBreaksCombo = false;
+
     [Header("Penalti Gagal Menyapu")]
 
     [SerializeField, Min(0f)]
@@ -463,6 +471,32 @@ public class ContaminationGaugeManager : MonoBehaviour
         if (player != null)
         {
             lastPlayerPosition = player.position;
+        }
+    }
+
+
+    // =====================================
+    // PLAYER MEMBATALKAN MENYAPU
+    // (melepas E atau keluar dari area sebelum selesai)
+    // =====================================
+
+    public void RegisterCancelledSweep()
+    {
+        if (isGameOver || sectorEnded)
+            return;
+
+        // Opsi lama: batal dihukum seperti gagal.
+        if (penalizeCancelledSweep)
+        {
+            RegisterFailedSweep();
+            return;
+        }
+
+        // Bawaan: tidak ada penalti gauge. Kombo hanya putus jika diminta.
+        if (cancelBreaksCombo)
+        {
+            combo = 0;
+            UpdateComboUI();
         }
     }
 

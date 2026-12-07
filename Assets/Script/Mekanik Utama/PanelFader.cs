@@ -47,6 +47,7 @@ public static class PanelFader
 
         if (first != null && EventSystem.current != null)
         {
+            UIAudioManager.SuppressNavigate(0.3f);
             EventSystem.current.SetSelectedGameObject(first.gameObject);
         }
     }

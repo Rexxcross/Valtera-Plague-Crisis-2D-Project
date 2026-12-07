@@ -1,116 +1,57 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
+public enum UISound
+{
+    None,
+    Navigate,   // kursor menyentuh tombol / pindah pilihan dengan keyboard
+    Click,      // klik biasa
+    Back,       // kembali / tutup
+    Open,       // buka panel (mis. Option)
+    Success,    // konfirmasi berhasil (mis. Start)
+    Error       // ditolak (mis. sektor terkunci)
+}
+
 /// <summary>
-/// Memutar SFX klik (dan hover, opsional) di SEMUA tombol, otomatis.
-/// Aman ditaruh di objek mana pun (termasuk Canvas): script membuat objek host
-/// sendiri yang persisten, sehingga UI di scene TIDAK ikut terbawa antar scene.
-/// Hover memakai crossfade singkat agar tidak terdengar terpotong kasar.
+/// Pusat SFX antarmuka. Memakai beberapa AudioSource bergantian (voice pool) agar
+/// suara yang beruntun tidak saling memotong, dan bertahan antar scene (DontDestroyOnLoad)
+/// agar suara tombol Start tidak terputus saat pindah scene.
+/// Otomatis memasang UIButtonSound di semua tombol.
 /// </summary>
 public class UIAudioManager : MonoBehaviour
 {
     public static UIAudioManager Instance { get; private set; }
 
-    [Header("Suara")]
+    private static float suppressNavigateUntil = 0f;
+
+    [Header("Suara (drag dari Assets/Aset/Audio/SFX/UI)")]
+    [SerializeField] private AudioClip navigateClip;
     [SerializeField] private AudioClip clickClip;
-    [Tooltip("Opsional. Kosongkan jika tidak ingin suara saat kursor menyentuh tombol.")]
-    [SerializeField] private AudioClip hoverClip;
+    [SerializeField] private AudioClip backClip;
+    [SerializeField] private AudioClip openClip;
+    [SerializeField] private AudioClip successClip;
+    [SerializeField] private AudioClip errorClip;
 
+    [Header("Volume")]
     [SerializeField, Range(0f, 1f)] private float volume = 0.8f;
-    [Tooltip("Variasi nada kecil agar tidak monoton")]
-    [SerializeField, Range(0f, 0.3f)] private float pitchVariation = 0.05f;
+    [Tooltip("Suara hover dibuat lebih pelan agar tidak melelahkan")]
+    [SerializeField, Range(0f, 1f)] private float navigateVolume = 0.5f;
 
-    [Header("Hover")]
-    [Tooltip("Lama fade-in hover baru (detik). Mencegah bunyi 'pop' di awal.")]
-    [SerializeField, Range(0.002f, 0.1f)] private float hoverFadeIn = 0.015f;
+    [Header("Anti terpotong")]
+    [Tooltip("Jumlah suara yang bisa berbunyi bersamaan tanpa saling memotong")]
+    [SerializeField, Range(2, 16)] private int voices = 8;
+    [Tooltip("Variasi nada kecil. Tiap suara memakai AudioSource sendiri, jadi tidak mengubah suara lain.")]
+    [SerializeField, Range(0f, 0.2f)] private float pitchVariation = 0.03f;
+    [Tooltip("Jarak minimal antar suara yang sama (detik). Mencegah dobel bunyi, tetap terasa instan.")]
+    [SerializeField, Range(0f, 0.1f)] private float minInterval = 0.03f;
 
-    [Tooltip("Lama fade-out hover lama saat pindah tombol (detik).")]
-    [SerializeField, Range(0.01f, 0.3f)] private float hoverFadeOut = 0.08f;
+    private AudioSource[] pool;
+    private int nextVoice = 0;
 
-    [Tooltip("Jeda minimal antar suara hover (detik). Mencegah spam saat kursor digeser cepat.")]
-    [SerializeField, Range(0f, 0.3f)] private float hoverCooldown = 0.05f;
-
-    [Tooltip("Fade-out hover saat tombol diklik (detik).")]
-    [SerializeField, Range(0.005f, 0.2f)] private float clickFadeOut = 0.03f;
-
-    [Tooltip("Hentikan (fade) hover yang masih berbunyi saat tombol diklik")]
-    [SerializeField] private bool stopHoverOnClick = true;
-
-    private const int HoverVoiceCount = 3;
-
-    private class HoverVoice
-    {
-        public AudioSource src;
-        public float gain;    // 0..1, dikalikan volume
-        public float target;  // 0 atau 1
-        public float rate;    // kecepatan perubahan gain per detik
-    }
-
-    private AudioSource clickSource;
-    private HoverVoice[] hoverVoices;
-    private float lastHoverTime = -999f;
-
-    // Penanda: instance ini adalah host persisten (bukan komponen di scene).
-    private bool isHost;
-    private static bool spawningHost;
-
-
-    // =====================================
-    // BUAT OTOMATIS (OPSIONAL)
-    // Jika ada file Assets/Resources/UI/ClickSFX, host dibuat sendiri
-    // di scene mana pun (berguna saat tes langsung dari scene sektor).
-    // =====================================
-
-    [RuntimeInitializeOnLoadMethod(
-        RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void AutoCreate()
-    {
-        if (Instance != null)
-            return;
-
-        AudioClip click = Resources.Load<AudioClip>("UI/ClickSFX");
-
-        if (click == null)
-            return;
-
-        AudioClip hover = Resources.Load<AudioClip>("UI/HoverSFX");
-
-        SpawnHost(null, click, hover);
-    }
-
-
-    // =====================================
-    // HOST PERSISTEN
-    // Objek terpisah & kosong, jadi tidak membawa tombol/Canvas
-    // dari Main Menu ke scene lain.
-    // =====================================
-
-    private static void SpawnHost(
-        UIAudioManager template, AudioClip click, AudioClip hover)
-    {
-        GameObject go = new GameObject("UIAudioManager (Persistent)");
-
-        spawningHost = true;
-        UIAudioManager host = go.AddComponent<UIAudioManager>();
-        spawningHost = false;
-
-        if (template != null)
-        {
-            host.volume = template.volume;
-            host.pitchVariation = template.pitchVariation;
-            host.hoverFadeIn = template.hoverFadeIn;
-            host.hoverFadeOut = template.hoverFadeOut;
-            host.hoverCooldown = template.hoverCooldown;
-            host.clickFadeOut = template.clickFadeOut;
-            host.stopHoverOnClick = template.stopHoverOnClick;
-        }
-
-        host.clickClip = click;
-        host.hoverClip = hover;
-
-        host.HookAllButtons();
-    }
+    private readonly Dictionary<AudioClip, float> lastPlayed =
+        new Dictionary<AudioClip, float>();
 
 
     // =====================================
@@ -119,46 +60,30 @@ public class UIAudioManager : MonoBehaviour
 
     private void Awake()
     {
-        // Sudah ada host: komponen ini cukup dihapus (BUKAN gameObject-nya,
-        // karena bisa saja ini objek menu/Canvas).
+        // Hanya satu manager; duplikat dihapus.
         if (Instance != null && Instance != this)
         {
-            Destroy(this);
+            Destroy(gameObject);
             return;
         }
 
-        // Komponen yang ditaruh di scene: buat host persisten, lalu hapus diri sendiri.
-        if (!spawningHost)
-        {
-            SpawnHost(this, clickClip, hoverClip);
-            Destroy(this);
-            return;
-        }
-
-        // Dari sini berarti ini adalah host.
-        isHost = true;
         Instance = this;
 
+        transform.SetParent(null);
         DontDestroyOnLoad(gameObject);
 
-        clickSource = CreateSource();
+        pool = new AudioSource[voices];
 
-        hoverVoices = new HoverVoice[HoverVoiceCount];
-        for (int i = 0; i < HoverVoiceCount; i++)
+        for (int i = 0; i < voices; i++)
         {
-            hoverVoices[i] = new HoverVoice { src = CreateSource() };
+            AudioSource s = gameObject.AddComponent<AudioSource>();
+            s.playOnAwake = false;
+            s.spatialBlend = 0f;           // 2D: selalu terdengar jelas
+            s.ignoreListenerPause = true;  // tetap bunyi saat game di-pause
+            pool[i] = s;
         }
 
         SceneManager.sceneLoaded += OnSceneLoaded;
-    }
-
-    private AudioSource CreateSource()
-    {
-        AudioSource s = gameObject.AddComponent<AudioSource>();
-        s.playOnAwake = false;
-        s.spatialBlend = 0f;           // 2D, selalu terdengar jelas
-        s.ignoreListenerPause = true;  // tetap bunyi saat game di-pause
-        return s;
     }
 
     private void OnDestroy()
@@ -172,170 +97,110 @@ public class UIAudioManager : MonoBehaviour
 
     private void Start()
     {
-        if (!isHost)
-            return;
-
-        HookAllButtons();
+        EnsureButtonSounds();
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        HookAllButtons();
+        EnsureButtonSounds();
     }
 
-    private void Update()
+    // Pasang UIButtonSound di tiap tombol yang belum punya (termasuk tombol di panel tersembunyi).
+    private void EnsureButtonSounds()
     {
-        if (!isHost || hoverVoices == null)
-            return;
-
-        // Fade memakai waktu real agar tetap jalan saat Time.timeScale = 0.
-        float dt = Time.unscaledDeltaTime;
-
-        for (int i = 0; i < hoverVoices.Length; i++)
-        {
-            HoverVoice v = hoverVoices[i];
-
-            if (!v.src.isPlaying)
-                continue;
-
-            v.gain = Mathf.MoveTowards(v.gain, v.target, v.rate * dt);
-            v.src.volume = v.gain * volume;
-
-            if (v.target <= 0f && v.gain <= 0f)
-                v.src.Stop();
-        }
-    }
-
-
-    // =====================================
-    // PASANG KE SEMUA TOMBOL
-    // =====================================
-
-    private void HookAllButtons()
-    {
-        // Termasuk tombol di panel yang masih tersembunyi (Game Over, Victory, dll).
         Button[] buttons = FindObjectsByType<Button>(FindObjectsInactive.Include);
 
         foreach (Button button in buttons)
         {
-            if (button == null)
-                continue;
-
-            // Cegah pemasangan ganda.
-            button.onClick.RemoveListener(PlayClick);
-            button.onClick.AddListener(PlayClick);
-
-            if (hoverClip != null &&
-                button.GetComponent<UIButtonHover>() == null)
-            {
-                button.gameObject.AddComponent<UIButtonHover>();
-            }
+            if (button != null && button.GetComponent<UIButtonSound>() == null)
+                button.gameObject.AddComponent<UIButtonSound>();
         }
     }
 
 
     // =====================================
-    // PUTAR SUARA
+    // API
     // =====================================
 
-    public static void PlayClick()
+    public static void Play(UISound sound)
     {
         if (Instance != null)
-            Instance.PlayClickClip();
+            Instance.PlayInternal(sound);
     }
 
-    public static void PlayHover()
+    // Dipakai saat panel muncul dan memilih tombol pertama otomatis,
+    // agar tidak ikut berbunyi "navigate".
+    public static void SuppressNavigate(float seconds)
     {
-        if (Instance != null)
-            Instance.PlayHoverClip();
+        suppressNavigateUntil = Time.unscaledTime + seconds;
     }
 
-    private void PlayClickClip()
+
+    // =====================================
+    // PUTAR
+    // =====================================
+
+    private AudioClip ClipFor(UISound sound)
     {
-        if (clickClip == null || clickSource == null)
+        switch (sound)
+        {
+            case UISound.Navigate: return navigateClip;
+            case UISound.Click: return clickClip;
+            case UISound.Back: return backClip != null ? backClip : clickClip;
+            case UISound.Open: return openClip != null ? openClip : clickClip;
+            case UISound.Success: return successClip != null ? successClip : clickClip;
+            case UISound.Error: return errorClip;
+            default: return null;
+        }
+    }
+
+    private void PlayInternal(UISound sound)
+    {
+        if (sound == UISound.None || pool == null)
             return;
 
-        // Hover yang masih berbunyi memudar cepat agar klik terdengar bersih.
-        if (stopHoverOnClick)
-            FadeOutAllHover(clickFadeOut);
-
-        clickSource.pitch = 1f + Random.Range(-pitchVariation, pitchVariation);
-        clickSource.PlayOneShot(clickClip, volume);
-    }
-
-    private void PlayHoverClip()
-    {
-        if (hoverClip == null || hoverVoices == null)
+        if (sound == UISound.Navigate && Time.unscaledTime < suppressNavigateUntil)
             return;
 
-        // Cooldown: abaikan hover yang datang terlalu rapat.
+        AudioClip clip = ClipFor(sound);
+
+        if (clip == null)
+            return;
+
         float now = Time.unscaledTime;
 
-        if (now - lastHoverTime < hoverCooldown)
+        float last;
+
+        if (lastPlayed.TryGetValue(clip, out last) && now - last < minInterval)
             return;
 
-        lastHoverTime = now;
+        lastPlayed[clip] = now;
 
-        // 1) Hover yang sedang berbunyi dipudarkan (bukan dipotong mendadak).
-        FadeOutAllHover(hoverFadeOut);
+        AudioSource source = GetFreeVoice();
 
-        // 2) Mulai hover baru di voice yang bebas.
-        StartVoice(GetFreeVoice());
+        source.clip = clip;
+        source.volume = sound == UISound.Navigate ? navigateVolume : volume;
+        source.pitch = 1f + Random.Range(-pitchVariation, pitchVariation);
+        source.Play();
     }
 
-    private void FadeOutAllHover(float duration)
+    // Cari AudioSource yang sedang menganggur; jika semua sibuk, pakai bergiliran.
+    private AudioSource GetFreeVoice()
     {
-        if (hoverVoices == null)
-            return;
-
-        float rate = 1f / Mathf.Max(0.001f, duration);
-
-        for (int i = 0; i < hoverVoices.Length; i++)
+        for (int i = 0; i < pool.Length; i++)
         {
-            HoverVoice v = hoverVoices[i];
+            int index = (nextVoice + i) % pool.Length;
 
-            if (!v.src.isPlaying)
-                continue;
-
-            v.target = 0f;
-            v.rate = rate;
-        }
-    }
-
-    private HoverVoice GetFreeVoice()
-    {
-        // Utamakan voice yang tidak sedang berbunyi.
-        for (int i = 0; i < hoverVoices.Length; i++)
-        {
-            if (!hoverVoices[i].src.isPlaying)
-                return hoverVoices[i];
+            if (!pool[index].isPlaying)
+            {
+                nextVoice = (index + 1) % pool.Length;
+                return pool[index];
+            }
         }
 
-        // Semua sibuk: ambil yang paling pelan (paling hampir selesai memudar).
-        HoverVoice quietest = hoverVoices[0];
+        AudioSource stolen = pool[nextVoice];
+        nextVoice = (nextVoice + 1) % pool.Length;
 
-        for (int i = 1; i < hoverVoices.Length; i++)
-        {
-            if (hoverVoices[i].gain < quietest.gain)
-                quietest = hoverVoices[i];
-        }
-
-        return quietest;
-    }
-
-    private void StartVoice(HoverVoice v)
-    {
-        v.src.Stop();
-
-        v.src.clip = hoverClip;
-        v.src.pitch = 1f + Random.Range(-pitchVariation, pitchVariation);
-
-        // Mulai dari senyap lalu naik cepat, supaya tidak ada bunyi "pop".
-        v.gain = 0f;
-        v.target = 1f;
-        v.rate = 1f / Mathf.Max(0.001f, hoverFadeIn);
-        v.src.volume = 0f;
-
-        v.src.Play();
+        return stolen;
     }
 }
