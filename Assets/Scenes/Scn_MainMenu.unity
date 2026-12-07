@@ -1599,16 +1599,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIAudioManager
   navigateClip: {fileID: 8300000, guid: e0ada7862f96cbe48b6f90dd65fab36c, type: 3}
-  clickClip: {fileID: 8300000, guid: 48f8329143994654cb7c340ddfe44666, type: 3}
-  backClip: {fileID: 8300000, guid: 260de5477566e834d911e7f70469e0f9, type: 3}
-  openClip: {fileID: 8300000, guid: 48f8329143994654cb7c340ddfe44666, type: 3}
-  successClip: {fileID: 0}
-  errorClip: {fileID: 0}
-  volume: 0.8
   navigateVolume: 0.5
-  voices: 8
-  pitchVariation: 0.03
-  minInterval: 0.03
+  clickOpenClip: {fileID: 8300000, guid: 48f8329143994654cb7c340ddfe44666, type: 3}
+  clickOpenVolume: 0.9
+  clickCloseClip: {fileID: 8300000, guid: 260de5477566e834d911e7f70469e0f9, type: 3}
+  clickCloseVolume: 0.9
+  navigateCutsPrevious: 0
+  autoAttachToButtons: 1
 --- !u!4 &993041382
 Transform:
   m_ObjectHideFlags: 0
