@@ -177742,6 +177742,8 @@ MonoBehaviour:
   movementThreshold: 0.01
   idleGlobalBonusPerSecond: 1
   idleLocalBonusPerSecond: 2
+  penalizeCancelledSweep: 0
+  cancelBreaksCombo: 0
   failedGlobalPenalty: 4
   failedLocalPenalty: 10
   failureBoostDuration: 5
@@ -351836,7 +351838,6 @@ GameObject:
   - component: {fileID: 1528455350}
   - component: {fileID: 1528455349}
   - component: {fileID: 1528455348}
-  - component: {fileID: 1528455356}
   - component: {fileID: 1528455357}
   m_Layer: 0
   m_Name: Player
@@ -351857,15 +351858,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f66d4c4f09436f04994963baa5421fe6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSweep
-  contaminationManager: {fileID: 0}
+  contaminationManager: {fileID: 474451964}
   promptRoot: {fileID: 628944006}
   interactionText: {fileID: 1769142980}
   sweepSlider: {fileID: 94325413}
   mainCamera: {fileID: 1129788755}
   uiOffset: {x: 0, y: 1.2, z: 0}
-  audioSource: {fileID: 1528455356}
-  cleaningSFX: {fileID: 8300000, guid: a06406f9c5f8c7546afde7827155e3ce, type: 3}
-  sweepLoopSource: {fileID: 0}
+  sweepLoopClip: {fileID: 8300000, guid: 851c00b79b0d1c94c8e7487f3627c8ee, type: 3}
+  sweepLoopVolume: 1
+  cleaningSFX: {fileID: 8300000, guid: 8e7af3eb73843b94689c19562e5c787b, type: 3}
+  cleaningSFXVolume: 1
   sectorCompletePanel: {fileID: 1515367296}
   victoryStatsText: {fileID: 1814807018}
   progressText: {fileID: 1151081398}
@@ -352171,103 +352173,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!82 &1528455356
-AudioSource:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1528455347}
-  m_Enabled: 1
-  serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: a06406f9c5f8c7546afde7827155e3ce, type: 3}
-  m_PlayOnAwake: 0
-  m_Volume: 1
-  m_Pitch: 1
-  Loop: 0
-  Mute: 0
-  Spatialize: 0
-  SpatializePostEffects: 0
-  Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
-  Pan2D: 0
-  rolloffMode: 0
-  BypassEffects: 0
-  BypassListenerEffects: 0
-  BypassReverbZones: 0
-  rolloffCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  panLevelCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  spreadCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  reverbZoneMixCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
 --- !u!114 &1528455357
 MonoBehaviour:
   m_ObjectHideFlags: 0

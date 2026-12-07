@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -6,12 +7,23 @@ public class MainMenuController : MonoBehaviour
     [Header("Settings Panel")]
     [SerializeField] private GameObject settingsPanel;
 
+    [Header("Transisi (agar suara tombol tidak terpotong)")]
+    [SerializeField, Min(0f)] private float startDelay = 0.25f;
+    [SerializeField, Min(0f)] private float exitDelay = 0.3f;
+
+    private bool leaving = false;
+
     // =====================================
     // START GAME
     // =====================================
 
     public void StartGame()
     {
+        if (leaving)
+            return;
+
+        leaving = true;
+
         Time.timeScale = 1f;
 
         // Reset Global Gauge untuk permainan baru.
@@ -20,7 +32,18 @@ public class MainMenuController : MonoBehaviour
         // Permainan baru: sektor awal akan dicatat saat pemain memilih sektor.
         GameProgress.BeginNewRun();
 
-        SceneManager.LoadScene("SectorSelection");
+        StartCoroutine(LoadAfterDelay("SectorSelection"));
+    }
+
+    // Tunggu sebentar agar suara klik selesai, lalu muat scene tanpa membekukan layar.
+    private IEnumerator LoadAfterDelay(string sceneName)
+    {
+        yield return new WaitForSecondsRealtime(startDelay);
+
+        AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName);
+
+        while (operation != null && !operation.isDone)
+            yield return null;
     }
 
     // =====================================
@@ -53,6 +76,19 @@ public class MainMenuController : MonoBehaviour
 
     public void ExitGame()
     {
+        if (leaving)
+            return;
+
+        leaving = true;
+
+        StartCoroutine(QuitAfterDelay());
+    }
+
+    private IEnumerator QuitAfterDelay()
+    {
+        // Beri waktu suara klik selesai sebelum aplikasi ditutup.
+        yield return new WaitForSecondsRealtime(exitDelay);
+
         Debug.Log("Keluar dari permainan.");
 
         #if UNITY_EDITOR
