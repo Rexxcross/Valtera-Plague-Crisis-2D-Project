@@ -3,23 +3,38 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// Suara per tombol. Ditambahkan otomatis oleh UIAudioManager, tetapi bisa dipasang
-/// sendiri agar jenis suaranya diubah (mis. tombol Option = Open, tombol Back = Back).
+/// Suara per tombol. Dipasang otomatis oleh UIAudioManager.
+/// Hover / pindah tombol = Navigate. Klik = Open atau Close.
 /// </summary>
 [RequireComponent(typeof(Button))]
 public class UIButtonSound : MonoBehaviour,
-    IPointerEnterHandler, ISelectHandler, IPointerClickHandler
+    IPointerEnterHandler,
+    ISelectHandler
 {
-    [Tooltip("Suara saat tombol diklik")]
-    [SerializeField] private UISound clickSound = UISound.Click;
+    public enum ClickKind
+    {
+        [Tooltip("Otomatis: nama tombol berisi back/close/exit/kembali/tutup/cancel/quit = Close, selain itu Open.")]
+        Auto,
+        Open,
+        Close
+    }
 
-    [Tooltip("Suara saat kursor menyentuh tombol / dipilih dengan keyboard")]
-    [SerializeField] private bool playHoverSound = true;
+    public ClickKind clickKind = ClickKind.Auto;
 
-    [Tooltip("Bunyi error saat tombol terkunci (tidak interaktif) diklik")]
-    [SerializeField] private bool playErrorWhenLocked = true;
+    [Tooltip("Mainkan suara Navigate saat hover / berpindah tombol.")]
+    public bool playNavigateSound = true;
+
+    [Tooltip("Hover mouse otomatis memilih tombol, sehingga hanya satu tombol yang menyala.")]
+    public bool selectOnHover = false;
+
+    [Tooltip("Abaikan Navigate sebentar setelah tombol aktif (pilihan otomatis saat panel muncul).")]
+    [Min(0f)] public float silentAfterEnable = 0.3f;
+
+    private static readonly string[] CloseWords =
+        { "back", "close", "exit", "kembali", "tutup", "cancel", "quit" };
 
     private Button button;
+    private float enabledTime;
 
     private void Awake()
     {
@@ -28,43 +43,63 @@ public class UIButtonSound : MonoBehaviour,
 
     private void OnEnable()
     {
-        if (button == null)
-            button = GetComponent<Button>();
-
-        button.onClick.AddListener(OnClicked);
+        enabledTime = Time.unscaledTime;
+        button.onClick.AddListener(OnButtonClicked);
     }
 
     private void OnDisable()
     {
-        if (button != null)
-            button.onClick.RemoveListener(OnClicked);
-    }
-
-    private void OnClicked()
-    {
-        UIAudioManager.Play(clickSound);
+        button.onClick.RemoveListener(OnButtonClicked);
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (playHoverSound && button != null && button.interactable)
-            UIAudioManager.Play(UISound.Navigate);
-    }
-
-    // Hanya untuk navigasi keyboard / gamepad. Pilihan akibat klik mouse diabaikan
-    // (hover sudah berbunyi saat kursor masuk).
-    public void OnSelect(BaseEventData eventData)
-    {
-        if (eventData is PointerEventData)
+        if (!button.interactable)
             return;
 
-        if (playHoverSound && button != null && button.interactable)
+        EventSystem es = EventSystem.current;
+
+        if (selectOnHover && es != null)
+        {
+            // Memilih memicu OnSelect -> Navigate (sekali).
+            if (es.currentSelectedGameObject != gameObject)
+                es.SetSelectedGameObject(gameObject);
+        }
+        else if (playNavigateSound)
+        {
             UIAudioManager.Play(UISound.Navigate);
+        }
     }
 
-    public void OnPointerClick(PointerEventData eventData)
+    public void OnSelect(BaseEventData eventData)
     {
-        if (playErrorWhenLocked && button != null && !button.interactable)
-            UIAudioManager.Play(UISound.Error);
+        if (!playNavigateSound || !button.interactable)
+            return;
+
+        if (Time.unscaledTime - enabledTime < silentAfterEnable)
+            return;
+
+        UIAudioManager.Play(UISound.Navigate);
+    }
+
+    private void OnButtonClicked()
+    {
+        UIAudioManager.Play(IsCloseButton() ? UISound.Close : UISound.Open);
+    }
+
+    private bool IsCloseButton()
+    {
+        if (clickKind == ClickKind.Close) return true;
+        if (clickKind == ClickKind.Open) return false;
+
+        string n = gameObject.name.ToLowerInvariant();
+
+        for (int i = 0; i < CloseWords.Length; i++)
+        {
+            if (n.Contains(CloseWords[i]))
+                return true;
+        }
+
+        return false;
     }
 }

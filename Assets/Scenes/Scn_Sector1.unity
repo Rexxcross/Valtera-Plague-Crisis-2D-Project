@@ -351839,6 +351839,7 @@ GameObject:
   - component: {fileID: 1528455349}
   - component: {fileID: 1528455348}
   - component: {fileID: 1528455357}
+  - component: {fileID: 1528455358}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -352190,6 +352191,29 @@ MonoBehaviour:
   audioSource: {fileID: 0}
   swingSFX: {fileID: 0}
   hitSFX: {fileID: 0}
+--- !u!114 &1528455358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1528455347}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed76506721c50304cbfb924cff47a94d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerBumpSFX
+  bumpClips:
+  - {fileID: 8300000, guid: 6f54cd373736f2a4ea9c87e034223fe9, type: 3}
+  volume: 0.7
+  pitchVariation: 0.08
+  minImpactSpeed: 1.5
+  fullVolumeSpeed: 6
+  cooldown: 0.25
+  environmentLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  logCollisions: 0
 --- !u!1 &1553772098
 GameObject:
   m_ObjectHideFlags: 0
