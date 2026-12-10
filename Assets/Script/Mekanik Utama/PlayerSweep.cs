@@ -21,12 +21,18 @@ public class PlayerSweep : MonoBehaviour
     [SerializeField] private Vector3 uiOffset =
         new Vector3(0f, 1.2f, 0f);
 
-    [Header("Cleaning SFX")]
-    [SerializeField] private AudioSource audioSource;
-    [SerializeField] private AudioClip cleaningSFX;
+    [Header("Audio (cukup tempel klip, tanpa AudioSource)")]
+    [Tooltip("Suara menyapu. Diulang selama E ditahan.")]
+    [SerializeField] private AudioClip sweepLoopClip;
+    [SerializeField, Range(0f, 1f)] private float sweepLoopVolume = 0.6f;
 
-    [Tooltip("AudioSource terpisah dengan klip suara sapu dan Loop aktif")]
-    [SerializeField] private AudioSource sweepLoopSource;
+    [Tooltip("Suara saat satu debu selesai dibersihkan.")]
+    [SerializeField] private AudioClip cleaningSFX;
+    [SerializeField, Range(0f, 1f)] private float cleaningSFXVolume = 1f;
+
+    // Dibuat otomatis oleh script ini (tidak perlu Add Component).
+    private AudioSource audioSource;
+    private AudioSource sweepLoopSource;
 
     [Header("Sector Completion")]
     [SerializeField] private GameObject sectorCompletePanel;
@@ -38,6 +44,10 @@ public class PlayerSweep : MonoBehaviour
     [SerializeField] private TMP_Text progressText;
 
     private SweepableArea currentArea;
+
+    // Dibaca TutorialDirector.
+    public SweepableArea CurrentArea => currentArea;
+    public bool IsSweeping => sweepInProgress;
     private int shownCleaned = -1;
     private int shownTotal = -1;
 
@@ -45,6 +55,30 @@ public class PlayerSweep : MonoBehaviour
     // =====================================
     // START
     // =====================================
+
+    private void Awake()
+    {
+        // Dua AudioSource terpisah agar suara sapu dan suara selesai
+        // tidak saling memotong.
+        sweepLoopSource = CreateSource(true);
+        sweepLoopSource.clip = sweepLoopClip;
+        sweepLoopSource.volume = sweepLoopVolume;
+
+        audioSource = CreateSource(false);
+
+        // Muat data audio lebih awal supaya tidak ada delay saat pertama kali bunyi.
+        if (sweepLoopClip != null) sweepLoopClip.LoadAudioData();
+        if (cleaningSFX != null) cleaningSFX.LoadAudioData();
+    }
+
+    private AudioSource CreateSource(bool loop)
+    {
+        AudioSource src = gameObject.AddComponent<AudioSource>();
+        src.playOnAwake = false;
+        src.loop = loop;
+        src.spatialBlend = 0f; // 2D, volume tidak bergantung jarak
+        return src;
+    }
 
     private void Start()
     {
@@ -128,10 +162,15 @@ public class PlayerSweep : MonoBehaviour
                 // Debu selesai dibersihkan.
                 if (completed)
                 {
-                    // Putar SFX.
+                    // Hentikan suara sapu LEBIH DULU agar tidak bertabrakan
+                    // dengan suara selesai.
+                    holdingE = false;
+                    UpdateSweepLoop(false);
+
+                    // Baru putar suara selesai membersihkan.
                     if (audioSource != null && cleaningSFX != null)
                     {
-                        audioSource.PlayOneShot(cleaningSFX);
+                        audioSource.PlayOneShot(cleaningSFX, cleaningSFXVolume);
                     }
 
                     // Kurangi contamination gauge.
@@ -163,7 +202,7 @@ public class PlayerSweep : MonoBehaviour
 
                     if (contaminationManager != null)
                     {
-                        contaminationManager.RegisterFailedSweep();
+                        contaminationManager.RegisterCancelledSweep();
                     }
 
                     sweepInProgress = false;
@@ -256,7 +295,7 @@ public class PlayerSweep : MonoBehaviour
         {
             if (sweepInProgress && contaminationManager != null)
             {
-                contaminationManager.RegisterFailedSweep();
+                contaminationManager.RegisterCancelledSweep();
             }
 
             area.CancelSweep();
@@ -316,7 +355,7 @@ public class PlayerSweep : MonoBehaviour
     // Suara menyapu berulang selama E ditahan di dekat debu.
     private void UpdateSweepLoop(bool sweeping)
     {
-        if (sweepLoopSource == null)
+        if (sweepLoopSource == null || sweepLoopSource.clip == null)
             return;
 
         if (sweeping && !sweepLoopSource.isPlaying)
