@@ -12,9 +12,9 @@ TagManager:
   - 
   - Water
   - UI
-  - 
-  - 
-  - 
+  - Player
+  - Ground
+  - Decoration
   - 
   - 
   - 
@@ -53,6 +53,9 @@ TagManager:
     locked: 0
   - name: Collision
     uniqueID: 3873163479
+    locked: 0
+  - name: Decoration
+    uniqueID: 3515036045
     locked: 0
   m_RenderingLayers:
   - Default
