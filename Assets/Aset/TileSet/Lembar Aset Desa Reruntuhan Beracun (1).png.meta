@@ -1,0 +1,2264 @@
+fileFormatVersion: 2
+guid: b01049be4a097d445b42beb8ec6eeb4f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5303055294079510350
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_0
+  - first:
+      213: -7273230872765952019
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_1
+  - first:
+      213: 1417246464118188947
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_2
+  - first:
+      213: 1400315478662257123
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_3
+  - first:
+      213: -316986644087056475
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_4
+  - first:
+      213: -3163852789751829633
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_5
+  - first:
+      213: 55682281738152573
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_6
+  - first:
+      213: 8472247536387159487
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_7
+  - first:
+      213: 7250160214812225700
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_8
+  - first:
+      213: 5875026496030739675
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_9
+  - first:
+      213: 4648541322726311470
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_10
+  - first:
+      213: 1073303129586789953
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_11
+  - first:
+      213: -8072679541824618429
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_12
+  - first:
+      213: 2055466168254822361
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_13
+  - first:
+      213: -2145809503415110967
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_14
+  - first:
+      213: 8428349799866899761
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_15
+  - first:
+      213: 1624604262753307982
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_16
+  - first:
+      213: 202932370036213666
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_17
+  - first:
+      213: -7637500037964907087
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_18
+  - first:
+      213: -6487475322429105231
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_19
+  - first:
+      213: 8169541753210489898
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_20
+  - first:
+      213: -5687313020302401340
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_21
+  - first:
+      213: 7726954443137283787
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_22
+  - first:
+      213: 1218901259822572445
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_23
+  - first:
+      213: 3569452780918403724
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_24
+  - first:
+      213: 9156785421109686949
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_25
+  - first:
+      213: 8190676643470736870
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_26
+  - first:
+      213: -7967677937903653446
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_27
+  - first:
+      213: 7607910616372069317
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_28
+  - first:
+      213: -361287309888901761
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_29
+  - first:
+      213: -3657099205667354247
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_30
+  - first:
+      213: 2239631038195461554
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_31
+  - first:
+      213: 8896643266880727178
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_32
+  - first:
+      213: -2372263581643483774
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_33
+  - first:
+      213: -5927267417859244479
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_34
+  - first:
+      213: 3667951332705020710
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_35
+  - first:
+      213: 141133851370370189
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_36
+  - first:
+      213: -3931567893039554306
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_37
+  - first:
+      213: -7943099613705095240
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_38
+  - first:
+      213: 8590124813584346265
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_39
+  - first:
+      213: 7989194448246741377
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_40
+  - first:
+      213: -8992192375853338925
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_41
+  - first:
+      213: 4231543096294220874
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_42
+  - first:
+      213: 1896849205979351813
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_43
+  - first:
+      213: 4795319630097639298
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_44
+  - first:
+      213: -8592360267947794028
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_45
+  - first:
+      213: -4427043367409891871
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_46
+  - first:
+      213: -7481055422238609654
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_47
+  - first:
+      213: 8863182663936972052
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_48
+  - first:
+      213: -9188385911126142531
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_49
+  - first:
+      213: 6106016444127991115
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_50
+  - first:
+      213: 6674241977998020964
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_51
+  - first:
+      213: -5809669460399661259
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_52
+  - first:
+      213: -2060328842797216556
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_53
+  - first:
+      213: -6723040628733354325
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_54
+  - first:
+      213: -551189313673172866
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_55
+  - first:
+      213: 4197870774595215983
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_56
+  - first:
+      213: 4099394840498358360
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_57
+  - first:
+      213: 3747710896943118476
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_58
+  - first:
+      213: 3526159929599968767
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_59
+  - first:
+      213: 394070215271258626
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_60
+  - first:
+      213: 2223241592583017768
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_61
+  - first:
+      213: 8264881301920221293
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_62
+  - first:
+      213: 6519459784782015037
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_63
+  - first:
+      213: -3724517480578264964
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_64
+  - first:
+      213: -3017097800084560557
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_65
+  - first:
+      213: -5579232555360892833
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_66
+  - first:
+      213: 3071633766383049475
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_67
+  - first:
+      213: -7659758861542344964
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_68
+  - first:
+      213: -1008061160750815565
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_69
+  - first:
+      213: 2727457088463761809
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_70
+  - first:
+      213: 8700545342935739262
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_71
+  - first:
+      213: -7775746353026546424
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_72
+  - first:
+      213: 1121897126713044537
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_73
+  - first:
+      213: -4831453596648018368
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_74
+  - first:
+      213: -7137516225705695813
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_75
+  - first:
+      213: -6788967638612965239
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_76
+  - first:
+      213: -75617481682207925
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_77
+  - first:
+      213: -1751261005752034071
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_78
+  - first:
+      213: -6022175592807774373
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_79
+  - first:
+      213: 7870475796008092410
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_80
+  - first:
+      213: -337206857097438072
+    second: Lembar Aset Desa Reruntuhan Beracun (1)_81
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 70
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_0
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 798
+        width: 820
+        height: 214
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e472dd371bc389940800000000000000
+      internalID: 5303055294079510350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_1
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 806
+        width: 282
+        height: 183
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: def81637e0b401b90800000000000000
+      internalID: -7273230872765952019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_2
+      rect:
+        serializedVersion: 2
+        x: 1148
+        y: 806
+        width: 212
+        height: 183
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39b61f476221ba310800000000000000
+      internalID: 1417246464118188947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_3
+      rect:
+        serializedVersion: 2
+        x: 1339
+        y: 759
+        width: 119
+        height: 231
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e91527328bee6310800000000000000
+      internalID: 1400315478662257123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_4
+      rect:
+        serializedVersion: 2
+        x: 1451
+        y: 815
+        width: 72
+        height: 149
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a7d5a0a356d99bf0800000000000000
+      internalID: -316986644087056475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_5
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 527
+        width: 312
+        height: 283
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7ba63986acb714d0800000000000000
+      internalID: -3163852789751829633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_6
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 528
+        width: 258
+        height: 278
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7a294f7db2d5c000800000000000000
+      internalID: 55682281738152573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_7
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 525
+        width: 244
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb5f8871f38739570800000000000000
+      internalID: 8472247536387159487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_8
+      rect:
+        serializedVersion: 2
+        x: 883
+        y: 520
+        width: 267
+        height: 232
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a07d886d4ebd9460800000000000000
+      internalID: 7250160214812225700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_9
+      rect:
+        serializedVersion: 2
+        x: 1149
+        y: 605
+        width: 85
+        height: 148
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdc8bed8879488150800000000000000
+      internalID: 5875026496030739675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_10
+      rect:
+        serializedVersion: 2
+        x: 1264
+        y: 594
+        width: 149
+        height: 149
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2683d834bfe28040800000000000000
+      internalID: 4648541322726311470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_11
+      rect:
+        serializedVersion: 2
+        x: 1430
+        y: 620
+        width: 90
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14ee55f728325ee00800000000000000
+      internalID: 1073303129586789953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_12
+      rect:
+        serializedVersion: 2
+        x: 1191
+        y: 517
+        width: 159
+        height: 68
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3400bf34ab418ff80800000000000000
+      internalID: -8072679541824618429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_13
+      rect:
+        serializedVersion: 2
+        x: 1402
+        y: 516
+        width: 122
+        height: 96
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d779a6f69b768c10800000000000000
+      internalID: 2055466168254822361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_14
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 427
+        width: 124
+        height: 65
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c2f84920ad8832e0800000000000000
+      internalID: -2145809503415110967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_15
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 400
+        width: 103
+        height: 73
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13d1dc7dc7387f470800000000000000
+      internalID: 8428349799866899761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_16
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 366
+        width: 114
+        height: 139
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4d0ffd28f0cb8610800000000000000
+      internalID: 1624604262753307982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_17
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 402
+        width: 64
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a7cf655ae5f0d200800000000000000
+      internalID: 202932370036213666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_18
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 403
+        width: 36
+        height: 73
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bdb1114e26220690800000000000000
+      internalID: -7637500037964907087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_19
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 402
+        width: 50
+        height: 86
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bb108df09bd7f5a0800000000000000
+      internalID: -6487475322429105231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_20
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 403
+        width: 64
+        height: 63
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2c45d1c0fa006170800000000000000
+      internalID: 8169541753210489898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_21
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 407
+        width: 73
+        height: 100
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c0eb62d0fa9211b0800000000000000
+      internalID: -5687313020302401340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_22
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 388
+        width: 108
+        height: 98
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc6f2da7028ab3b60800000000000000
+      internalID: 7726954443137283787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_23
+      rect:
+        serializedVersion: 2
+        x: 865
+        y: 362
+        width: 165
+        height: 138
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d932000ec386ae010800000000000000
+      internalID: 1218901259822572445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_24
+      rect:
+        serializedVersion: 2
+        x: 1043
+        y: 361
+        width: 100
+        height: 143
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c82fb29746e398130800000000000000
+      internalID: 3569452780918403724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_25
+      rect:
+        serializedVersion: 2
+        x: 1153
+        y: 368
+        width: 181
+        height: 112
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a2f7b563df631f70800000000000000
+      internalID: 9156785421109686949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_26
+      rect:
+        serializedVersion: 2
+        x: 1321
+        y: 433
+        width: 74
+        height: 57
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ed792cd2012ba170800000000000000
+      internalID: 8190676643470736870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_27
+      rect:
+        serializedVersion: 2
+        x: 1388
+        y: 407
+        width: 50
+        height: 27
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abd298a412f1d6190800000000000000
+      internalID: -7967677937903653446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_28
+      rect:
+        serializedVersion: 2
+        x: 1419
+        y: 346
+        width: 106
+        height: 160
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c3c7cba56ab49960800000000000000
+      internalID: 7607910616372069317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_29
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 368
+        width: 109
+        height: 51
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7d27381b137cfaf0800000000000000
+      internalID: -361287309888901761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_30
+      rect:
+        serializedVersion: 2
+        x: 1351
+        y: 398
+        width: 30
+        height: 25
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97985d906af5f3dc0800000000000000
+      internalID: -3657099205667354247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_31
+      rect:
+        serializedVersion: 2
+        x: 1363
+        y: 369
+        width: 52
+        height: 30
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bd649b2094c41f10800000000000000
+      internalID: 2239631038195461554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_32
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 282
+        width: 81
+        height: 78
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a88ebcf2ae9377b70800000000000000
+      internalID: 8896643266880727178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_33
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 282
+        width: 80
+        height: 78
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2855b8e57d6041fd0800000000000000
+      internalID: -2372263581643483774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_34
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 282
+        width: 79
+        height: 78
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14eb0cdffad1ebda0800000000000000
+      internalID: -5927267417859244479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_35
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 279
+        width: 93
+        height: 82
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62bad4fad4e27e230800000000000000
+      internalID: 3667951332705020710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_36
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 277
+        width: 85
+        height: 85
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d84b6b47d7865f100800000000000000
+      internalID: 141133851370370189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_37
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 279
+        width: 84
+        height: 82
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef0eb05e4d34079c0800000000000000
+      internalID: -3931567893039554306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_38
+      rect:
+        serializedVersion: 2
+        x: 586
+        y: 275
+        width: 85
+        height: 87
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b7b0955cf074c190800000000000000
+      internalID: -7943099613705095240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_39
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 222
+        width: 221
+        height: 155
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99ca6f96101463770800000000000000
+      internalID: 8590124813584346265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_40
+      rect:
+        serializedVersion: 2
+        x: 929
+        y: 126
+        width: 369
+        height: 239
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1891549a5025fde60800000000000000
+      internalID: 7989194448246741377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_41
+      rect:
+        serializedVersion: 2
+        x: 1272
+        y: 260
+        width: 115
+        height: 95
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3de29454da0553380800000000000000
+      internalID: -8992192375853338925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_42
+      rect:
+        serializedVersion: 2
+        x: 1397
+        y: 253
+        width: 77
+        height: 85
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a44af52c60679ba30800000000000000
+      internalID: 4231543096294220874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_43
+      rect:
+        serializedVersion: 2
+        x: 1470
+        y: 250
+        width: 52
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50b81ea8d46f25a10800000000000000
+      internalID: 1896849205979351813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_44
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 158
+        width: 90
+        height: 105
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2876d600cc56c8240800000000000000
+      internalID: 4795319630097639298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_45
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 159
+        width: 86
+        height: 103
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 491aace4cddc1c880800000000000000
+      internalID: -8592360267947794028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_46
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 160
+        width: 85
+        height: 102
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e5c848438bff82c0800000000000000
+      internalID: -4427043367409891871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_47
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 161
+        width: 92
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0f2574dab3fd2890800000000000000
+      internalID: -7481055422238609654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_48
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 158
+        width: 140
+        height: 100
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4151d577ca9500b70800000000000000
+      internalID: 8863182663936972052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_49
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 222
+        width: 71
+        height: 38
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db15f1c22bb4c7080800000000000000
+      internalID: -9188385911126142531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_50
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 134
+        width: 241
+        height: 130
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4551f8da9decb450800000000000000
+      internalID: 6106016444127991115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_51
+      rect:
+        serializedVersion: 2
+        x: 1281
+        y: 242
+        width: 54
+        height: 26
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4619293a7bbaf9c50800000000000000
+      internalID: 6674241977998020964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_52
+      rect:
+        serializedVersion: 2
+        x: 519
+        y: 150
+        width: 45
+        height: 30
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53f517e1868ef5fa0800000000000000
+      internalID: -5809669460399661259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_53
+      rect:
+        serializedVersion: 2
+        x: 815
+        y: 148
+        width: 105
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4dc849465dd3863e0800000000000000
+      internalID: -2060328842797216556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_54
+      rect:
+        serializedVersion: 2
+        x: 1298
+        y: 124
+        width: 154
+        height: 112
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bae54d91b26f2b2a0800000000000000
+      internalID: -6723040628733354325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_55
+      rect:
+        serializedVersion: 2
+        x: 1464
+        y: 137
+        width: 55
+        height: 94
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e78e4825d38c958f0800000000000000
+      internalID: -551189313673172866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_56
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 37
+        width: 121
+        height: 95
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f62edbc6a35d14a30800000000000000
+      internalID: 4197870774595215983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_57
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 69
+        width: 96
+        height: 63
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85849fd43e9f3e830800000000000000
+      internalID: 4099394840498358360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_58
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 69
+        width: 81
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c88b72d543b820430800000000000000
+      internalID: 3747710896943118476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_59
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 72
+        width: 43
+        height: 38
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff5c50906cf6fe030800000000000000
+      internalID: 3526159929599968767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_60
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 66
+        width: 58
+        height: 53
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20a1ecdd5c4087500800000000000000
+      internalID: 394070215271258626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_61
+      rect:
+        serializedVersion: 2
+        x: 446
+        y: 60
+        width: 54
+        height: 38
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 825d8cff27a8ade10800000000000000
+      internalID: 2223241592583017768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_62
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 57
+        width: 77
+        height: 42
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6809bf31c1c2b270800000000000000
+      internalID: 8264881301920221293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_63
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 71
+        width: 42
+        height: 59
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3a6067f126c97a50800000000000000
+      internalID: 6519459784782015037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_64
+      rect:
+        serializedVersion: 2
+        x: 628
+        y: 34
+        width: 66
+        height: 68
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c705662b51bdf4cc0800000000000000
+      internalID: -3724517480578264964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_65
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 17
+        width: 74
+        height: 122
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 355e85d398d1126d0800000000000000
+      internalID: -3017097800084560557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_66
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 11
+        width: 64
+        height: 123
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f584b6a0d859292b0800000000000000
+      internalID: -5579232555360892833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_67
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 53
+        width: 115
+        height: 60
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30b5b55e2a2a0aa20800000000000000
+      internalID: 3071633766383049475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_68
+      rect:
+        serializedVersion: 2
+        x: 969
+        y: 20
+        width: 112
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf63e9806e113b590800000000000000
+      internalID: -7659758861542344964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_69
+      rect:
+        serializedVersion: 2
+        x: 1092
+        y: 28
+        width: 70
+        height: 90
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b6649917b5a202f0800000000000000
+      internalID: -1008061160750815565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_70
+      rect:
+        serializedVersion: 2
+        x: 1170
+        y: 28
+        width: 72
+        height: 86
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 191f00275cfd9d520800000000000000
+      internalID: 2727457088463761809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_71
+      rect:
+        serializedVersion: 2
+        x: 1255
+        y: 14
+        width: 136
+        height: 100
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7b2dd554eb8eb870800000000000000
+      internalID: 8700545342935739262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_72
+      rect:
+        serializedVersion: 2
+        x: 1399
+        y: 23
+        width: 89
+        height: 119
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 805405cb3eff61490800000000000000
+      internalID: -7775746353026546424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_73
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 35
+        width: 46
+        height: 30
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93e23402e77c19f00800000000000000
+      internalID: 1121897126713044537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_74
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 27
+        width: 65
+        height: 34
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04ee20f4d8a33fcb0800000000000000
+      internalID: -4831453596648018368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_75
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 24
+        width: 64
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb5a9341fc272fc90800000000000000
+      internalID: -7137516225705695813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_76
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 25
+        width: 35
+        height: 26
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9880ad4f6edb8c1a0800000000000000
+      internalID: -6788967638612965239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_77
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 23
+        width: 38
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4bb5811d4a53fef0800000000000000
+      internalID: -75617481682207925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_78
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 24
+        width: 55
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ec1823d46542b7e0800000000000000
+      internalID: -1751261005752034071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_79
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 23
+        width: 48
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b574aa7843fec6ca0800000000000000
+      internalID: -6022175592807774373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_80
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 20
+        width: 24
+        height: 19
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af24f52790c893d60800000000000000
+      internalID: 7870475796008092410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lembar Aset Desa Reruntuhan Beracun (1)_81
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 21
+        width: 115
+        height: 35
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88c91ea6620025bf0800000000000000
+      internalID: -337206857097438072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e1adfaa0e8b333b46965020046a2236a
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Lembar Aset Desa Reruntuhan Beracun (1)_0: 5303055294079510350
+      Lembar Aset Desa Reruntuhan Beracun (1)_1: -7273230872765952019
+      Lembar Aset Desa Reruntuhan Beracun (1)_10: 4648541322726311470
+      Lembar Aset Desa Reruntuhan Beracun (1)_11: 1073303129586789953
+      Lembar Aset Desa Reruntuhan Beracun (1)_12: -8072679541824618429
+      Lembar Aset Desa Reruntuhan Beracun (1)_13: 2055466168254822361
+      Lembar Aset Desa Reruntuhan Beracun (1)_14: -2145809503415110967
+      Lembar Aset Desa Reruntuhan Beracun (1)_15: 8428349799866899761
+      Lembar Aset Desa Reruntuhan Beracun (1)_16: 1624604262753307982
+      Lembar Aset Desa Reruntuhan Beracun (1)_17: 202932370036213666
+      Lembar Aset Desa Reruntuhan Beracun (1)_18: -7637500037964907087
+      Lembar Aset Desa Reruntuhan Beracun (1)_19: -6487475322429105231
+      Lembar Aset Desa Reruntuhan Beracun (1)_2: 1417246464118188947
+      Lembar Aset Desa Reruntuhan Beracun (1)_20: 8169541753210489898
+      Lembar Aset Desa Reruntuhan Beracun (1)_21: -5687313020302401340
+      Lembar Aset Desa Reruntuhan Beracun (1)_22: 7726954443137283787
+      Lembar Aset Desa Reruntuhan Beracun (1)_23: 1218901259822572445
+      Lembar Aset Desa Reruntuhan Beracun (1)_24: 3569452780918403724
+      Lembar Aset Desa Reruntuhan Beracun (1)_25: 9156785421109686949
+      Lembar Aset Desa Reruntuhan Beracun (1)_26: 8190676643470736870
+      Lembar Aset Desa Reruntuhan Beracun (1)_27: -7967677937903653446
+      Lembar Aset Desa Reruntuhan Beracun (1)_28: 7607910616372069317
+      Lembar Aset Desa Reruntuhan Beracun (1)_29: -361287309888901761
+      Lembar Aset Desa Reruntuhan Beracun (1)_3: 1400315478662257123
+      Lembar Aset Desa Reruntuhan Beracun (1)_30: -3657099205667354247
+      Lembar Aset Desa Reruntuhan Beracun (1)_31: 2239631038195461554
+      Lembar Aset Desa Reruntuhan Beracun (1)_32: 8896643266880727178
+      Lembar Aset Desa Reruntuhan Beracun (1)_33: -2372263581643483774
+      Lembar Aset Desa Reruntuhan Beracun (1)_34: -5927267417859244479
+      Lembar Aset Desa Reruntuhan Beracun (1)_35: 3667951332705020710
+      Lembar Aset Desa Reruntuhan Beracun (1)_36: 141133851370370189
+      Lembar Aset Desa Reruntuhan Beracun (1)_37: -3931567893039554306
+      Lembar Aset Desa Reruntuhan Beracun (1)_38: -7943099613705095240
+      Lembar Aset Desa Reruntuhan Beracun (1)_39: 8590124813584346265
+      Lembar Aset Desa Reruntuhan Beracun (1)_4: -316986644087056475
+      Lembar Aset Desa Reruntuhan Beracun (1)_40: 7989194448246741377
+      Lembar Aset Desa Reruntuhan Beracun (1)_41: -8992192375853338925
+      Lembar Aset Desa Reruntuhan Beracun (1)_42: 4231543096294220874
+      Lembar Aset Desa Reruntuhan Beracun (1)_43: 1896849205979351813
+      Lembar Aset Desa Reruntuhan Beracun (1)_44: 4795319630097639298
+      Lembar Aset Desa Reruntuhan Beracun (1)_45: -8592360267947794028
+      Lembar Aset Desa Reruntuhan Beracun (1)_46: -4427043367409891871
+      Lembar Aset Desa Reruntuhan Beracun (1)_47: -7481055422238609654
+      Lembar Aset Desa Reruntuhan Beracun (1)_48: 8863182663936972052
+      Lembar Aset Desa Reruntuhan Beracun (1)_49: -9188385911126142531
+      Lembar Aset Desa Reruntuhan Beracun (1)_5: -3163852789751829633
+      Lembar Aset Desa Reruntuhan Beracun (1)_50: 6106016444127991115
+      Lembar Aset Desa Reruntuhan Beracun (1)_51: 6674241977998020964
+      Lembar Aset Desa Reruntuhan Beracun (1)_52: -5809669460399661259
+      Lembar Aset Desa Reruntuhan Beracun (1)_53: -2060328842797216556
+      Lembar Aset Desa Reruntuhan Beracun (1)_54: -6723040628733354325
+      Lembar Aset Desa Reruntuhan Beracun (1)_55: -551189313673172866
+      Lembar Aset Desa Reruntuhan Beracun (1)_56: 4197870774595215983
+      Lembar Aset Desa Reruntuhan Beracun (1)_57: 4099394840498358360
+      Lembar Aset Desa Reruntuhan Beracun (1)_58: 3747710896943118476
+      Lembar Aset Desa Reruntuhan Beracun (1)_59: 3526159929599968767
+      Lembar Aset Desa Reruntuhan Beracun (1)_6: 55682281738152573
+      Lembar Aset Desa Reruntuhan Beracun (1)_60: 394070215271258626
+      Lembar Aset Desa Reruntuhan Beracun (1)_61: 2223241592583017768
+      Lembar Aset Desa Reruntuhan Beracun (1)_62: 8264881301920221293
+      Lembar Aset Desa Reruntuhan Beracun (1)_63: 6519459784782015037
+      Lembar Aset Desa Reruntuhan Beracun (1)_64: -3724517480578264964
+      Lembar Aset Desa Reruntuhan Beracun (1)_65: -3017097800084560557
+      Lembar Aset Desa Reruntuhan Beracun (1)_66: -5579232555360892833
+      Lembar Aset Desa Reruntuhan Beracun (1)_67: 3071633766383049475
+      Lembar Aset Desa Reruntuhan Beracun (1)_68: -7659758861542344964
+      Lembar Aset Desa Reruntuhan Beracun (1)_69: -1008061160750815565
+      Lembar Aset Desa Reruntuhan Beracun (1)_7: 8472247536387159487
+      Lembar Aset Desa Reruntuhan Beracun (1)_70: 2727457088463761809
+      Lembar Aset Desa Reruntuhan Beracun (1)_71: 8700545342935739262
+      Lembar Aset Desa Reruntuhan Beracun (1)_72: -7775746353026546424
+      Lembar Aset Desa Reruntuhan Beracun (1)_73: 1121897126713044537
+      Lembar Aset Desa Reruntuhan Beracun (1)_74: -4831453596648018368
+      Lembar Aset Desa Reruntuhan Beracun (1)_75: -7137516225705695813
+      Lembar Aset Desa Reruntuhan Beracun (1)_76: -6788967638612965239
+      Lembar Aset Desa Reruntuhan Beracun (1)_77: -75617481682207925
+      Lembar Aset Desa Reruntuhan Beracun (1)_78: -1751261005752034071
+      Lembar Aset Desa Reruntuhan Beracun (1)_79: -6022175592807774373
+      Lembar Aset Desa Reruntuhan Beracun (1)_8: 7250160214812225700
+      Lembar Aset Desa Reruntuhan Beracun (1)_80: 7870475796008092410
+      Lembar Aset Desa Reruntuhan Beracun (1)_81: -337206857097438072
+      Lembar Aset Desa Reruntuhan Beracun (1)_9: 5875026496030739675
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
