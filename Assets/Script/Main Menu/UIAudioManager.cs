@@ -17,6 +17,9 @@ public enum UISound
 /// Pemutar SFX UI sederhana. Cukup tempel 3 klip di Inspector.
 /// AudioSource dibuat otomatis, bertahan antar scene, dan
 /// UIButtonSound dipasang otomatis ke semua tombol.
+///
+/// Tanpa jeda dan tanpa pemotongan: setiap suara langsung bunyi dan selalu selesai
+/// sampai akhir. Jika kursor digerakkan cepat, suara-suara itu bertumpuk.
 /// </summary>
 public class UIAudioManager : MonoBehaviour
 {
@@ -33,18 +36,12 @@ public class UIAudioManager : MonoBehaviour
     [Range(0f, 1f)] public float clickCloseVolume = 0.9f;
 
     [Header("Opsi")]
-    [Tooltip("Suara Navigate baru memotong yang lama (tidak menumpuk saat kursor digerakkan cepat).")]
-    public bool navigateCutsPrevious = true;
-
     [Tooltip("Pasang UIButtonSound otomatis ke semua tombol di setiap scene.")]
     public bool autoAttachToButtons = true;
 
-    private AudioSource navigateSource;
-    private AudioSource clickSource;
+    private AudioSource source;
 
     private float navigateSuppressedUntil = -1f;
-    private float lastNavigateTime = -10f;
-    private const float NavigateMinInterval = 0.04f;
 
 
     // =====================================
@@ -55,6 +52,7 @@ public class UIAudioManager : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
+            enabled = false; // cegah Start berjalan pada duplikat
             Destroy(gameObject);
             return;
         }
@@ -66,23 +64,16 @@ public class UIAudioManager : MonoBehaviour
 
         DontDestroyOnLoad(gameObject);
 
-        navigateSource = CreateSource();
-        clickSource = CreateSource();
+        source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.loop = false;
+        source.spatialBlend = 0f;
+        source.ignoreListenerPause = true;
 
         // Muat lebih awal agar tidak ada delay saat pertama kali bunyi.
         if (navigateClip != null) navigateClip.LoadAudioData();
         if (clickOpenClip != null) clickOpenClip.LoadAudioData();
         if (clickCloseClip != null) clickCloseClip.LoadAudioData();
-    }
-
-    private AudioSource CreateSource()
-    {
-        AudioSource src = gameObject.AddComponent<AudioSource>();
-        src.playOnAwake = false;
-        src.loop = false;
-        src.spatialBlend = 0f;
-        src.ignoreListenerPause = true;
-        return src;
     }
 
     private void OnEnable()
@@ -147,40 +138,31 @@ public class UIAudioManager : MonoBehaviour
     // INTERNAL
     // =====================================
 
+    // PlayOneShot: tiap panggilan jadi suara sendiri yang selalu selesai
+    // sampai akhir, tidak memotong suara lain, dan langsung bunyi.
     private void PlayInternal(UISound sound)
     {
-        float now = Time.unscaledTime;
+        if (source == null)
+            return;
 
         switch (sound)
         {
             case UISound.Navigate:
-                if (navigateClip == null)
-                    return;
-
-                if (now < navigateSuppressedUntil)
-                    return;
-
-                if (now - lastNavigateTime < NavigateMinInterval)
-                    return;
-
-                lastNavigateTime = now;
-
-                if (!navigateCutsPrevious && navigateSource.isPlaying)
-                    return;
-
-                navigateSource.clip = navigateClip;
-                navigateSource.volume = navigateVolume;
-                navigateSource.Play();
+                if (navigateClip != null &&
+                    Time.unscaledTime >= navigateSuppressedUntil)
+                {
+                    source.PlayOneShot(navigateClip, navigateVolume);
+                }
                 break;
 
             case UISound.Open:
                 if (clickOpenClip != null)
-                    clickSource.PlayOneShot(clickOpenClip, clickOpenVolume);
+                    source.PlayOneShot(clickOpenClip, clickOpenVolume);
                 break;
 
             case UISound.Close:
                 if (clickCloseClip != null)
-                    clickSource.PlayOneShot(clickCloseClip, clickCloseVolume);
+                    source.PlayOneShot(clickCloseClip, clickCloseVolume);
                 break;
         }
     }
