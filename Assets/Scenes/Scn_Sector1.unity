@@ -71734,9 +71734,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RatNest
   ratPrefab: {fileID: 1253796899971935788, guid: 61d20521282924946a257d62f174ee81, type: 3}
   ratsToRelease: []
-  totalRatBudget: 6
+  totalRatBudget: 5
   maxAlive: 2
-  spawnInterval: {x: 12, y: 18}
+  spawnInterval: {x: 14, y: 14}
   firstSpawnDelay: 5
   spawnScatter: 0.3
   sealTime: 2.5
@@ -71744,7 +71744,7 @@ MonoBehaviour:
   progressDecay: 0.5
   panicSpawnInterval: 3.5
   panicExtraAlive: 1
-  rewardPrefab: {fileID: 0}
+  rewardPrefab: {fileID: 990368850}
   rewardOffset: {x: 0.8, y: 0}
   onSealed:
     m_PersistentCalls:
@@ -71825,7 +71825,7 @@ Transform:
   m_GameObject: {fileID: 606258042}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1036.21, y: 155.13326, z: 0}
+  m_LocalPosition: {x: 17.01, y: -3.14, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -142651,10 +142651,10 @@ PolygonCollider2D:
   m_AutoTiling: 0
   m_Points:
     m_Paths:
-    - - {x: 78.25694, y: 70.57038}
-      - {x: -60.887386, y: 70.598274}
-      - {x: -60.751442, y: -62.554745}
-      - {x: 78.16651, y: -62.560738}
+    - - {x: 58.206497, y: 38.531864}
+      - {x: -47.83189, y: 38.51225}
+      - {x: -47.818703, y: -26.483046}
+      - {x: 58.21306, y: -26.471048}
   m_UseDelaunayMesh: 1
 --- !u!1 &1151081396
 GameObject:
@@ -143822,6 +143822,64 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1309848810}
   m_CullTransparentMesh: 1
+--- !u!1 &1315763941
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1315763943}
+  - component: {fileID: 1315763942}
+  m_Layer: 0
+  m_Name: EndScreenSFX
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1315763942
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1315763941}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1d37cd88d977ca47862308ae7625344, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EndScreenSFX
+  gameOverPanel: {fileID: 0}
+  badEndingPanel: {fileID: 0}
+  victoryPanel: {fileID: 0}
+  gameOverClip: {fileID: 8300000, guid: 4f8d05ad3d3663d499823cd84b0a0f00, type: 3}
+  gameOverVolume: 0.5
+  badEndingClip: {fileID: 8300000, guid: 4f8d05ad3d3663d499823cd84b0a0f00, type: 3}
+  badEndingVolume: 0.5
+  victoryClip: {fileID: 8300000, guid: 476e45f2bd3cb9047a11776e95341ae3, type: 3}
+  victoryVolume: 0.5
+  delay: 0
+  duckMusic: 1
+  duckSeconds: 4
+  duckMultiplier: 0.25
+  logEvents: 0
+--- !u!4 &1315763943
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1315763941}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.64865, y: -0.98686, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1321818471
 GameObject:
   m_ObjectHideFlags: 0
@@ -144656,6 +144714,72 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1422434788}
   m_CullTransparentMesh: 1
+--- !u!1 &1431065025
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1431065027}
+  - component: {fileID: 1431065026}
+  m_Layer: 0
+  m_Name: RandomAmbient
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1431065026
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1431065025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e71c918a1e5b39c4ca2b2e19b621b033, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RandomAmbientSfx
+  scenes:
+  - sceneName: Scn_sector1
+    clips:
+    - clip: {fileID: 8300000, guid: e1bb074825a38e94eac9e3f846009b3f, type: 3}
+      volume: 0.5
+      weight: 2
+    interval: {x: 8, y: 20}
+    firstDelay: 4
+  masterVolume: 0.7
+  pitchVariation: 0
+  volumeVariation: 0.15
+  panRange: 0.7
+  fadeIn: 0.4
+  fadeOut: 0.6
+  requireMusic: 1
+  musicAudibleThreshold: 0.02
+  followMusicDucking: 1
+  softenHighs: 1
+  lowPassCutoff: 9000
+  allowOverlap: 0
+  pauseWhenTimeStopped: 1
+  logChanges: 1
+--- !u!4 &1431065027
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1431065025}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 7.53882, y: -1.05512, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1437787703
 GameObject:
   m_ObjectHideFlags: 0
@@ -145636,9 +145760,9 @@ MonoBehaviour:
   mainCamera: {fileID: 1129788755}
   uiOffset: {x: 0, y: 1.2, z: 0}
   sweepLoopClip: {fileID: 8300000, guid: 851c00b79b0d1c94c8e7487f3627c8ee, type: 3}
-  sweepLoopVolume: 1
+  sweepLoopVolume: 0.5
   cleaningSFX: {fileID: 8300000, guid: 8e7af3eb73843b94689c19562e5c787b, type: 3}
-  cleaningSFXVolume: 1
+  cleaningSFXVolume: 0.5
   sectorCompletePanel: {fileID: 1515367296}
   victoryStatsText: {fileID: 1814807018}
   progressText: {fileID: 1151081398}
@@ -145724,6 +145848,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   moveSpeed: 5
   runSpeed: 10
+  footstepClips:
+  - {fileID: 8300000, guid: b14fc94eea6ac654aaabae3733a52dba, type: 3}
+  footstepVolume: 0.5
+  footstepVolumeVariation: 0.15
+  footstepPitchVariation: 0
+  walkStepInterval: 0.45
+  runStepInterval: 0.3
+  runVolumeMultiplier: 1.15
+  minSpeedForSteps: 0.3
+  useAnimationEvents: 0
 --- !u!114 &1528455352
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -145974,7 +146108,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerBumpSFX
   bumpClips:
-  - {fileID: 8300000, guid: 6f54cd373736f2a4ea9c87e034223fe9, type: 3}
+  - {fileID: 8300000, guid: ef40d620df3fe67419455efaa1ac8a39, type: 3}
   volume: 0.5
   pitchVariation: 0
   minImpactSpeed: 1.5
@@ -151282,3 +151416,5 @@ SceneRoots:
   - {fileID: 1446545280}
   - {fileID: 25475348}
   - {fileID: 606258045}
+  - {fileID: 1315763943}
+  - {fileID: 1431065027}

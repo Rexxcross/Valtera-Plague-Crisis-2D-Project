@@ -1598,7 +1598,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f76038447454dc419d31dc39792a8f1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIAudioManager
-  navigateClip: {fileID: 8300000, guid: e0ada7862f96cbe48b6f90dd65fab36c, type: 3}
+  navigateClip: {fileID: 8300000, guid: ed1f8c74f213f684c8e550195efbec17, type: 3}
   navigateVolume: 0.5
   clickOpenClip: {fileID: 8300000, guid: 48f8329143994654cb7c340ddfe44666, type: 3}
   clickOpenVolume: 0.5
@@ -4246,7 +4246,11 @@ PrefabInstance:
     - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
       propertyPath: tracks.Array.data[1].clip
       value: 
-      objectReference: {fileID: 8300000, guid: 70fe212e6a0e2214fa85ae98513934be, type: 3}
+      objectReference: {fileID: 8300000, guid: 1566670eb8dee374aa93e13de3eb8495, type: 3}
+    - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
+      propertyPath: tracks.Array.data[2].clip
+      value: 
+      objectReference: {fileID: 8300000, guid: 1566670eb8dee374aa93e13de3eb8495, type: 3}
     - target: {fileID: 6205861744079442578, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
       propertyPath: m_LocalPosition.x
       value: -1.03287
