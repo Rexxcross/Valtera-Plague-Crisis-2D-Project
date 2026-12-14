@@ -105,15 +105,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 75fd85c8cbf9eaf469a1720d717dc784, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RatEnemy
-  moveSpeed: 2.5
-  fleeSpeed: 4.5
-  wanderRadius: 3
+  chaseSpeed: 3.2
+  repathInterval: 0.35
+  stopDistance: 0.6
+  separationRadius: 0.6
   flipWithDirection: 1
-  fleeRadius: 2
-  fleeDuration: 1.2
-  huntInterval: 6
-  contaminateTime: 1.5
+  attackRange: 0.9
+  biteWindup: 0.3
+  biteReach: 1.2
+  attackCooldown: 3
+  sprintLockSeconds: 4
+  retreatTime: 0.7
   localPenalty: 6
-  globalPenalty: 1
   stunDuration: 3
   knockbackDistance: 1.5
+  ignoreWalls: 0
+  scurryLoopClip: {fileID: 0}
+  scurryVolume: 0
+  squeakClips:
+  - {fileID: 8300000, guid: ef7d264ce9fde744b9d6644484124cab, type: 3}
+  squeakVolume: 0.5
+  squeakInterval: {x: 1.5, y: 4}
+  biteClip: {fileID: 0}
+  biteVolume: 0
+  stunClip: {fileID: 0}
+  hearDistance: 12
+  panRange: 8

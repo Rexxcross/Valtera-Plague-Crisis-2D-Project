@@ -4,6 +4,8 @@ using UnityEngine;
 /// <summary>
 /// SFX untuk panel Game Over, Bad Ending, dan Victory. Berbunyi tepat saat panel
 /// muncul, apa pun script yang memunculkannya (tidak perlu mengubah script lain).
+/// Saat KALAH (Game Over / Bad Ending): BGM dihilangkan dengan fade-out dan ambient
+/// dikecilkan. Saat Victory: BGM hanya dikecilkan sementara.
 /// Panel dicari otomatis berdasarkan nama (GameOverPanel, BadEndingPanel, VictoryPanel
 /// atau SectorCompletePanel), atau seret manual di Inspector.
 /// Jadikan prefab lalu taruh di setiap scene sektor.
@@ -27,14 +29,23 @@ public class EndScreenSFX : MonoBehaviour
     [SerializeField] private AudioClip victoryClip;
     [SerializeField, Range(0f, 1f)] private float victoryVolume = 0.9f;
 
+    [Header("Saat KALAH (Game Over / Bad Ending)")]
+    [Tooltip("BGM dihilangkan dengan fade-out, dan kembali otomatis saat scene dimuat ulang")]
+    [SerializeField] private bool silenceMusicOnLose = true;
+    [SerializeField, Min(0f)] private float musicFadeSeconds = 1f;
+    [Tooltip("Ambient (angin, rumput) dikecilkan agar suasana kalah terasa sunyi")]
+    [SerializeField] private bool lowerAmbientOnLose = true;
+    [SerializeField, Range(0f, 1f)] private float ambientMultiplierOnLose = 0.2f;
+
+    [Header("Saat Victory")]
+    [Tooltip("BGM dikecilkan sementara agar suara Victory terdengar (butuh SceneMusicManager dengan fungsi Duck)")]
+    [SerializeField] private bool duckMusicOnVictory = true;
+    [SerializeField, Min(0.5f)] private float duckSeconds = 4f;
+    [SerializeField, Range(0.05f, 1f)] private float duckMultiplier = 0.25f;
+
     [Header("Opsi")]
     [Tooltip("Jeda sebelum suara dimulai (detik). 0 = tepat saat panel muncul.")]
     [SerializeField, Min(0f)] private float delay = 0f;
-
-    [Tooltip("BGM dikecilkan sementara agar suara layar akhir terdengar jelas (butuh SceneMusicManager dengan fungsi Duck).")]
-    [SerializeField] private bool duckMusic = true;
-    [SerializeField, Min(0.5f)] private float duckSeconds = 4f;
-    [SerializeField, Range(0.05f, 1f)] private float duckMultiplier = 0.25f;
 
     [Tooltip("Tulis di Console saat panel terdeteksi muncul (untuk pengecekan)")]
     [SerializeField] private bool logEvents = false;
@@ -90,9 +101,9 @@ public class EndScreenSFX : MonoBehaviour
     // Update tetap berjalan saat Time.timeScale = 0 (Game Over / Victory).
     private void Update()
     {
-        Check(gameOverPanel, ref gameOverWasOpen, gameOverClip, gameOverVolume, "Game Over");
-        Check(badEndingPanel, ref badEndingWasOpen, badEndingClip, badEndingVolume, "Bad Ending");
-        Check(victoryPanel, ref victoryWasOpen, victoryClip, victoryVolume, "Victory");
+        Check(gameOverPanel, ref gameOverWasOpen, gameOverClip, gameOverVolume, "Game Over", true);
+        Check(badEndingPanel, ref badEndingWasOpen, badEndingClip, badEndingVolume, "Bad Ending", true);
+        Check(victoryPanel, ref victoryWasOpen, victoryClip, victoryVolume, "Victory", false);
     }
 
 
@@ -102,12 +113,12 @@ public class EndScreenSFX : MonoBehaviour
 
     private void Check(
         GameObject panel, ref bool wasOpen,
-        AudioClip clip, float volume, string label)
+        AudioClip clip, float volume, string label, bool isLoss)
     {
         bool open = IsOpen(panel);
 
         if (open && !wasOpen)
-            Trigger(clip, volume, label);
+            Trigger(clip, volume, label, isLoss);
 
         wasOpen = open;
     }
@@ -122,13 +133,24 @@ public class EndScreenSFX : MonoBehaviour
         return go != null ? go.name : "(tidak ditemukan)";
     }
 
-    private void Trigger(AudioClip clip, float volume, string label)
+    private void Trigger(AudioClip clip, float volume, string label, bool isLoss)
     {
         if (logEvents)
             Debug.Log("[EndSFX] " + label + " muncul.");
 
-        if (duckMusic)
+        if (isLoss)
+        {
+            // Kalah: BGM hilang, ambient mengecil.
+            if (silenceMusicOnLose)
+                MusicSilencer.Silence(this, musicFadeSeconds);
+
+            if (lowerAmbientOnLose)
+                LowerAmbient(ambientMultiplierOnLose);
+        }
+        else if (duckMusicOnVictory)
+        {
             DuckMusic(duckSeconds, duckMultiplier);
+        }
 
         if (clip == null)
             return;
@@ -184,11 +206,10 @@ public class EndScreenSFX : MonoBehaviour
 
 
     // =====================================
-    // KECILKAN BGM (OPSIONAL)
+    // PANGGILAN KE MANAGER LAIN (LEWAT REFLECTION)
+    // Tidak error jika script tujuan tidak ada di project.
     // =====================================
 
-    // Memanggil SceneMusicManager.Duck(float, float) jika ada di project,
-    // tanpa membuat script ini error jika tidak ada.
     private static void DuckMusic(float seconds, float multiplier)
     {
         System.Type type = System.Type.GetType("SceneMusicManager");
@@ -202,5 +223,24 @@ public class EndScreenSFX : MonoBehaviour
 
         if (method != null)
             method.Invoke(null, new object[] { seconds, multiplier });
+    }
+
+    private static void LowerAmbient(float multiplier)
+    {
+        System.Type type = System.Type.GetType("AmbientSoundManager");
+
+        if (type == null)
+            return;
+
+        System.Reflection.PropertyInfo property = type.GetProperty("Instance");
+
+        object instance = property != null ? property.GetValue(null) : null;
+
+        System.Reflection.MethodInfo method = type.GetMethod(
+            "SetExternalMultiplier",
+            new[] { typeof(float) });
+
+        if (instance != null && method != null)
+            method.Invoke(instance, new object[] { multiplier });
     }
 }
