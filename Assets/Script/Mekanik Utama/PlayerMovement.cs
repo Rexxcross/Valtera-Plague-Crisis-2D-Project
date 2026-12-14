@@ -7,8 +7,13 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private float runSpeed = 8f;
 
+    [Header("Penalti Digigit Tikus")]
+    [Tooltip("Tampilkan teks 'TIDAK BISA LARI' selama Shift terkunci")]
+    [SerializeField] private bool showSprintLockHud = true;
+    [SerializeField, Min(0.05f)] private float hurtFlashDuration = 0.3f;
+
     [Header("Footstep SFX")]
-    [Tooltip("Isi 1-4 klip langkah pendek. Dipilih acak dan tidak mengulang klip yang sama berturut-turut.")]
+    [Tooltip("Suara langkah bawaan. Dipakai jika tidak ada FootstepSurface atau tile di bawah kaki tidak punya aturan.")]
     [SerializeField] private AudioClip[] footstepClips;
 
     [SerializeField, Range(0f, 1f)] private float footstepVolume = 0.5f;
@@ -37,13 +42,26 @@ public class PlayerMovement : MonoBehaviour
     private AudioSource[] footstepSources;
     private int nextFootstepSource = 0;
     private int lastFootstepIndex = -1;
+    private AudioClip[] lastFootstepClips;
     private float stepTimer = 0f;
+
+    private FootstepSurface surface;
 
     private Rigidbody2D rb;
     private Vector2 moveInput;
     private Animator animator;
 
     private bool isSprinting;
+
+    // Penalti: Shift tidak berfungsi sementara.
+    private float sprintLockedUntil = -1f;
+    private float hurtFlashTimer = 0f;
+    private SpriteRenderer sprite;
+    private Color spriteBaseColor = Color.white;
+    private GUIStyle hudStyle;
+
+    public bool IsSprintLocked => Time.time < sprintLockedUntil;
+    public float SprintLockRemaining => Mathf.Max(0f, sprintLockedUntil - Time.time);
 
     // =====================================
     // START
@@ -55,6 +73,13 @@ public class PlayerMovement : MonoBehaviour
         animator = GetComponent<Animator>();
 
         SetupFootsteps();
+
+        surface = GetComponent<FootstepSurface>();
+
+        sprite = GetComponentInChildren<SpriteRenderer>();
+
+        if (sprite != null)
+            spriteBaseColor = sprite.color;
 
         if (rb == null)
         {
@@ -73,19 +98,76 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        // Periksa apakah tombol Shift sedang ditahan.
+        // Periksa apakah tombol Shift sedang ditahan (dan tidak terkunci akibat gigitan).
         if (Keyboard.current != null)
         {
             isSprinting =
-                Keyboard.current.leftShiftKey.isPressed ||
-                Keyboard.current.rightShiftKey.isPressed;
+                (Keyboard.current.leftShiftKey.isPressed ||
+                 Keyboard.current.rightShiftKey.isPressed) &&
+                !IsSprintLocked;
         }
         else
         {
             isSprinting = false;
         }
 
+        UpdateHurtFlash();
+
         UpdateFootsteps();
+    }
+
+    // =====================================
+    // PENALTI SHIFT (DIPANGGIL TIKUS)
+    // =====================================
+
+    // Shift tidak berfungsi selama 'seconds'. Gigitan beruntun memperpanjang, tidak menumpuk.
+    public void LockSprint(float seconds)
+    {
+        sprintLockedUntil = Mathf.Max(sprintLockedUntil, Time.time + seconds);
+        hurtFlashTimer = hurtFlashDuration;
+    }
+
+    // Player berkedip merah sebentar saat digigit.
+    private void UpdateHurtFlash()
+    {
+        if (hurtFlashTimer <= 0f || sprite == null)
+            return;
+
+        hurtFlashTimer -= Time.unscaledDeltaTime;
+
+        float k = Mathf.Clamp01(hurtFlashTimer / hurtFlashDuration);
+
+        sprite.color = hurtFlashTimer > 0f
+            ? Color.Lerp(spriteBaseColor, new Color(1f, 0.35f, 0.35f), k)
+            : spriteBaseColor;
+    }
+
+    private void OnGUI()
+    {
+        if (!showSprintLockHud || !IsSprintLocked)
+            return;
+
+        if (hudStyle == null)
+        {
+            hudStyle = new GUIStyle(GUI.skin.box);
+            hudStyle.fontSize = 22;
+            hudStyle.fontStyle = FontStyle.Bold;
+            hudStyle.alignment = TextAnchor.MiddleCenter;
+            hudStyle.normal.textColor = new Color(1f, 0.55f, 0.5f);
+        }
+
+        float width = 320f;
+        float height = 44f;
+
+        Rect rect = new Rect(
+            (Screen.width - width) * 0.5f,
+            Screen.height - 130f,
+            width,
+            height);
+
+        GUI.Box(rect,
+            "TIDAK BISA LARI  " + SprintLockRemaining.ToString("0.0") + "s",
+            hudStyle);
     }
 
     // =====================================
@@ -111,10 +193,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void UpdateFootsteps()
     {
-        if (useAnimationEvents ||
-            rb == null ||
-            footstepClips == null ||
-            footstepClips.Length == 0)
+        if (useAnimationEvents || rb == null)
             return;
 
         // Bergerak = ada input DAN benar-benar berpindah (bukan menabrak tembok).
@@ -143,17 +222,40 @@ public class PlayerMovement : MonoBehaviour
     // Public agar bisa dipanggil Animation Event (nama event: PlayFootstep).
     public void PlayFootstep()
     {
-        if (footstepSources == null ||
-            footstepClips == null ||
-            footstepClips.Length == 0)
+        if (footstepSources == null)
             return;
 
-        // Pilih klip acak yang berbeda dari klip sebelumnya.
-        int index = Random.Range(0, footstepClips.Length);
+        // Suara bawaan, atau suara khusus permukaan di bawah kaki (jika ada aturannya).
+        AudioClip[] clips = footstepClips;
+        float surfaceVolume = 1f;
 
-        if (footstepClips.Length > 1)
+        if (surface != null)
         {
-            index = Random.Range(0, footstepClips.Length - 1);
+            FootstepSurface.Surface found = surface.GetSurface(transform.position);
+
+            if (found != null && found.clips != null && found.clips.Length > 0)
+            {
+                clips = found.clips;
+                surfaceVolume = found.volumeMultiplier;
+            }
+        }
+
+        if (clips == null || clips.Length == 0)
+            return;
+
+        // Daftar klip berganti (pindah permukaan): mulai penghitung tanpa-ulang dari awal.
+        if (clips != lastFootstepClips)
+        {
+            lastFootstepClips = clips;
+            lastFootstepIndex = -1;
+        }
+
+        // Pilih klip acak yang berbeda dari klip sebelumnya.
+        int index = Random.Range(0, clips.Length);
+
+        if (clips.Length > 1)
+        {
+            index = Random.Range(0, clips.Length - 1);
 
             if (lastFootstepIndex >= 0 && index >= lastFootstepIndex)
                 index++;
@@ -161,13 +263,14 @@ public class PlayerMovement : MonoBehaviour
 
         lastFootstepIndex = index;
 
-        AudioClip clip = footstepClips[index];
+        AudioClip clip = clips[index];
 
         if (clip == null)
             return;
 
         float volume =
             footstepVolume *
+            surfaceVolume *
             (isSprinting ? runVolumeMultiplier : 1f) *
             (1f + Random.Range(-footstepVolumeVariation, footstepVolumeVariation));
 

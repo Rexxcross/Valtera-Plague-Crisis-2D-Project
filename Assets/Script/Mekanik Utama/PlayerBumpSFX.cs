@@ -21,8 +21,8 @@ public class PlayerBumpSFX : MonoBehaviour
     [Tooltip("Kecepatan benturan yang dianggap kuat (volume penuh)")]
     [SerializeField, Min(0.1f)] private float fullVolumeSpeed = 6f;
 
-    [Tooltip("Jeda minimal antar bunyi (detik)")]
-    [SerializeField, Min(0f)] private float cooldown = 0.25f;
+    [Tooltip("Jeda minimal antar bunyi benturan (detik). Naikkan jika masih terlalu sering.")]
+    [SerializeField, Min(0f)] private float bumpDelay = 0.9f;
 
     [Tooltip("Hanya layer ini yang menimbulkan bunyi. Everything = semua rintangan.")]
     [SerializeField] private LayerMask environmentLayers = ~0;
@@ -61,7 +61,7 @@ public class PlayerBumpSFX : MonoBehaviour
         if (reason != null)
             return;
 
-        nextAllowedTime = Time.time + cooldown;
+        nextAllowedTime = Time.time + bumpDelay;
 
         AudioClip clip = bumpClips[Random.Range(0, bumpClips.Length)];
 
