@@ -4,7 +4,11 @@ using UnityEngine.SceneManagement;
 
 public class MainMenuController : MonoBehaviour
 {
-    [Header("Settings Panel")]
+    [Header("Scene Settings")]
+    [Tooltip("Nama scene Settings (harus sama persis dan sudah ada di Build Settings).")]
+    [SerializeField] private string settingsSceneName = "Settings";
+
+    [Header("Settings Panel (lama, tidak dipakai tombol Option lagi)")]
     [SerializeField] private GameObject settingsPanel;
 
     [Header("Transisi (agar suara tombol tidak terpotong)")]
@@ -47,19 +51,33 @@ public class MainMenuController : MonoBehaviour
     }
 
     // =====================================
-    // OPEN SETTINGS
+    // OPEN SETTINGS (pindah ke scene Settings)
     // =====================================
 
     public void OpenSettings()
     {
-        if (settingsPanel != null)
+        if (leaving)
+            return;
+
+        // Cek dulu supaya tombol tidak terkunci kalau nama scene salah
+        // atau scene belum dimasukkan ke Build Settings.
+        if (!Application.CanStreamedLevelBeLoaded(settingsSceneName))
         {
-            settingsPanel.SetActive(true);
+            Debug.LogError("[MainMenu] Scene '" + settingsSceneName +
+                           "' tidak ditemukan. Periksa nama scene di Inspector " +
+                           "dan pastikan sudah ada di File > Build Settings.");
+            return;
         }
+
+        leaving = true;
+
+        Time.timeScale = 1f;
+
+        StartCoroutine(LoadAfterDelay(settingsSceneName));
     }
 
     // =====================================
-    // CLOSE SETTINGS
+    // CLOSE SETTINGS (panel lama, dipertahankan agar OnClick lama tidak putus)
     // =====================================
 
     public void CloseSettings()
