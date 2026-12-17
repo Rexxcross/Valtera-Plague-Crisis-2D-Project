@@ -104,6 +104,13 @@ public class PauseMenu : MonoBehaviour
     [Tooltip("Jeda sebelum pindah scene agar suara klik selesai")]
     [SerializeField, Range(0f, 0.6f)] private float leaveDelay = 0.2f;
 
+    [Header("Scene Settings")]
+    [Tooltip("Nama scene Settings (harus ada di Build Settings). Tombol Setting memuatnya additive di atas game; Back atau ESC di sana kembali ke menu ini. Kosongkan untuk memakai panel Setting bawaan.")]
+    [SerializeField] private string settingsScene = "Settings";
+
+    [Tooltip("Aktif: setelah Back atau ESC di Settings, game LANGSUNG lanjut (tidak lewat menu pause). Mati: kembali ke panel menu pause.")]
+    [SerializeField] private bool resumeGameAfterSettings = true;
+
     [Header("Suara (opsional)")]
     [SerializeField] private AudioClip openClip;
     [SerializeField] private AudioClip closeClip;
@@ -117,6 +124,7 @@ public class PauseMenu : MonoBehaviour
     private float enterTime;
     private bool busy;
     private bool isAdditive;
+    private bool settingsSceneOpen;
 
     private readonly List<Behaviour> disabledByPause = new List<Behaviour>();
     private readonly List<AudioSource> pausedSources = new List<AudioSource>();
@@ -474,11 +482,77 @@ public class PauseMenu : MonoBehaviour
 
     private void OpenSettings()
     {
+        if (settingsSceneOpen)
+            return;
+
+        // Jalur utama: scene Settings dimuat additive di atas game.
+        if (!string.IsNullOrEmpty(settingsScene))
+        {
+            if (Application.CanStreamedLevelBeLoaded(settingsScene))
+            {
+                StartCoroutine(SettingsSceneRoutine());
+                return;
+            }
+
+            Debug.LogWarning("[PauseMenu] Scene '" + settingsScene + "' tidak ada di Build Settings. Memakai panel Setting bawaan.", this);
+        }
+
+        OpenBuiltInSettings();
+    }
+
+    // Cadangan: panel Setting bawaan menu ini (dipakai jika scene Settings tidak tersedia).
+    private void OpenBuiltInSettings()
+    {
         volumeSlider.SetValueWithoutNotify(AudioListener.volume);
         RefreshVolumeLabel(AudioListener.volume);
         RefreshFullscreenLabel();
 
         ShowPanel(settingsGroup, volumeSlider);
+    }
+
+    // Memuat scene Settings di atas game, menyembunyikan menu pause selama Settings terbuka,
+    // lalu menampilkannya lagi setelah scene Settings dibuang (Back atau ESC di sana).
+    // busy = true mengunci ESC dan Resume di menu ini, jadi ESC yang menutup Settings
+    // tidak ikut menutup menu pause atau melanjutkan game.
+    private IEnumerator SettingsSceneRoutine()
+    {
+        settingsSceneOpen = true;
+        busy = true;
+
+        FadeRoot(false, true);
+
+        AsyncOperation operation = null;
+
+        if (!SceneManager.GetSceneByName(settingsScene).isLoaded)
+            operation = SceneManager.LoadSceneAsync(settingsScene, LoadSceneMode.Additive);
+
+        while (operation != null && !operation.isDone)
+            yield return null;
+
+        // Tunggu sampai scene Settings dibuang lagi.
+        // Jika gagal dimuat, loop ini tidak jalan dan menu pause langsung dikembalikan.
+        while (SceneManager.GetSceneByName(settingsScene).isLoaded)
+            yield return null;
+
+        PlayerPrefs.Save();
+
+        settingsSceneOpen = false;
+        busy = false;
+
+        // ESC yang menutup Settings tidak boleh langsung dibaca lagi oleh menu ini.
+        enterTime = Time.unscaledTime;
+
+        if (!IsPaused)
+            yield break;
+
+        if (resumeGameAfterSettings)
+        {
+            Resume();
+            yield break;
+        }
+
+        ShowPanel(mainGroup, settingsButton);
+        FadeRoot(true, false);
     }
 
     private void CloseSettings()

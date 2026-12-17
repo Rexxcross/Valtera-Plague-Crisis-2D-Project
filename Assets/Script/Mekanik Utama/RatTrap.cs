@@ -12,6 +12,8 @@ public class RatTrap : MonoBehaviour
     /// <summary>Terpanggil saat tikus tertangkap (untuk skor, efek, atau tutorial).</summary>
     public static event Action<RatTrap, GameObject> RatCaught;
 
+    private static Sprite defaultTrapSprite;
+
     private float radius = 0.7f;
     private float lifetime = 25f;
     private AudioClip catchClip;
@@ -22,22 +24,31 @@ public class RatTrap : MonoBehaviour
     private float age;
     private float scanTimer;
     private bool used;
+    private bool initialized;
 
     public void Setup(
         float trapRadius, float trapLifetime, Sprite sprite, Color color,
         AudioClip caughtClip, float sfxVolume, string sortingLayer, int order)
     {
-        radius = trapRadius;
-        lifetime = trapLifetime;
+        initialized = true;
+        radius = Mathf.Max(0.15f, trapRadius);
+        lifetime = Mathf.Max(1f, trapLifetime);
         catchClip = caughtClip;
         volume = sfxVolume;
 
-        sr = gameObject.AddComponent<SpriteRenderer>();
+        // Pastikan posisi Z selalu di bidang 2D utama agar tidak tertutup kamera/ground.
+        Vector3 p = transform.position;
+        transform.position = new Vector3(p.x, p.y, 0f);
 
-        if (!string.IsNullOrEmpty(sortingLayer))
+        sr = GetComponent<SpriteRenderer>();
+        if (sr == null)
+            sr = gameObject.AddComponent<SpriteRenderer>();
+
+        if (!string.IsNullOrEmpty(sortingLayer) && SortingLayer.NameToID(sortingLayer) != 0)
             sr.sortingLayerName = sortingLayer;
 
-        sr.sortingOrder = order;
+        // Minimal order 15 agar selalu tampil di atas tilemap tanah (-1Ground / Ground).
+        sr.sortingOrder = Mathf.Max(order, 15);
 
         if (sprite != null)
         {
@@ -46,12 +57,29 @@ public class RatTrap : MonoBehaviour
         }
         else
         {
-            sr.sprite = RuntimeUtil.Circle();
-            transform.localScale = Vector3.one * radius * 1.6f;
+            sr.sprite = GetDefaultTrapSprite();
+            transform.localScale = Vector3.one * (radius * 2f);
+        }
+
+        // Lindungi dari warna transparan (Alpha 0) di Inspector PlayerTrapPlacer.
+        if (color.a <= 0.05f)
+        {
+            if (color.r <= 0.01f && color.g <= 0.01f && color.b <= 0.01f)
+                color = new Color(1f, 0.55f, 0.1f, 1f);
+            else
+                color.a = 1f;
         }
 
         sr.color = color;
         baseColor = color;
+    }
+
+    private void Start()
+    {
+        if (!initialized)
+        {
+            Setup(radius, lifetime, null, new Color(1f, 0.55f, 0.1f, 1f), null, volume, "Default", 15);
+        }
     }
 
     private void Update()
@@ -143,5 +171,51 @@ public class RatTrap : MonoBehaviour
         }
 
         Destroy(gameObject);
+    }
+
+    private static Sprite GetDefaultTrapSprite()
+    {
+        if (defaultTrapSprite != null)
+            return defaultTrapSprite;
+
+        const int size = 64;
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Bilinear;
+
+        float center = (size - 1) * 0.5f;
+        float outerR = size * 0.46f;
+        float innerRingR = size * 0.36f;
+        float coreR = size * 0.14f;
+
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = x - center;
+                float dy = y - center;
+                float dist = Mathf.Sqrt(dx * dx + dy * dy);
+
+                Color px = Color.clear;
+
+                if (dist <= outerR)
+                {
+                    // Lingkaran luar tegas + isi semi-transparan + tanda silang tengah
+                    bool isBorder = dist >= innerRingR;
+                    bool isCore = dist <= coreR;
+                    bool isCross = (Mathf.Abs(dx) <= 2.2f || Mathf.Abs(dy) <= 2.2f) && dist <= innerRingR * 0.85f;
+
+                    if (isBorder || isCore || isCross)
+                        px = Color.white;
+                    else
+                        px = new Color(1f, 1f, 1f, 0.28f);
+                }
+
+                tex.SetPixel(x, y, px);
+            }
+        }
+
+        tex.Apply();
+        defaultTrapSprite = Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), size);
+        return defaultTrapSprite;
     }
 }
