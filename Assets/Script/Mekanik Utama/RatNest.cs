@@ -8,12 +8,11 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// Sarang tikus: melepas tikus berkala dengan jatah TERBATAS.
 /// Pemain bisa menyegelnya dengan mendekat lalu menahan E (sarang "panik" selama disegel).
-/// Cara termudah: isi Rat Prefab (prefab dari tikus di scene), biarkan daftar kosong.
 /// </summary>
 public class RatNest : MonoBehaviour
 {
     [Header("Tikus")]
-    [Tooltip("DISARANKAN. Prefab tikus (RatEnemy). RatEnemy mencari Player dan pathfinder sendiri, jadi aman di-Instantiate.")]
+    [Tooltip("DISARANKAN. Prefab tikus (RatEnemy).")]
     [SerializeField] private GameObject ratPrefab;
 
     [Tooltip("Opsional. Tikus yang sudah ada di scene dan DIMATIKAN (inactive); dipakai lebih dulu sebelum prefab.")]
@@ -26,10 +25,10 @@ public class RatNest : MonoBehaviour
     [SerializeField, Min(1)] private int maxAlive = 2;
 
     [Tooltip("Jeda acak (detik) antar pelepasan tikus: x = minimum, y = maksimum.")]
-    [SerializeField] private Vector2 spawnInterval = new Vector2(12f, 18f);
+    [SerializeField] private Vector2 spawnInterval = new Vector2(6f, 10f);
 
-    [SerializeField, Min(0f)] private float firstSpawnDelay = 5f;
-    [SerializeField, Min(0f)] private float spawnScatter = 0.3f;
+    [SerializeField, Min(0f)] private float firstSpawnDelay = 2.5f;
+    [SerializeField, Min(0f)] private float spawnScatter = 0.35f;
 
     [Header("Menyegel (tahan E dekat sarang)")]
     [SerializeField, Min(0.5f)] private float sealTime = 2.5f;
@@ -53,14 +52,17 @@ public class RatNest : MonoBehaviour
 
     [Header("Visual dan suara")]
     [SerializeField] private Color sealedTint = new Color(0.45f, 0.5f, 0.45f, 1f);
+    [SerializeField] private Color exhaustedTint = new Color(0.65f, 0.6f, 0.55f, 1f);
     [SerializeField, Min(0.3f)] private float barWidth = 1.2f;
     [SerializeField] private float barYOffset = 0.9f;
     [SerializeField] private string sortingLayerName = "Default";
+    [SerializeField] private int sortingOrder = 10;
     [SerializeField] private AudioClip spawnClip;
     [SerializeField] private AudioClip sealedClip;
     [SerializeField, Range(0f, 1f)] private float volume = 0.9f;
 
     public bool IsSealed => isSealed;
+    public bool IsExhausted => totalRatBudget > 0 && released >= totalRatBudget;
 
     private readonly List<GameObject> live = new List<GameObject>();
     private readonly HashSet<GameObject> releasedPool = new HashSet<GameObject>();
@@ -72,6 +74,7 @@ public class RatNest : MonoBehaviour
 
     private int released;
     private bool isSealed;
+    private bool exhaustedVisualApplied;
     private bool playerNear;
     private float progress;
     private float spawnTimer;
@@ -86,14 +89,8 @@ public class RatNest : MonoBehaviour
     private Transform barFill;
     private SpriteRenderer barFillRenderer;
 
-
-    // =====================================
-    // LIFECYCLE
-    // =====================================
-
     private void Awake()
     {
-        // Tikus di daftar menunggu dulu (disarankan sudah inactive dari Editor).
         for (int i = 0; i < ratsToRelease.Count; i++)
         {
             if (ratsToRelease[i] != null)
@@ -110,6 +107,11 @@ public class RatNest : MonoBehaviour
     private void Start()
     {
         manager = FindAnyObjectByType<ContaminationGaugeManager>();
+
+        if (ratPrefab == null && ratsToRelease.Count == 0)
+        {
+            Debug.LogWarning("[RatNest] '" + name + "' belum memiliki Rat Prefab atau Rats To Release sehingga tidak bisa memunculkan tikus.", this);
+        }
     }
 
     private void OnValidate()
@@ -127,7 +129,6 @@ public class RatNest : MonoBehaviour
         if (isSealed)
             return;
 
-        // Berhenti saat Game Over.
         if (manager != null && manager.IsGameOver)
             return;
 
@@ -139,23 +140,16 @@ public class RatNest : MonoBehaviour
             HandleSpawning(dt);
     }
 
-
-    // =====================================
-    // PEMAIN DAN MENYEGEL
-    // =====================================
-
     private void FindPlayer(float dt)
     {
         if (sweeper != null)
             return;
 
         findTimer -= dt;
-
         if (findTimer > 0f)
             return;
 
         findTimer = 0.5f;
-
         sweeper = FindFirstObjectByType<PlayerSweep>();
 
         if (sweeper != null)
@@ -167,22 +161,17 @@ public class RatNest : MonoBehaviour
         playerNear = player != null &&
             Vector2.Distance((Vector2)transform.position, (Vector2)player.position) <= interactRadius;
 
-        // E dipakai juga untuk menyapu: segel hanya bisa jika tidak ada debu dalam jangkauan.
         bool free = sweeper == null || sweeper.CurrentArea == null;
-
         bool holding = playerNear && free && SealHeld();
 
         if (holding)
         {
             progress += dt / sealTime;
 
-            // Menyegel dihitung aktivitas (bukan diam).
             if (manager != null)
                 manager.RegisterActivity();
 
-            // Sarang panik: melepas tikus tambahan selama disegel.
             panicTimer -= dt;
-
             if (panicTimer <= 0f)
             {
                 panicTimer = panicSpawnInterval;
@@ -203,7 +192,6 @@ public class RatNest : MonoBehaviour
     {
 #if ENABLE_INPUT_SYSTEM
         Keyboard kb = Keyboard.current;
-
         if (kb != null && kb.eKey.isPressed)
             return true;
 
@@ -229,30 +217,37 @@ public class RatNest : MonoBehaviour
 
         if (rewardPrefab != null)
         {
-            Instantiate(
-                rewardPrefab,
-                transform.position + (Vector3)rewardOffset,
-                Quaternion.identity);
+            Vector3 rewardPos = transform.position + (Vector3)rewardOffset;
+            rewardPos.z = 0f;
+            Instantiate(rewardPrefab, rewardPos, Quaternion.identity);
         }
 
         RuntimeUtil.PlayFlat(sealedClip, volume);
         onSealed?.Invoke();
     }
 
-
-    // =====================================
-    // MELEPAS TIKUS
-    // =====================================
-
     private void HandleSpawning(float dt)
     {
-        spawnTimer -= dt;
+        if (IsExhausted)
+        {
+            if (!exhaustedVisualApplied && nestRenderer != null)
+            {
+                exhaustedVisualApplied = true;
+                nestRenderer.color = nestBaseColor * exhaustedTint;
+            }
+            return;
+        }
 
+        spawnTimer -= dt;
         if (spawnTimer > 0f)
             return;
 
-        spawnTimer = Random.Range(spawnInterval.x, spawnInterval.y);
-        TryRelease(maxAlive);
+        // Hanya reset jeda penuh jika tikus benar-benar berhasil keluar.
+        // Jika jumlah tikus hidup sedang penuh, cek ulang tiap 0.5 detik.
+        if (TryRelease(maxAlive))
+            spawnTimer = Random.Range(spawnInterval.x, spawnInterval.y);
+        else
+            spawnTimer = 0.5f;
     }
 
     private bool HasBudget()
@@ -265,7 +260,6 @@ public class RatNest : MonoBehaviour
         for (int i = 0; i < ratsToRelease.Count; i++)
         {
             GameObject g = ratsToRelease[i];
-
             if (g != null && !g.activeSelf && !releasedPool.Contains(g))
                 return g;
         }
@@ -275,7 +269,6 @@ public class RatNest : MonoBehaviour
 
     private void PruneLive()
     {
-        // Tikus yang hancur (tertangkap) atau nonaktif tidak dihitung hidup lagi.
         live.RemoveAll(g => g == null || !g.activeInHierarchy);
     }
 
@@ -284,22 +277,23 @@ public class RatNest : MonoBehaviour
         if (live.Count >= cap || !HasBudget())
             return false;
 
-        Vector3 pos = transform.position + (Vector3)(Random.insideUnitCircle * spawnScatter);
+        Vector2 offset = Random.insideUnitCircle * spawnScatter;
+        Vector3 pos = new Vector3(transform.position.x + offset.x, transform.position.y + offset.y, 0f);
 
         GameObject rat = PoolCandidate();
 
         if (rat != null)
         {
             releasedPool.Add(rat);
-
-            // Posisi diatur sebelum aktif: RatEnemy menjadikannya titik "home" di Start.
-            pos.z = rat.transform.position.z;
             rat.transform.position = pos;
             rat.SetActive(true);
         }
         else if (ratPrefab != null)
         {
             rat = Instantiate(ratPrefab, pos, Quaternion.identity);
+            // Pastikan aktif meskipun sumber prefab/objek awalnya dalam keadaan nonaktif.
+            if (!rat.activeSelf)
+                rat.SetActive(true);
         }
         else
         {
@@ -314,11 +308,6 @@ public class RatNest : MonoBehaviour
         return true;
     }
 
-
-    // =====================================
-    // VISUAL
-    // =====================================
-
     private void BuildVisual()
     {
         nestRenderer = GetComponentInChildren<SpriteRenderer>();
@@ -332,8 +321,9 @@ public class RatNest : MonoBehaviour
             nestRenderer = v.AddComponent<SpriteRenderer>();
             nestRenderer.sprite = RuntimeUtil.Circle();
             nestRenderer.color = new Color(0.42f, 0.2f, 0.14f, 1f);
+            nestRenderer.sortingOrder = sortingOrder;
 
-            if (!string.IsNullOrEmpty(sortingLayerName))
+            if (!string.IsNullOrEmpty(sortingLayerName) && SortingLayer.NameToID(sortingLayerName) != 0)
                 nestRenderer.sortingLayerName = sortingLayerName;
         }
 
@@ -355,7 +345,7 @@ public class RatNest : MonoBehaviour
         SpriteRenderer bgRenderer = bg.AddComponent<SpriteRenderer>();
         bgRenderer.sprite = RuntimeUtil.Square();
         bgRenderer.color = new Color(0f, 0f, 0f, 0.65f);
-        bgRenderer.sortingOrder = 60;
+        bgRenderer.sortingOrder = Mathf.Max(60, sortingOrder + 10);
 
         GameObject fill = new GameObject("Fill");
         fill.transform.SetParent(barRoot, false);
@@ -365,9 +355,9 @@ public class RatNest : MonoBehaviour
 
         barFillRenderer = fill.AddComponent<SpriteRenderer>();
         barFillRenderer.sprite = RuntimeUtil.SquareLeft();
-        barFillRenderer.sortingOrder = 61;
+        barFillRenderer.sortingOrder = Mathf.Max(61, sortingOrder + 11);
 
-        if (!string.IsNullOrEmpty(sortingLayerName))
+        if (!string.IsNullOrEmpty(sortingLayerName) && SortingLayer.NameToID(sortingLayerName) != 0)
         {
             bgRenderer.sortingLayerName = sortingLayerName;
             barFillRenderer.sortingLayerName = sortingLayerName;
@@ -378,7 +368,6 @@ public class RatNest : MonoBehaviour
 
     private void UpdateVisuals(float dt)
     {
-        // Denyut kecil saat sarang melepas tikus.
         pulse = Mathf.MoveTowards(pulse, 0f, dt * 3f);
 
         if (nestRenderer != null)
@@ -394,7 +383,6 @@ public class RatNest : MonoBehaviour
             return;
 
         float p = Mathf.Clamp01(progress);
-
         barFill.localScale = new Vector3(barWidth * p, 0.1f, 1f);
         barFillRenderer.color = Color.Lerp(
             new Color(1f, 0.55f, 0.1f), new Color(0.4f, 1f, 0.4f), p);
