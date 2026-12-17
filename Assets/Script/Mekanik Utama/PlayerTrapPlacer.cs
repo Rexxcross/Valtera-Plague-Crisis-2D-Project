@@ -22,11 +22,15 @@ public class PlayerTrapPlacer : MonoBehaviour
     [SerializeField] private Vector2 placeOffset = new Vector2(0f, -0.35f);
     [SerializeField, Min(0.1f)] private float trapRadius = 0.7f;
     [SerializeField, Min(3f)] private float trapLifetime = 25f;
-    [Tooltip("Opsional. Kosongkan untuk memakai lingkaran bawaan.")]
+    [Tooltip("Opsional. Kosongkan untuk memakai bentuk perangkap bawaan.")]
     [SerializeField] private Sprite trapSprite;
     [SerializeField] private Color trapColor = new Color(1f, 0.62f, 0.15f, 1f);
+
+    [Header("Urutan Tampil (agar tidak tertutup lantai)")]
+    [Tooltip("Otomatis samakan Sorting Layer dengan sprite Player agar selalu tampil di atas Tilemap tanah.")]
+    [SerializeField] private bool matchPlayerSortingLayer = true;
     [SerializeField] private string sortingLayerName = "Default";
-    [SerializeField] private int sortingOrder = 5;
+    [SerializeField] private int sortingOrder = 15;
 
     [Header("Suara (opsional)")]
     [SerializeField] private AudioClip placeClip;
@@ -37,7 +41,7 @@ public class PlayerTrapPlacer : MonoBehaviour
 
     [Header("HUD sementara (OnGUI, kiri bawah)")]
     [SerializeField] private bool showHud = true;
-    [SerializeField] private Vector2 hudMargin = new Vector2(40f, 40f);
+    [SerializeField] private Vector2 hudMargin = new Vector2(40f, 85f);
 
     /// <summary>Terpanggil saat jumlah perangkap berubah: (sekarang, maksimal).</summary>
     public event Action<int, int> Changed;
@@ -49,10 +53,15 @@ public class PlayerTrapPlacer : MonoBehaviour
     private float regenTimer;
     private GUIStyle labelStyle;
     private ContaminationGaugeManager manager;
+    private SpriteRenderer playerRenderer;
 
     private void Awake()
     {
         traps = Mathf.Min(startTraps, maxTraps);
+        playerRenderer = GetComponentInChildren<SpriteRenderer>();
+
+        if (trapColor.a <= 0.05f)
+            trapColor.a = 1f;
     }
 
     private void Start()
@@ -119,13 +128,36 @@ public class PlayerTrapPlacer : MonoBehaviour
 
         Changed?.Invoke(traps, maxTraps);
 
+        Vector3 spawnPos = transform.position + (Vector3)placeOffset;
+        spawnPos.z = 0f;
+
         GameObject go = new GameObject("RatTrap");
-        go.transform.position = transform.position + (Vector3)placeOffset;
+        go.transform.position = spawnPos;
+
+        string targetLayer = sortingLayerName;
+        int targetOrder = sortingOrder;
+
+        if (matchPlayerSortingLayer && playerRenderer != null)
+        {
+            targetLayer = playerRenderer.sortingLayerName;
+            // Tepat di bawah Player namun tetap di atas lantai/tilemap.
+            targetOrder = Mathf.Max(sortingOrder, playerRenderer.sortingOrder - 1);
+        }
+
+        Color validColor = trapColor;
+        if (validColor.a <= 0.05f)
+            validColor.a = 1f;
 
         RatTrap trap = go.AddComponent<RatTrap>();
         trap.Setup(
-            trapRadius, trapLifetime, trapSprite, trapColor,
-            catchClip, volume, sortingLayerName, sortingOrder);
+            Mathf.Max(0.2f, trapRadius),
+            trapLifetime,
+            trapSprite,
+            validColor,
+            catchClip,
+            volume,
+            targetLayer,
+            targetOrder);
 
         RuntimeUtil.PlayFlat(placeClip, volume);
     }
@@ -134,23 +166,22 @@ public class PlayerTrapPlacer : MonoBehaviour
     {
 #if ENABLE_INPUT_SYSTEM
         Keyboard kb = Keyboard.current;
-
         if (kb != null && kb.qKey.wasPressedThisFrame)
             return true;
 
         Gamepad pad = Gamepad.current;
-        return pad != null && pad.buttonNorth.wasPressedThisFrame;
-#elif ENABLE_LEGACY_INPUT_MANAGER
-        return Input.GetKeyDown(KeyCode.Q);
-#else
-        return false;
+        if (pad != null && pad.buttonNorth.wasPressedThisFrame)
+            return true;
 #endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+        if (Input.GetKeyDown(KeyCode.Q))
+            return true;
+#endif
+        return false;
     }
-
 
     // =====================================
     // HUD SEMENTARA
-    // Ganti dengan ikon di Canvas jika sudah ingin rapi.
     // =====================================
 
     private void OnGUI()
@@ -172,6 +203,10 @@ public class PlayerTrapPlacer : MonoBehaviour
         Texture disc = RuntimeUtil.Circle().texture;
         Color old = GUI.color;
 
+        Color hudColor = trapColor;
+        if (hudColor.a <= 0.05f)
+            hudColor.a = 1f;
+
         for (int i = 0; i < maxTraps; i++)
         {
             Rect r = new Rect(x + i * (size + gap), y, size, size);
@@ -180,7 +215,7 @@ public class PlayerTrapPlacer : MonoBehaviour
             GUI.DrawTexture(
                 new Rect(r.x - 3f * s, r.y - 3f * s, r.width + 6f * s, r.height + 6f * s), disc);
 
-            GUI.color = i < traps ? trapColor : new Color(1f, 1f, 1f, 0.15f);
+            GUI.color = i < traps ? hudColor : new Color(1f, 1f, 1f, 0.15f);
             GUI.DrawTexture(r, disc);
         }
 
@@ -193,7 +228,7 @@ public class PlayerTrapPlacer : MonoBehaviour
             GUI.color = new Color(0f, 0f, 0f, 0.5f);
             GUI.DrawTexture(bar, Texture2D.whiteTexture);
 
-            GUI.color = trapColor;
+            GUI.color = hudColor;
             GUI.DrawTexture(
                 new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(regenTimer / regenSeconds), bar.height),
                 Texture2D.whiteTexture);
