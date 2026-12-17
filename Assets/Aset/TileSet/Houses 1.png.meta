@@ -1,0 +1,1302 @@
+fileFormatVersion: 2
+guid: e4b372190d082c340a12c4c4c73980a7
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 320850931374935048
+    second: Houses 1_0
+  - first:
+      213: -7832560772958910250
+    second: Houses 1_1
+  - first:
+      213: -6651193961512984534
+    second: Houses 1_2
+  - first:
+      213: 302016532998310975
+    second: Houses 1_3
+  - first:
+      213: 7459501254947143661
+    second: Houses 1_4
+  - first:
+      213: -6919701317148383444
+    second: Houses 1_5
+  - first:
+      213: -4767732825778770319
+    second: Houses 1_6
+  - first:
+      213: 3690440046974295887
+    second: Houses 1_7
+  - first:
+      213: 7890518926445274077
+    second: Houses 1_8
+  - first:
+      213: 4547083081581486270
+    second: Houses 1_9
+  - first:
+      213: -833151335539501491
+    second: Houses 1_10
+  - first:
+      213: -3424250460824967728
+    second: Houses 1_11
+  - first:
+      213: -4997652817640278092
+    second: Houses 1_12
+  - first:
+      213: -7256831759861861160
+    second: Houses 1_13
+  - first:
+      213: -1520244663147974616
+    second: Houses 1_14
+  - first:
+      213: 1353333420461712278
+    second: Houses 1_15
+  - first:
+      213: -8653875877859913419
+    second: Houses 1_16
+  - first:
+      213: -2520696510499726440
+    second: Houses 1_17
+  - first:
+      213: 6037042170359762029
+    second: Houses 1_18
+  - first:
+      213: -7102183126568881529
+    second: Houses 1_19
+  - first:
+      213: -4736758471588214506
+    second: Houses 1_20
+  - first:
+      213: -3247186113573548175
+    second: Houses 1_21
+  - first:
+      213: -7599125737129227587
+    second: Houses 1_22
+  - first:
+      213: -5327541284299866510
+    second: Houses 1_23
+  - first:
+      213: 5722700774833741825
+    second: Houses 1_24
+  - first:
+      213: -4476832896652012966
+    second: Houses 1_25
+  - first:
+      213: -2362834327870936760
+    second: Houses 1_26
+  - first:
+      213: 4860339026222577905
+    second: Houses 1_27
+  - first:
+      213: 5802105005602184489
+    second: Houses 1_28
+  - first:
+      213: 4426707222554558546
+    second: Houses 1_29
+  - first:
+      213: 7513729891565565243
+    second: Houses 1_30
+  - first:
+      213: -8749401126178507649
+    second: Houses 1_31
+  - first:
+      213: -5684268031071654015
+    second: Houses 1_32
+  - first:
+      213: 7438985749471020582
+    second: Houses 1_33
+  - first:
+      213: 2697726722683078112
+    second: Houses 1_34
+  - first:
+      213: 8667592479776774846
+    second: Houses 1_35
+  - first:
+      213: -8505886120092278156
+    second: Houses 1_36
+  - first:
+      213: -6319256778246646538
+    second: Houses 1_37
+  - first:
+      213: -913440607894266297
+    second: Houses 1_38
+  - first:
+      213: 3323052594145665237
+    second: Houses 1_39
+  - first:
+      213: 6664124098431628000
+    second: Houses 1_40
+  - first:
+      213: 5276626027876800114
+    second: Houses 1_41
+  - first:
+      213: -6724001030978197766
+    second: Houses 1_42
+  - first:
+      213: -7583695888907438940
+    second: Houses 1_43
+  - first:
+      213: 9150951207535042118
+    second: Houses 1_44
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Houses 1_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 623
+        width: 46
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80cc47ed834e37400800000000000000
+      internalID: 320850931374935048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_1
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 671
+        width: 41
+        height: 49
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d80026c9772d4390800000000000000
+      internalID: -7832560772958910250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_2
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 498
+        width: 242
+        height: 251
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a20abcfd45632b3a0800000000000000
+      internalID: -6651193961512984534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_3
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 523
+        width: 228
+        height: 232
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3cc8a5cf6af03400800000000000000
+      internalID: 302016532998310975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_4
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 509
+        width: 230
+        height: 230
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: def74b68ed8758760800000000000000
+      internalID: 7459501254947143661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_5
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 479
+        width: 41
+        height: 141
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c27619f605848ff90800000000000000
+      internalID: -6919701317148383444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_6
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 509
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17eac77614c95ddb0800000000000000
+      internalID: -4767732825778770319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_7
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 515
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4f57c08ba3173330800000000000000
+      internalID: 3690440046974295887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_8
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 507
+        width: 14
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd364486821c08d60800000000000000
+      internalID: 7890518926445274077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_9
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 515
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb06ad1a8fb7a1f30800000000000000
+      internalID: 4547083081581486270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_10
+      rect:
+        serializedVersion: 2
+        x: 629
+        y: 495
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d469609464d0074f0800000000000000
+      internalID: -833151335539501491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_11
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 501
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d56f8c295e9a70d0800000000000000
+      internalID: -3424250460824967728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_12
+      rect:
+        serializedVersion: 2
+        x: 646
+        y: 493
+        width: 14
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b732d5bd35c4aab0800000000000000
+      internalID: -4997652817640278092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_13
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 501
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d439a676fd8a4b90800000000000000
+      internalID: -7256831759861861160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_14
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 441
+        width: 22
+        height: 30
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 820b161988107eae0800000000000000
+      internalID: -1520244663147974616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_15
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 223
+        width: 212
+        height: 232
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 693e84d539108c210800000000000000
+      internalID: 1353333420461712278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_16
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 225
+        width: 212
+        height: 230
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53196d14db147e780800000000000000
+      internalID: -8653875877859913419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_17
+      rect:
+        serializedVersion: 2
+        x: 542
+        y: 223
+        width: 212
+        height: 232
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89bd81101efa40dd0800000000000000
+      internalID: -2520696510499726440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_18
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 393
+        width: 30
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6cc85a4ed1e7c350800000000000000
+      internalID: 6037042170359762029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_19
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 346
+        width: 29
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 782b61b431aff6d90800000000000000
+      internalID: -7102183126568881529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 249
+        width: 49
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 619892a3447a34eb0800000000000000
+      internalID: -4736758471588214506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_21
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 33
+        width: 122
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17f0edc1f6dafe2d0800000000000000
+      internalID: -3247186113573548175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_22
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 209
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dba42ea676b7a8690800000000000000
+      internalID: -7599125737129227587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_23
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 215
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27ef31fad65c016b0800000000000000
+      internalID: -5327541284299866510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_24
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 207
+        width: 14
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10061d7d80e1b6f40800000000000000
+      internalID: 5722700774833741825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_25
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 215
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a52164423381fd1c0800000000000000
+      internalID: -4476832896652012966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_26
+      rect:
+        serializedVersion: 2
+        x: 629
+        y: 209
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 849672892b6853fd0800000000000000
+      internalID: -2362834327870936760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_27
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 215
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f8f6f9d794637340800000000000000
+      internalID: 4860339026222577905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_28
+      rect:
+        serializedVersion: 2
+        x: 646
+        y: 207
+        width: 14
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92d1f6003c7358050800000000000000
+      internalID: 5802105005602184489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_29
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 215
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2504505e3c2de6d30800000000000000
+      internalID: 4426707222554558546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_30
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 115
+        width: 112
+        height: 70
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b35fff4e681264860800000000000000
+      internalID: 7513729891565565243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_31
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 47
+        width: 113
+        height: 131
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f743ab43802e39680800000000000000
+      internalID: -8749401126178507649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_32
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 47
+        width: 113
+        height: 76
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18f6ddf975c6d11b0800000000000000
+      internalID: -5684268031071654015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_33
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 0
+        width: 105
+        height: 84
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 626c96e20269c3760800000000000000
+      internalID: 7438985749471020582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_34
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 95
+        width: 42
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e58a9e3920407520800000000000000
+      internalID: 2697726722683078112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_35
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 143
+        width: 38
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eba11feff69794870800000000000000
+      internalID: 8667592479776774846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_36
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 15
+        width: 52
+        height: 34
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47269ffc3a505f980800000000000000
+      internalID: -8505886120092278156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_37
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 0
+        width: 42
+        height: 49
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f41128e07d7d48a0800000000000000
+      internalID: -6319256778246646538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_38
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 47
+        width: 40
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74e9b035b9ec253f0800000000000000
+      internalID: -913440607894266297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_39
+      rect:
+        serializedVersion: 2
+        x: 148
+        y: 5
+        width: 40
+        height: 38
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d02ef36abadd1e20800000000000000
+      internalID: 3323052594145665237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_40
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 4
+        width: 41
+        height: 38
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e2332a3f89bb7c50800000000000000
+      internalID: 6664124098431628000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_41
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 4
+        width: 40
+        height: 41
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2765d246a675a3940800000000000000
+      internalID: 5276626027876800114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_42
+      rect:
+        serializedVersion: 2
+        x: 434
+        y: 3
+        width: 44
+        height: 42
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af62f2700bc8fa2a0800000000000000
+      internalID: -6724001030978197766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_43
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 1
+        width: 41
+        height: 45
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a4f419e4cc41c690800000000000000
+      internalID: -7583695888907438940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Houses 1_44
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 4
+        width: 41
+        height: 41
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64ede02b3a5befe70800000000000000
+      internalID: 9150951207535042118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 3c22371ae07c88d4699c5d89596c78a4
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Houses 1_0: 320850931374935048
+      Houses 1_1: -7832560772958910250
+      Houses 1_10: -833151335539501491
+      Houses 1_11: -3424250460824967728
+      Houses 1_12: -4997652817640278092
+      Houses 1_13: -7256831759861861160
+      Houses 1_14: -1520244663147974616
+      Houses 1_15: 1353333420461712278
+      Houses 1_16: -8653875877859913419
+      Houses 1_17: -2520696510499726440
+      Houses 1_18: 6037042170359762029
+      Houses 1_19: -7102183126568881529
+      Houses 1_2: -6651193961512984534
+      Houses 1_20: -4736758471588214506
+      Houses 1_21: -3247186113573548175
+      Houses 1_22: -7599125737129227587
+      Houses 1_23: -5327541284299866510
+      Houses 1_24: 5722700774833741825
+      Houses 1_25: -4476832896652012966
+      Houses 1_26: -2362834327870936760
+      Houses 1_27: 4860339026222577905
+      Houses 1_28: 5802105005602184489
+      Houses 1_29: 4426707222554558546
+      Houses 1_3: 302016532998310975
+      Houses 1_30: 7513729891565565243
+      Houses 1_31: -8749401126178507649
+      Houses 1_32: -5684268031071654015
+      Houses 1_33: 7438985749471020582
+      Houses 1_34: 2697726722683078112
+      Houses 1_35: 8667592479776774846
+      Houses 1_36: -8505886120092278156
+      Houses 1_37: -6319256778246646538
+      Houses 1_38: -913440607894266297
+      Houses 1_39: 3323052594145665237
+      Houses 1_4: 7459501254947143661
+      Houses 1_40: 6664124098431628000
+      Houses 1_41: 5276626027876800114
+      Houses 1_42: -6724001030978197766
+      Houses 1_43: -7583695888907438940
+      Houses 1_44: 9150951207535042118
+      Houses 1_5: -6919701317148383444
+      Houses 1_6: -4767732825778770319
+      Houses 1_7: 3690440046974295887
+      Houses 1_8: 7890518926445274077
+      Houses 1_9: 4547083081581486270
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
