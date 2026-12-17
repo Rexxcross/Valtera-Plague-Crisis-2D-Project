@@ -6,48 +6,44 @@ using UnityEngine.InputSystem;
 #endif
 
 /// <summary>
-/// Sarang tikus: melepas tikus berkala dengan jatah TERBATAS.
-/// Pemain bisa menyegelnya dengan mendekat lalu menahan E (sarang "panik" selama disegel).
+/// Sarang tikus: melepas tikus terbatas dan memiliki Chase Radius
+/// (tikus berhenti mengejar jika Player keluar dari radius sarang).
 /// </summary>
 public class RatNest : MonoBehaviour
 {
     [Header("Tikus")]
-    [Tooltip("DISARANKAN. Prefab tikus (RatEnemy).")]
+    [Tooltip("Prefab tikus (RatEnemy).")]
     [SerializeField] private GameObject ratPrefab;
 
-    [Tooltip("Opsional. Tikus yang sudah ada di scene dan DIMATIKAN (inactive); dipakai lebih dulu sebelum prefab.")]
+    [Tooltip("Opsional. Tikus nonaktif di scene; dipakai lebih dulu sebelum prefab.")]
     [SerializeField] private List<GameObject> ratsToRelease = new List<GameObject>();
 
-    [Tooltip("Total tikus yang bisa keluar dari sarang ini. 0 = tanpa batas (tidak disarankan).")]
+    [Tooltip("Total tikus yang bisa keluar dari sarang ini. 0 = tanpa batas.")]
     [SerializeField, Min(0)] private int totalRatBudget = 6;
 
     [Tooltip("Jumlah tikus dari sarang ini yang boleh hidup bersamaan.")]
     [SerializeField, Min(1)] private int maxAlive = 2;
 
-    [Tooltip("Jeda acak (detik) antar pelepasan tikus: x = minimum, y = maksimum.")]
+    [Tooltip("Jeda acak (detik) antar pelepasan tikus.")]
     [SerializeField] private Vector2 spawnInterval = new Vector2(6f, 10f);
 
     [SerializeField, Min(0f)] private float firstSpawnDelay = 2.5f;
     [SerializeField, Min(0f)] private float spawnScatter = 0.35f;
 
+    [Header("Radius Kejar Tikus")]
+    [Tooltip("Tikus dari sarang ini hanya mengejar selama Player berada di dalam radius ini.")]
+    [SerializeField, Min(1.5f)] private float chaseRadius = 8f;
+
     [Header("Menyegel (tahan E dekat sarang)")]
     [SerializeField, Min(0.5f)] private float sealTime = 2.5f;
     [SerializeField, Min(0.3f)] private float interactRadius = 1.5f;
-
-    [Tooltip("Kecepatan progres turun saat E dilepas (1 = penuh per detik).")]
     [SerializeField, Min(0f)] private float progressDecay = 0.5f;
-
-    [Tooltip("Saat disegel, sarang melepas tikus tambahan tiap sekian detik.")]
     [SerializeField, Min(0.5f)] private float panicSpawnInterval = 3.5f;
-
-    [Tooltip("Tambahan batas tikus hidup selama sarang panik.")]
     [SerializeField, Min(0)] private int panicExtraAlive = 1;
 
     [Header("Hadiah saat tersegel")]
-    [Tooltip("Opsional. Mis. prefab item Kapur atau Ramuan.")]
     [SerializeField] private GameObject rewardPrefab;
     [SerializeField] private Vector2 rewardOffset = new Vector2(0.8f, 0f);
-    [Tooltip("Bisa dipasangi PlayerTrapPlacer.AddTrap dengan nilai 1 untuk hadiah perangkap.")]
     [SerializeField] private UnityEvent onSealed;
 
     [Header("Visual dan suara")]
@@ -62,7 +58,7 @@ public class RatNest : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float volume = 0.9f;
 
     public bool IsSealed => isSealed;
-    public bool IsExhausted => totalRatBudget > 0 && released >= totalRatBudget;
+    public float ChaseRadius => chaseRadius;
 
     private readonly List<GameObject> live = new List<GameObject>();
     private readonly HashSet<GameObject> releasedPool = new HashSet<GameObject>();
@@ -107,11 +103,6 @@ public class RatNest : MonoBehaviour
     private void Start()
     {
         manager = FindAnyObjectByType<ContaminationGaugeManager>();
-
-        if (ratPrefab == null && ratsToRelease.Count == 0)
-        {
-            Debug.LogWarning("[RatNest] '" + name + "' belum memiliki Rat Prefab atau Rats To Release sehingga tidak bisa memunculkan tikus.", this);
-        }
     }
 
     private void OnValidate()
@@ -123,7 +114,6 @@ public class RatNest : MonoBehaviour
     private void Update()
     {
         float dt = Time.deltaTime;
-
         UpdateVisuals(dt);
 
         if (isSealed)
@@ -228,7 +218,7 @@ public class RatNest : MonoBehaviour
 
     private void HandleSpawning(float dt)
     {
-        if (IsExhausted)
+        if (totalRatBudget > 0 && released >= totalRatBudget)
         {
             if (!exhaustedVisualApplied && nestRenderer != null)
             {
@@ -242,17 +232,10 @@ public class RatNest : MonoBehaviour
         if (spawnTimer > 0f)
             return;
 
-        // Hanya reset jeda penuh jika tikus benar-benar berhasil keluar.
-        // Jika jumlah tikus hidup sedang penuh, cek ulang tiap 0.5 detik.
         if (TryRelease(maxAlive))
             spawnTimer = Random.Range(spawnInterval.x, spawnInterval.y);
         else
             spawnTimer = 0.5f;
-    }
-
-    private bool HasBudget()
-    {
-        return totalRatBudget <= 0 || released < totalRatBudget;
     }
 
     private GameObject PoolCandidate()
@@ -263,7 +246,6 @@ public class RatNest : MonoBehaviour
             if (g != null && !g.activeSelf && !releasedPool.Contains(g))
                 return g;
         }
-
         return null;
     }
 
@@ -274,7 +256,7 @@ public class RatNest : MonoBehaviour
 
     private bool TryRelease(int cap)
     {
-        if (live.Count >= cap || !HasBudget())
+        if (live.Count >= cap || (totalRatBudget > 0 && released >= totalRatBudget))
             return false;
 
         Vector2 offset = Random.insideUnitCircle * spawnScatter;
@@ -291,7 +273,6 @@ public class RatNest : MonoBehaviour
         else if (ratPrefab != null)
         {
             rat = Instantiate(ratPrefab, pos, Quaternion.identity);
-            // Pastikan aktif meskipun sumber prefab/objek awalnya dalam keadaan nonaktif.
             if (!rat.activeSelf)
                 rat.SetActive(true);
         }
@@ -299,6 +280,10 @@ public class RatNest : MonoBehaviour
         {
             return false;
         }
+
+        RatEnemy ratEnemy = rat.GetComponent<RatEnemy>();
+        if (ratEnemy != null)
+            ratEnemy.SetHomeNest(this);
 
         released++;
         live.Add(rat);
@@ -390,7 +375,10 @@ public class RatNest : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
-        Gizmos.color = new Color(1f, 0.6f, 0.1f, 0.8f);
+        Gizmos.color = new Color(1f, 0.6f, 0.1f, 0.85f);
         Gizmos.DrawWireSphere(transform.position, interactRadius);
+
+        Gizmos.color = new Color(0.2f, 0.85f, 1f, 0.85f);
+        Gizmos.DrawWireSphere(transform.position, chaseRadius);
     }
 }
