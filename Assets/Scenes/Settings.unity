@@ -3259,8 +3259,10 @@ MonoBehaviour:
   normalText: {r: 0.92, g: 0.94, b: 0.98, a: 1}
   backButton: {fileID: 1020125701}
   resetButton: {fileID: 169589574}
-  hideWhileOpen:
-  - Panel Setting
+  controlsButton: {fileID: 0}
+  settingsSceneName: Settings
+  mainMenuSceneName: Scn_MainMenu
+  leaveDelay: 0.25
   fadeTime: 0.2
 --- !u!225 &1054741042
 CanvasGroup:
