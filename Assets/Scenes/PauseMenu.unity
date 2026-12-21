@@ -389,9 +389,9 @@ MonoBehaviour:
   leaveDelay: 0.2
   settingsScene: Settings
   resumeGameAfterSettings: 1
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  sfxVolume: 0.8
+  openClip: {fileID: 8300000, guid: 48f8329143994654cb7c340ddfe44666, type: 3}
+  closeClip: {fileID: 8300000, guid: 260de5477566e834d911e7f70469e0f9, type: 3}
+  sfxVolume: 0.5
 --- !u!4 &198937231
 Transform:
   m_ObjectHideFlags: 0
