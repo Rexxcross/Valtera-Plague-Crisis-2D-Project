@@ -2,110 +2,205 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Mengocok posisi Sarang Tikus (RatNest) dan Kotoran (SweepableArea) ke titik-titik
-/// yang sudah ditaruh di scene setiap kali game dimulai atau diulang setelah kalah.
+/// Mengocok posisi Kotoran (SweepableArea) ke semua titik acak (ikon ungu) di scene
+/// setiap kali game dimulai atau diulang setelah kalah. Sarang Tikus (RatNest) tidak diacak.
 /// </summary>
 public class DirtRandomizer : MonoBehaviour
 {
-    [Header("Daftar Titik Lokasi (Parent berisi objek kosong di jalan)")]
-    [Tooltip("Buat 1 objek kosong (mis. 'TitikAcak'), lalu isi anak-anaknya di posisi jalan terbuka.")]
+    [Header("Daftar Titik Lokasi")]
+    [Tooltip("Opsional: seret objek induk (mis. 'TitikAcak') jika titik-titik dijadikan child di dalamnya.")]
     [SerializeField] private Transform spawnPointsParent;
 
-    [Tooltip("Ikut sertakan posisi awal sarang & kotoran yang sudah ada di scene sebagai kandidat titik.")]
-    [SerializeField] private bool includeInitialPositions = true;
+    [Tooltip("Otomatis cari semua objek di scene yang namanya diawali kata ini (mis. 'Titik') walau tidak berada di dalam parent.")]
+    [SerializeField] private string autoFindNamePrefix = "Titik";
 
-    [Header("Jumlah Muncul Acak (0 = munculkan semua yang ada di scene)")]
-    [Tooltip("Contoh: taruh 10 kotoran di scene, isi 7 di sini agar tiap ronde hanya 7 yang muncul acak.")]
+    [Tooltip("Opsional: daftar titik tambahan manual.")]
+    [SerializeField] private List<Transform> extraSpawnPoints = new List<Transform>();
+
+    [Tooltip("Matikan agar kotoran SELALU pindah ke titik ungu (tidak balik ke posisi asal).")]
+    [SerializeField] private bool includeInitialPositions = false;
+
+    [Header("Jumlah Kotoran Muncul Acak (0 = munculkan semua yang ada di scene)")]
     [SerializeField, Min(0)] private int activeDirtCount = 0;
 
-    [Tooltip("Contoh: taruh 2 sarang di scene, isi 1 di sini agar tiap ronde sarang muncul di lokasi berbeda.")]
-    [SerializeField, Min(0)] private int activeNestCount = 0;
+    [Header("Filter Jarak & Debug")]
+    [SerializeField, Min(0f)] private float minDistanceBetweenPoints = 0.8f;
+    [SerializeField] private bool logRandomResult = true;
 
-    [Header("Jarak Minimal Antar Titik")]
-    [SerializeField, Min(0f)] private float minDistanceBetweenPoints = 2f;
+    private static string lastLayoutSignature = "";
 
     private void Awake()
     {
         RandomizeAll();
     }
 
+    [ContextMenu("Tes Acak Sekarang")]
     public void RandomizeAll()
     {
-        RatNest[] nests = FindObjectsByType<RatNest>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        RatNest[] nests = FindObjectsByType<RatNest>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
         SweepableArea[] dirts = FindObjectsByType<SweepableArea>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
-        // 1. Kumpulkan semua titik kandidat
-        List<Vector3> points = new List<Vector3>();
+        List<Vector3> points = CollectCandidatePoints(nests, dirts);
 
-        if (spawnPointsParent != null)
+        if (points.Count == 0)
         {
-            for (int i = 0; i < spawnPointsParent.childCount; i++)
-            {
-                AddPointIfFarEnough(points, spawnPointsParent.GetChild(i).position);
-            }
+            Debug.LogWarning("[DirtRandomizer] Tidak ada titik acak yang ditemukan! Pastikan objek titik diberi nama berawalan 'Titik' atau dimasukkan ke dalam Spawn Points Parent.", this);
+            return;
         }
 
-        if (includeInitialPositions || points.Count == 0)
-        {
-            for (int i = 0; i < nests.Length; i++)
-                AddPointIfFarEnough(points, nests[i].transform.position);
+        List<Vector3> chosenPoints = new List<Vector3>(points);
+        SweepableArea[] shuffledDirts = (SweepableArea[])dirts.Clone();
 
-            for (int i = 0; i < dirts.Length; i++)
-                AddPointIfFarEnough(points, dirts[i].transform.position);
+        int targetDirts = activeDirtCount > 0 ? Mathf.Min(activeDirtCount, shuffledDirts.Length) : shuffledDirts.Length;
+
+        string signature = "";
+
+        for (int attempt = 0; attempt < 12; attempt++)
+        {
+            ShuffleList(chosenPoints);
+            ShuffleArray(shuffledDirts);
+
+            signature = BuildSignature(chosenPoints, shuffledDirts, targetDirts);
+            if (signature != lastLayoutSignature || points.Count <= 1)
+                break;
         }
 
-        // 2. Kocok urutan titik (Fisher-Yates Shuffle)
-        for (int i = points.Count - 1; i > 0; i--)
-        {
-            int j = Random.Range(0, i + 1);
-            Vector3 temp = points[i];
-            points[i] = points[j];
-            points[j] = temp;
-        }
+        lastLayoutSignature = signature;
 
         int pointIndex = 0;
 
-        // 3. Tempatkan Sarang Tikus
-        ShuffleArray(nests);
-        int targetNests = activeNestCount > 0 ? Mathf.Min(activeNestCount, nests.Length) : nests.Length;
-
-        for (int i = 0; i < nests.Length; i++)
+        // Tempatkan Kotoran saja (RatNest dibiarkan tetap di posisi aslinya)
+        for (int i = 0; i < shuffledDirts.Length; i++)
         {
-            bool shouldActive = i < targetNests;
-            nests[i].gameObject.SetActive(shouldActive);
+            bool shouldActive = i < targetDirts;
+            shuffledDirts[i].gameObject.SetActive(shouldActive);
 
-            if (shouldActive && pointIndex < points.Count)
+            if (shouldActive && pointIndex < chosenPoints.Count)
             {
-                Vector3 p = points[pointIndex++];
-                nests[i].transform.position = new Vector3(p.x, p.y, 0f);
+                Vector3 p = chosenPoints[pointIndex++];
+                shuffledDirts[i].transform.position = new Vector3(p.x, p.y, shuffledDirts[i].transform.position.z);
             }
         }
 
-        // 4. Tempatkan Kotoran
-        ShuffleArray(dirts);
-        int targetDirts = activeDirtCount > 0 ? Mathf.Min(activeDirtCount, dirts.Length) : dirts.Length;
-
-        for (int i = 0; i < dirts.Length; i++)
+        if (logRandomResult)
         {
-            bool shouldActive = i < targetDirts;
-            dirts[i].gameObject.SetActive(shouldActive);
-
-            if (shouldActive && pointIndex < points.Count)
-            {
-                Vector3 p = points[pointIndex++];
-                dirts[i].transform.position = new Vector3(p.x, p.y, dirts[i].transform.position.z);
-            }
+            Debug.Log($"[DirtRandomizer] Berhasil mengacak {targetDirts} kotoran ke {points.Count} titik acak (sarang tetap di posisinya).", this);
         }
     }
 
-    private void AddPointIfFarEnough(List<Vector3> list, Vector3 pos)
+    private List<Vector3> CollectCandidatePoints(RatNest[] nests, SweepableArea[] dirts)
     {
+        List<Vector3> points = new List<Vector3>();
+
+        // 1. Ambil semua child dari Spawn Points Parent (atau child dari objek ini sendiri).
+        Transform parent = spawnPointsParent != null ? spawnPointsParent : transform;
+        if (parent != null)
+        {
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                Transform child = parent.GetChild(i);
+                if (IsValidPointTransform(child))
+                    AddPointIfValid(points, nests, child.position);
+            }
+        }
+
+        // 2. Otomatis cari semua objek aktif di scene yang namanya diawali 'Titik' (walau sejajar di luar parent).
+        if (!string.IsNullOrWhiteSpace(autoFindNamePrefix))
+        {
+            string prefix = autoFindNamePrefix.Trim();
+            Transform[] allTransforms = FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+
+            for (int i = 0; i < allTransforms.Length; i++)
+            {
+                Transform t = allTransforms[i];
+                if (!IsValidPointTransform(t))
+                    continue;
+
+                if (t.childCount > 0)
+                    continue;
+
+                if (t.name.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase))
+                    AddPointIfValid(points, nests, t.position);
+            }
+        }
+
+        // 3. Titik tambahan dari list Inspector.
+        if (extraSpawnPoints != null)
+        {
+            for (int i = 0; i < extraSpawnPoints.Count; i++)
+            {
+                if (IsValidPointTransform(extraSpawnPoints[i]))
+                    AddPointIfValid(points, nests, extraSpawnPoints[i].position);
+            }
+        }
+
+        // 4. Posisi awal kotoran (hanya dipakai jika dicentang atau tidak ada titik sama sekali).
+        if (includeInitialPositions || points.Count == 0)
+        {
+            for (int i = 0; i < dirts.Length; i++)
+            {
+                if (dirts[i] != null)
+                    AddPointIfValid(points, nests, dirts[i].transform.position);
+            }
+        }
+
+        return points;
+    }
+
+    private static string BuildSignature(
+        List<Vector3> pts,
+        SweepableArea[] dirts, int dirtCount)
+    {
+        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        int idx = 0;
+
+        for (int i = 0; i < dirtCount && idx < pts.Count; i++, idx++)
+            sb.Append("D:").Append(dirts[i].name).Append('@').Append(pts[idx].ToString("F1")).Append(';');
+
+        return sb.ToString();
+    }
+
+    private static bool IsValidPointTransform(Transform t)
+    {
+        if (t == null || !t.gameObject.activeInHierarchy)
+            return false;
+
+        if (t.GetComponent<RatNest>() != null || t.GetComponent<SweepableArea>() != null)
+            return false;
+
+        return true;
+    }
+
+    private void AddPointIfValid(List<Vector3> list, RatNest[] nests, Vector3 pos)
+    {
+        // Hindari titik yang terlalu dekat dengan Sarang Tikus tetap
+        if (nests != null)
+        {
+            for (int i = 0; i < nests.Length; i++)
+            {
+                if (nests[i] != null && Vector2.Distance(nests[i].transform.position, pos) < minDistanceBetweenPoints)
+                    return;
+            }
+        }
+
         for (int i = 0; i < list.Count; i++)
         {
             if (Vector2.Distance(list[i], pos) < minDistanceBetweenPoints)
                 return;
         }
+
         list.Add(pos);
+    }
+
+    private static void ShuffleList<T>(List<T> list)
+    {
+        for (int i = list.Count - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            T temp = list[i];
+            list[i] = list[j];
+            list[j] = temp;
+        }
     }
 
     private static void ShuffleArray<T>(T[] array)
@@ -116,6 +211,37 @@ public class DirtRandomizer : MonoBehaviour
             T temp = array[i];
             array[i] = array[j];
             array[j] = temp;
+        }
+    }
+
+    private void OnDrawGizmos()
+    {
+        Gizmos.color = new Color(0.2f, 1f, 0.4f, 0.9f);
+
+        Transform parent = spawnPointsParent != null ? spawnPointsParent : transform;
+        if (parent != null)
+        {
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                Transform child = parent.GetChild(i);
+                if (IsValidPointTransform(child))
+                    Gizmos.DrawWireSphere(child.position, 0.4f);
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(autoFindNamePrefix))
+        {
+            string prefix = autoFindNamePrefix.Trim();
+            Transform[] allTransforms = FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            for (int i = 0; i < allTransforms.Length; i++)
+            {
+                Transform t = allTransforms[i];
+                if (IsValidPointTransform(t) && t.childCount == 0 &&
+                    t.name.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    Gizmos.DrawWireSphere(t.position, 0.4f);
+                }
+            }
         }
     }
 }

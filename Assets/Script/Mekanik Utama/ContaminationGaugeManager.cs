@@ -168,33 +168,13 @@ public class ContaminationGaugeManager : MonoBehaviour
 
 
     // =====================================
-    // PENALTI GAGAL MENYAPU
+    // BATAL MENYAPU
     // =====================================
 
-    [Header("Batal Menyapu (lepas E / keluar area)")]
+    [Header("Batal Menyapu (lepas E / digigit tikus / keluar area)")]
 
-    [Tooltip("Aman secara bawaan: melepas E atau keluar area TIDAK menaikkan gauge. Centang untuk memakai penalti 'Gagal Menyapu' di bawah.")]
-    [SerializeField] private bool penalizeCancelledSweep = false;
-
-    [Tooltip("Membatalkan menyapu memutus kombo")]
+    [Tooltip("Membatalkan menyapu memutus kombo (tidak pernah menambah gauge).")]
     [SerializeField] private bool cancelBreaksCombo = false;
-
-    [Header("Penalti Gagal Menyapu")]
-
-    [SerializeField, Min(0f)]
-    private float failedGlobalPenalty = 4f;
-
-    [SerializeField, Min(0f)]
-    private float failedLocalPenalty = 10f;
-
-    [SerializeField, Min(0f)]
-    private float failureBoostDuration = 5f;
-
-    [SerializeField, Min(0f)]
-    private float failureGlobalBonusPerSecond = 1.5f;
-
-    [SerializeField, Min(0f)]
-    private float failureLocalBonusPerSecond = 3f;
 
 
     // =====================================
@@ -232,7 +212,6 @@ public class ContaminationGaugeManager : MonoBehaviour
 
     private Vector3 lastPlayerPosition;
     private float idleTimer;
-    private float failureBoostTimer;
 
     private float shownGlobal;
     private float shownLocal;
@@ -270,7 +249,6 @@ public class ContaminationGaugeManager : MonoBehaviour
     {
         Time.timeScale = 1f;
 
-        // Inisialisasi Global jika belum ada sesi aktif.
         if (!globalProgressInitialized)
         {
             savedGlobalContamination = Mathf.Clamp(
@@ -282,17 +260,14 @@ public class ContaminationGaugeManager : MonoBehaviour
             globalProgressInitialized = true;
         }
 
-        // Ambil Global Gauge yang tersimpan.
         globalContamination = Mathf.Clamp(
             savedGlobalContamination,
             0f,
             100f
         );
 
-        // Catat Global saat sektor dimulai.
         globalAtSectorStart = globalContamination;
 
-        // Local Gauge menggunakan nilai awal sektor.
         localContamination = Mathf.Clamp(
             localStartingContamination,
             0f,
@@ -302,7 +277,6 @@ public class ContaminationGaugeManager : MonoBehaviour
         shownGlobal = globalContamination;
         shownLocal = localContamination;
 
-        // Cari Player secara otomatis jika belum diisi.
         if (player == null)
         {
             GameObject playerObject =
@@ -325,11 +299,9 @@ public class ContaminationGaugeManager : MonoBehaviour
             );
         }
 
-        // Atur Image Fill.
         SetupFillImage(globalGaugeFill);
         SetupFillImage(localGaugeFill);
 
-        // Sembunyikan panel dan peringatan saat awal.
         if (badEndingPanel != null)
             badEndingPanel.SetActive(false);
 
@@ -342,7 +314,6 @@ public class ContaminationGaugeManager : MonoBehaviour
         UpdateComboUI();
         AnimateUI();
 
-        // Periksa apakah Global atau Lokal sudah penuh.
         CheckGameOver();
     }
 
@@ -353,7 +324,6 @@ public class ContaminationGaugeManager : MonoBehaviour
 
     private void Update()
     {
-        // Animasi UI selalu berjalan (memakai unscaled time).
         AnimateUI();
 
         if (isGameOver || sectorEnded)
@@ -364,36 +334,19 @@ public class ContaminationGaugeManager : MonoBehaviour
         elapsedTime += deltaTime;
 
         UpdateComboExpiry();
-
-        // Periksa aktivitas Player.
         UpdateIdleTimer(deltaTime);
 
         bool isIdle = idleTimer >= idleGracePeriod;
-        bool failureBoostActive = failureBoostTimer > 0f;
 
         float globalRate = globalRisePerSecond;
         float localRate = localRisePerSecond;
 
-        // Tambahan kenaikan jika Player terlalu lama diam.
         if (isIdle)
         {
             globalRate += idleGlobalBonusPerSecond;
             localRate += idleLocalBonusPerSecond;
         }
 
-        // Tambahan kenaikan setelah gagal menyapu.
-        if (failureBoostActive)
-        {
-            globalRate += failureGlobalBonusPerSecond;
-            localRate += failureLocalBonusPerSecond;
-
-            failureBoostTimer = Mathf.Max(
-                0f,
-                failureBoostTimer - deltaTime
-            );
-        }
-
-        // Di atas ambang kritis, gauge naik lebih cepat.
         if (globalContamination >= criticalThreshold)
             globalRate *= criticalRiseMultiplier;
 
@@ -403,7 +356,6 @@ public class ContaminationGaugeManager : MonoBehaviour
             reachedCritical = true;
         }
 
-        // Item Kapur: gauge berhenti naik sementara.
         if (freezeTimer > 0f)
         {
             freezeTimer = Mathf.Max(0f, freezeTimer - deltaTime);
@@ -424,8 +376,6 @@ public class ContaminationGaugeManager : MonoBehaviour
         );
 
         SaveGlobalProgress();
-
-        // Periksa Game Over.
         CheckGameOver();
     }
 
@@ -445,13 +395,11 @@ public class ContaminationGaugeManager : MonoBehaviour
         if (distanceSquared >=
             movementThreshold * movementThreshold)
         {
-            // Player bergerak.
             idleTimer = 0f;
             lastPlayerPosition = player.position;
         }
         else
         {
-            // Player diam.
             idleTimer += deltaTime;
         }
     }
@@ -477,7 +425,7 @@ public class ContaminationGaugeManager : MonoBehaviour
 
     // =====================================
     // PLAYER MEMBATALKAN MENYAPU
-    // (melepas E atau keluar dari area sebelum selesai)
+    // (lepas E, keluar area, atau terganggu gigitan tikus)
     // =====================================
 
     public void RegisterCancelledSweep()
@@ -485,14 +433,7 @@ public class ContaminationGaugeManager : MonoBehaviour
         if (isGameOver || sectorEnded)
             return;
 
-        // Opsi lama: batal dihukum seperti gagal.
-        if (penalizeCancelledSweep)
-        {
-            RegisterFailedSweep();
-            return;
-        }
-
-        // Bawaan: tidak ada penalti gauge. Kombo hanya putus jika diminta.
+        // Tidak ada penalti bar kontaminasi saat menyapu dibatalkan/terganggu.
         if (cancelBreaksCombo)
         {
             combo = 0;
@@ -500,38 +441,9 @@ public class ContaminationGaugeManager : MonoBehaviour
         }
     }
 
-
-    // =====================================
-    // PLAYER GAGAL MENYAPU
-    // =====================================
-
     public void RegisterFailedSweep()
     {
-        if (isGameOver || sectorEnded)
-            return;
-
-        globalContamination = Mathf.Clamp(
-            globalContamination + failedGlobalPenalty,
-            0f,
-            100f
-        );
-
-        localContamination = Mathf.Clamp(
-            localContamination + failedLocalPenalty,
-            0f,
-            100f
-        );
-
-        // Aktifkan kenaikan tambahan sementara.
-        failureBoostTimer = failureBoostDuration;
-
-        // Gagal memutus kombo.
-        combo = 0;
-        UpdateComboUI();
-
-        SaveGlobalProgress();
-
-        CheckGameOver();
+        RegisterCancelledSweep();
     }
 
 
@@ -544,7 +456,6 @@ public class ContaminationGaugeManager : MonoBehaviour
         if (isGameOver || sectorEnded)
             return;
 
-        // Kombo: bersihkan berturut-turut agar pengurangan makin besar.
         if (combo > 0 && Time.time - lastCleanTime > comboWindow)
             combo = 0;
 
@@ -569,9 +480,7 @@ public class ContaminationGaugeManager : MonoBehaviour
         cleanCount++;
 
         UpdateComboUI();
-
         RegisterActivity();
-
         SaveGlobalProgress();
     }
 
@@ -580,13 +489,11 @@ public class ContaminationGaugeManager : MonoBehaviour
     // ITEM, TIKUS & GELOMBANG WABAH
     // =====================================
 
-    // Item Kapur: gauge berhenti naik selama beberapa detik.
     public void FreezeRise(float seconds)
     {
         freezeTimer = Mathf.Max(freezeTimer, seconds);
     }
 
-    // Item Ramuan: turunkan gauge lokal langsung.
     public void ReduceLocal(float amount)
     {
         if (isGameOver || sectorEnded)
@@ -596,7 +503,6 @@ public class ContaminationGaugeManager : MonoBehaviour
             localContamination - amount, 0f, 100f);
     }
 
-    // Tikus / gelombang wabah: tambah kontaminasi (tidak memutus kombo).
     public void AddContamination(float local, float global = 0f)
     {
         if (isGameOver || sectorEnded)
@@ -609,7 +515,6 @@ public class ContaminationGaugeManager : MonoBehaviour
             globalContamination + global, 0f, 100f);
 
         SaveGlobalProgress();
-
         CheckGameOver();
     }
 
@@ -618,9 +523,6 @@ public class ContaminationGaugeManager : MonoBehaviour
     // PERINGKAT BINTANG (1-3)
     // =====================================
 
-    // 1 bintang = selesai.
-    // +1 jika gauge lokal tidak pernah kritis.
-    // +1 jika selesai sebelum waktu target.
     public int CalculateStars()
     {
         int stars = 1;
@@ -692,14 +594,12 @@ public class ContaminationGaugeManager : MonoBehaviour
 
     private void CheckGameOver()
     {
-        // Global memiliki prioritas tertinggi.
         if (globalContamination >= 100f)
         {
             TriggerBadEnding();
             return;
         }
 
-        // Jika Global belum penuh, periksa Lokal.
         if (localContamination >= 100f)
         {
             TriggerLocalGameOver();
@@ -757,7 +657,6 @@ public class ContaminationGaugeManager : MonoBehaviour
         if (panel != null)
             StartCoroutine(PanelFader.FadeIn(panel));
 
-        // Hentikan permainan.
         Time.timeScale = 0f;
     }
 
@@ -787,9 +686,7 @@ public class ContaminationGaugeManager : MonoBehaviour
             return;
 
         fillImage.type = Image.Type.Filled;
-
         fillImage.fillMethod = Image.FillMethod.Horizontal;
-
         fillImage.fillOrigin = (int)Image.OriginHorizontal.Left;
     }
 
@@ -822,7 +719,6 @@ public class ContaminationGaugeManager : MonoBehaviour
         ApplyGauge(localGaugeFill, localGaugeText,
             shownLocal, ref lastLocalText);
 
-        // Teks efek item (sisa waktu).
         if (buffText != null)
         {
             int seconds = Mathf.CeilToInt(freezeTimer);
@@ -836,7 +732,6 @@ public class ContaminationGaugeManager : MonoBehaviour
             }
         }
 
-        // Chip peringatan berdenyut saat Lokal kritis.
         if (warningChip != null)
         {
             bool critical =

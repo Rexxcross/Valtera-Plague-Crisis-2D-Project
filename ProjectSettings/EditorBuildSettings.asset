@@ -18,6 +18,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Scn_Sector2.unity
     guid: 65a6cb0d43f59c14295277b3087e6668
   - enabled: 1
+    path: Assets/Scenes/Scn_Sector3.unity
+    guid: 87ab69ba6e2442748b54923863d8883d
+  - enabled: 1
     path: Assets/Scenes/PauseMenu.unity
     guid: 31a5229ff072ed74887ee22908fa7e67
   - enabled: 1

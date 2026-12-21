@@ -17,7 +17,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &557111006940740925
 Transform:
   m_ObjectHideFlags: 0
@@ -108,16 +108,16 @@ MonoBehaviour:
   chaseSpeed: 3.2
   repathInterval: 0.35
   stopDistance: 0.6
-  nestIdleRadius: 0.9
   separationRadius: 0.6
   flipWithDirection: 1
-  attackRange: 0.9
+  attackRange: 1
   biteWindup: 0.3
   biteReach: 1.2
   attackCooldown: 3
   sprintLockSeconds: 4
+  cancelPlayerSweepOnBite: 1
   retreatTime: 0.7
-  localPenalty: 6
+  localPenalty: 0
   stunDuration: 3
   knockbackDistance: 1.5
   ignoreWalls: 0

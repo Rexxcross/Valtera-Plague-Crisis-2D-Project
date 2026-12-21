@@ -2,14 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Tikus pemburu. Mengejar Player (hanya jika Player berada dalam radius RatNest asalnya,
-/// atau tanpa batas jika tikus tidak punya sarang), lalu menggigit untuk mengunci lari (Shift).
+/// Tikus pemburu. Terus-menerus mengejar Player (berjalan memutari tembok jika GridPathfinder2D ada)
+/// sampai Player mematikannya. Saat menggigit, mengunci lari (Shift) dan membatalkan sapuan (E).
 /// </summary>
 public class RatEnemy : MonoBehaviour
 {
     public static readonly List<RatEnemy> All = new List<RatEnemy>();
 
-    private enum State { Chasing, Windup, Retreating, Stunned, Returning }
+    private enum State { Chasing, Windup, Retreating, Stunned }
 
     [Header("Mengejar Player")]
     [Tooltip("Lebih lambat dari jalan Player (5) supaya masih bisa dihindari; lari (8) pasti lebih cepat.")]
@@ -18,8 +18,6 @@ public class RatEnemy : MonoBehaviour
     [SerializeField, Min(0.1f)] private float repathInterval = 0.35f;
     [Tooltip("Tikus berhenti sedekat ini dari Player agar tidak menumpuk di atasnya")]
     [SerializeField, Min(0f)] private float stopDistance = 0.6f;
-    [Tooltip("Jarak berhenti saat tikus pulang ke sarangnya")]
-    [SerializeField, Min(0.2f)] private float nestIdleRadius = 0.9f;
     [Tooltip("Jarak antar tikus agar tidak bertumpuk (0 = mati)")]
     [SerializeField, Min(0f)] private float separationRadius = 0.6f;
     [SerializeField] private bool flipWithDirection = true;
@@ -34,6 +32,8 @@ public class RatEnemy : MonoBehaviour
     [SerializeField, Min(0.5f)] private float attackCooldown = 3f;
     [Tooltip("Lama tombol Shift (lari) tidak berfungsi setelah digigit (detik)")]
     [SerializeField, Min(0f)] private float sprintLockSeconds = 4f;
+    [Tooltip("Batalkan proses menyapu (E) Player saat digigit")]
+    [SerializeField] private bool cancelPlayerSweepOnBite = true;
     [Tooltip("Tikus mundur sebentar setelah menggigit")]
     [SerializeField, Min(0f)] private float retreatTime = 0.7f;
     [Tooltip("Tambahan gauge lokal saat digigit (0 = tidak ada)")]
@@ -71,9 +71,9 @@ public class RatEnemy : MonoBehaviour
     private readonly List<Vector3> path = new List<Vector3>();
     private int pathIndex;
 
-    private RatNest homeNest;
     private Transform player;
     private PlayerMovement playerMovement;
+    private PlayerSweep playerSweep;
     private ContaminationGaugeManager manager;
     private GridPathfinder2D pathfinder;
 
@@ -89,11 +89,7 @@ public class RatEnemy : MonoBehaviour
 
     public bool IsStunned => state == State.Stunned;
 
-    /// <summary>Dipanggil otomatis oleh RatNest saat tikus dilepas.</summary>
-    public void SetHomeNest(RatNest nest)
-    {
-        homeNest = nest;
-    }
+    public void SetHomeNest(RatNest nest) { }
 
     // =====================================
     // LIFECYCLE
@@ -131,11 +127,18 @@ public class RatEnemy : MonoBehaviour
         {
             player = playerObject.transform;
             playerMovement = playerObject.GetComponentInParent<PlayerMovement>();
+            playerSweep = playerObject.GetComponentInParent<PlayerSweep>();
+
+            if (playerSweep == null)
+                playerSweep = playerObject.GetComponentInChildren<PlayerSweep>();
         }
         else
         {
             Debug.LogWarning("[RatEnemy] Player dengan tag 'Player' tidak ditemukan.", this);
         }
+
+        if (playerSweep == null)
+            playerSweep = FindFirstObjectByType<PlayerSweep>();
 
         manager = FindAnyObjectByType<ContaminationGaugeManager>();
         pathfinder = ignoreWalls ? null : GridPathfinder2D.Instance;
@@ -162,36 +165,10 @@ public class RatEnemy : MonoBehaviour
             case State.Windup: UpdateWindup(dt); break;
             case State.Retreating: UpdateRetreating(dt); break;
             case State.Stunned: UpdateStunned(dt); break;
-            case State.Returning: UpdateReturning(dt); break;
         }
 
         UpdateAudio(dt);
         lastPosition = transform.position;
-    }
-
-    // =====================================
-    // CEK RADIUS SARANG
-    // =====================================
-
-    private bool IsPlayerInsideNestRadius()
-    {
-        // Tikus tanpa sarang (mis. tikus tunggal di Sektor 1) selalu mengejar.
-        if (homeNest == null)
-            return true;
-
-        if (player == null)
-            return false;
-
-        return Distance(player.position, homeNest.transform.position) <= homeNest.ChaseRadius;
-    }
-
-    private void BeginReturning()
-    {
-        RestoreColor();
-        state = State.Returning;
-        repathTimer = 0f;
-        path.Clear();
-        pathIndex = 0;
     }
 
     // =====================================
@@ -202,13 +179,6 @@ public class RatEnemy : MonoBehaviour
     {
         if (player == null)
             return;
-
-        // Jika Player sudah keluar dari radius RatNest, berhenti mengejar dan pulang.
-        if (!IsPlayerInsideNestRadius())
-        {
-            BeginReturning();
-            return;
-        }
 
         Vector3 target = player.position;
         float distance = Distance(transform.position, target);
@@ -244,52 +214,6 @@ public class RatEnemy : MonoBehaviour
         ApplySeparation(dt);
     }
 
-    private void UpdateReturning(float dt)
-    {
-        if (homeNest == null)
-        {
-            state = State.Chasing;
-            return;
-        }
-
-        // Player masuk kembali ke dalam radius sarang -> langsung kejar lagi.
-        if (IsPlayerInsideNestRadius())
-        {
-            state = State.Chasing;
-            repathTimer = 0f;
-            return;
-        }
-
-        Vector3 nestPos = homeNest.transform.position;
-        float distToNest = Distance(transform.position, nestPos);
-
-        if (distToNest > nestIdleRadius)
-        {
-            float returnSpeed = chaseSpeed * 0.85f;
-
-            if (pathfinder == null || pathfinder.HasLineOfSight(transform.position, nestPos))
-            {
-                MoveTowards(nestPos, returnSpeed, dt);
-                path.Clear();
-                pathIndex = 0;
-            }
-            else
-            {
-                repathTimer -= dt;
-
-                if (repathTimer <= 0f || pathIndex >= path.Count)
-                {
-                    repathTimer = repathInterval;
-                    SetDestination(nestPos);
-                }
-
-                FollowPath(returnSpeed, dt);
-            }
-        }
-
-        ApplySeparation(dt);
-    }
-
     private void BeginWindup()
     {
         state = State.Windup;
@@ -303,13 +227,6 @@ public class RatEnemy : MonoBehaviour
 
     private void UpdateWindup(float dt)
     {
-        // Batalkan gigitan jika Player berhasil kabur keluar radius sarang.
-        if (!IsPlayerInsideNestRadius())
-        {
-            BeginReturning();
-            return;
-        }
-
         if (player != null)
             Face(player.position);
 
@@ -345,15 +262,8 @@ public class RatEnemy : MonoBehaviour
 
         if (arrived || timer <= 0f)
         {
-            if (IsPlayerInsideNestRadius())
-            {
-                state = State.Chasing;
-                repathTimer = 0f;
-            }
-            else
-            {
-                BeginReturning();
-            }
+            state = State.Chasing;
+            repathTimer = 0f;
         }
     }
 
@@ -364,21 +274,16 @@ public class RatEnemy : MonoBehaviour
         if (timer <= 0f)
         {
             RestoreColor();
-
-            if (IsPlayerInsideNestRadius())
-            {
-                state = State.Chasing;
-                repathTimer = 0f;
-            }
-            else
-            {
-                BeginReturning();
-            }
+            state = State.Chasing;
+            repathTimer = 0f;
         }
     }
 
     private void Bite()
     {
+        if (cancelPlayerSweepOnBite && playerSweep != null)
+            playerSweep.InterruptSweep();
+
         if (playerMovement != null)
             playerMovement.LockSprint(sprintLockSeconds);
 
@@ -611,12 +516,6 @@ public class RatEnemy : MonoBehaviour
 
         Gizmos.color = new Color(1f, 0.5f, 0f);
         Gizmos.DrawWireSphere(transform.position, biteReach);
-
-        if (homeNest != null)
-        {
-            Gizmos.color = Color.green;
-            Gizmos.DrawLine(transform.position, homeNest.transform.position);
-        }
 
         Gizmos.color = Color.cyan;
         Vector3 previous = transform.position;

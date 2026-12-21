@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Serialization;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
 
 /// <summary>
-/// Sarang tikus: melepas tikus terbatas dan memiliki Chase Radius
-/// (tikus berhenti mengejar jika Player keluar dari radius sarang).
+/// Sarang tikus: hanya memunculkan tikus ketika Player masuk ke dalam Trigger Radius.
+/// Tikus yang sudah keluar akan terus mengejar Player sampai dimatikan.
 /// </summary>
 public class RatNest : MonoBehaviour
 {
@@ -24,15 +25,18 @@ public class RatNest : MonoBehaviour
     [Tooltip("Jumlah tikus dari sarang ini yang boleh hidup bersamaan.")]
     [SerializeField, Min(1)] private int maxAlive = 2;
 
-    [Tooltip("Jeda acak (detik) antar pelepasan tikus.")]
+    [Tooltip("Jeda acak (detik) antar pelepasan tikus berikutnya selama Player di dalam radius.")]
     [SerializeField] private Vector2 spawnInterval = new Vector2(6f, 10f);
 
-    [SerializeField, Min(0f)] private float firstSpawnDelay = 2.5f;
     [SerializeField, Min(0f)] private float spawnScatter = 0.35f;
 
-    [Header("Radius Kejar Tikus")]
-    [Tooltip("Tikus dari sarang ini hanya mengejar selama Player berada di dalam radius ini.")]
-    [SerializeField, Min(1.5f)] private float chaseRadius = 8f;
+    [Header("Radius Pemicu Sarang")]
+    [FormerlySerializedAs("chaseRadius")]
+    [Tooltip("Tikus hanya muncul ketika Player sudah masuk/menyentuh radius ini.")]
+    [SerializeField, Min(1.5f)] private float triggerRadius = 8f;
+
+    [Tooltip("Langsung munculkan 1 tikus begitu Player pertama kali menyentuh radius.")]
+    [SerializeField] private bool spawnImmediatelyOnEnter = true;
 
     [Header("Menyegel (tahan E dekat sarang)")]
     [SerializeField, Min(0.5f)] private float sealTime = 2.5f;
@@ -58,7 +62,7 @@ public class RatNest : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float volume = 0.9f;
 
     public bool IsSealed => isSealed;
-    public float ChaseRadius => chaseRadius;
+    public float TriggerRadius => triggerRadius;
 
     private readonly List<GameObject> live = new List<GameObject>();
     private readonly HashSet<GameObject> releasedPool = new HashSet<GameObject>();
@@ -72,6 +76,7 @@ public class RatNest : MonoBehaviour
     private bool isSealed;
     private bool exhaustedVisualApplied;
     private bool playerNear;
+    private bool hasTriggeredOnce;
     private float progress;
     private float spawnTimer;
     private float panicTimer;
@@ -96,13 +101,14 @@ public class RatNest : MonoBehaviour
         BuildVisual();
         BuildBar();
 
-        spawnTimer = firstSpawnDelay;
+        spawnTimer = 0f;
         panicTimer = panicSpawnInterval;
     }
 
     private void Start()
     {
         manager = FindAnyObjectByType<ContaminationGaugeManager>();
+        LocatePlayer();
     }
 
     private void OnValidate()
@@ -130,9 +136,26 @@ public class RatNest : MonoBehaviour
             HandleSpawning(dt);
     }
 
+    private void LocatePlayer()
+    {
+        if (player != null)
+            return;
+
+        sweeper = FindFirstObjectByType<PlayerSweep>();
+        if (sweeper != null)
+        {
+            player = sweeper.transform;
+            return;
+        }
+
+        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+        if (playerObj != null)
+            player = playerObj.transform;
+    }
+
     private void FindPlayer(float dt)
     {
-        if (sweeper != null)
+        if (player != null && sweeper != null)
             return;
 
         findTimer -= dt;
@@ -140,10 +163,15 @@ public class RatNest : MonoBehaviour
             return;
 
         findTimer = 0.5f;
-        sweeper = FindFirstObjectByType<PlayerSweep>();
+        LocatePlayer();
+    }
 
-        if (sweeper != null)
-            player = sweeper.transform;
+    private bool IsPlayerInTriggerRadius()
+    {
+        if (player == null)
+            return false;
+
+        return Vector2.Distance((Vector2)transform.position, (Vector2)player.position) <= triggerRadius;
     }
 
     private void HandleSealing(float dt)
@@ -226,6 +254,20 @@ public class RatNest : MonoBehaviour
                 nestRenderer.color = nestBaseColor * exhaustedTint;
             }
             return;
+        }
+
+        // Hanya memunculkan tikus jika Player sudah masuk ke dalam radius sarang.
+        if (!IsPlayerInTriggerRadius())
+            return;
+
+        if (!hasTriggeredOnce)
+        {
+            hasTriggeredOnce = true;
+            if (!spawnImmediatelyOnEnter)
+            {
+                spawnTimer = Random.Range(spawnInterval.x, spawnInterval.y);
+                return;
+            }
         }
 
         spawnTimer -= dt;
@@ -375,10 +417,12 @@ public class RatNest : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
+        // Jangkauan menyegel sarang (tahan E)
         Gizmos.color = new Color(1f, 0.6f, 0.1f, 0.85f);
         Gizmos.DrawWireSphere(transform.position, interactRadius);
 
+        // Radius pemicu munculnya tikus (saat Player menyentuh lingkaran ini, tikus keluar)
         Gizmos.color = new Color(0.2f, 0.85f, 1f, 0.85f);
-        Gizmos.DrawWireSphere(transform.position, chaseRadius);
+        Gizmos.DrawWireSphere(transform.position, triggerRadius);
     }
 }
