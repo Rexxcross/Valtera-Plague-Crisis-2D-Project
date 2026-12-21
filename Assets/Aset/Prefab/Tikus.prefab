@@ -110,13 +110,14 @@ MonoBehaviour:
   stopDistance: 0.6
   separationRadius: 0.6
   flipWithDirection: 1
-  attackRange: 0.9
+  attackRange: 1
   biteWindup: 0.3
   biteReach: 1.2
   attackCooldown: 3
   sprintLockSeconds: 4
+  cancelPlayerSweepOnBite: 1
   retreatTime: 0.7
-  localPenalty: 6
+  localPenalty: 0
   stunDuration: 3
   knockbackDistance: 1.5
   ignoreWalls: 0

@@ -11,7 +11,8 @@ using TMPro;
 /// Panel Setting tiga kolom (Resolusi, Suara, Bahasa) untuk Main Menu dan Pause Menu.
 /// Dibangun otomatis oleh menu Valtera > Bangun Panel Setting. Cukup SetActive(true) atau
 /// Open() untuk membuka; Back, ESC, atau tombol B gamepad untuk menutup. Semua perubahan
-/// langsung diterapkan dan tersimpan lewat GameSettings.
+/// langsung diterapkan dan tersimpan lewat GameSettings. Tombol "Kontrol" (dibuat otomatis oleh
+/// KeybindsPanel) membuka halaman keybinds.
 /// </summary>
 public class SettingsPanel : MonoBehaviour
 {
@@ -43,6 +44,8 @@ public class SettingsPanel : MonoBehaviour
     [Header("Tombol bawah")]
     [SerializeField] private Button backButton;
     [SerializeField] private Button resetButton;
+    [Tooltip("Tombol menuju halaman Kontrol (keybinds). Kosongkan: dibuat otomatis di antara Kembali dan Atur Ulang.")]
+    [SerializeField] private Button controlsButton;
 
     [Header("Tombol Kembali (otomatis, tidak perlu diatur)")]
     [Tooltip("Nama scene Settings ini. Jika scene dimuat SENDIRIAN dengan nama ini (dari Main Menu), Back memuat scene Main Menu. Jika dimuat additive (dari Pause Menu), Back hanya membuang scene ini.")]
@@ -63,6 +66,7 @@ public class SettingsPanel : MonoBehaviour
 
     private CanvasGroup group;
     private bool prepared;
+    private KeybindsPanel keybinds;
 
 
     // =====================================
@@ -118,6 +122,13 @@ public class SettingsPanel : MonoBehaviour
     {
         if (closing || !gameObject.activeInHierarchy)
             return;
+
+        // Halaman Kontrol terbuka: Back atau ESC menutup halaman itu dulu, bukan panel Setting.
+        if (keybinds != null && keybinds.IsOpen)
+        {
+            keybinds.Hide();
+            return;
+        }
 
         if (IsAdditive)
         {
@@ -224,6 +235,11 @@ public class SettingsPanel : MonoBehaviour
     private void Update()
     {
         if (closing || Time.frameCount <= openedFrame)
+            return;
+
+        // ESC atau B yang sudah dipakai halaman Kontrol (menutup halaman atau membatalkan
+        // pemasangan tombol) tidak boleh ikut menutup panel Setting.
+        if (keybinds != null && keybinds.HandledBackThisFrame)
             return;
 
         bool esc = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
@@ -350,6 +366,19 @@ public class SettingsPanel : MonoBehaviour
                 GameSettings.ResetToDefaults();
                 RefreshAll();
             });
+
+        SetupControls();
+    }
+
+    // Halaman Kontrol (keybinds) dibangun lewat kode, jadi tidak perlu menjalankan builder lagi.
+    private void SetupControls()
+    {
+        keybinds = GetComponent<KeybindsPanel>();
+
+        if (keybinds == null)
+            keybinds = gameObject.AddComponent<KeybindsPanel>();
+
+        keybinds.Init(transform as RectTransform, backButton, resetButton, controlsButton);
     }
 
 

@@ -4,6 +4,7 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using TMPro;
 
+[DefaultExecutionOrder(200)]
 public class PlayerSweep : MonoBehaviour
 {
     [Header("Contamination Manager")]
@@ -20,6 +21,9 @@ public class PlayerSweep : MonoBehaviour
 
     [SerializeField] private Vector3 uiOffset =
         new Vector3(0f, 1.2f, 0f);
+
+    [Tooltip("Jeda singkat setelah digigit tikus sebelum Player bisa menyapu lagi (detik).")]
+    [SerializeField, Min(0f)] private float interruptRecoverySeconds = 0.25f;
 
     [Header("Audio (cukup tempel klip, tanpa AudioSource)")]
     [Tooltip("Suara menyapu. Diulang selama E ditahan.")]
@@ -44,6 +48,11 @@ public class PlayerSweep : MonoBehaviour
     [SerializeField] private TMP_Text progressText;
 
     private SweepableArea currentArea;
+    private bool requireReleaseE = false;
+    private float interruptTimer = 0f;
+
+    private Canvas cachedCanvas;
+    private RectTransform promptParentRect;
 
     // Dibaca TutorialDirector.
     public SweepableArea CurrentArea => currentArea;
@@ -53,20 +62,17 @@ public class PlayerSweep : MonoBehaviour
 
 
     // =====================================
-    // START
+    // START & LIFECYCLE
     // =====================================
 
     private void Awake()
     {
-        // Dua AudioSource terpisah agar suara sapu dan suara selesai
-        // tidak saling memotong.
         sweepLoopSource = CreateSource(true);
         sweepLoopSource.clip = sweepLoopClip;
         sweepLoopSource.volume = sweepLoopVolume;
 
         audioSource = CreateSource(false);
 
-        // Muat data audio lebih awal supaya tidak ada delay saat pertama kali bunyi.
         if (sweepLoopClip != null) sweepLoopClip.LoadAudioData();
         if (cleaningSFX != null) cleaningSFX.LoadAudioData();
     }
@@ -76,14 +82,36 @@ public class PlayerSweep : MonoBehaviour
         AudioSource src = gameObject.AddComponent<AudioSource>();
         src.playOnAwake = false;
         src.loop = loop;
-        src.spatialBlend = 0f; // 2D, volume tidak bergantung jarak
+        src.spatialBlend = 0f;
         return src;
+    }
+
+    private void OnEnable()
+    {
+        Canvas.willRenderCanvases += OnWillRenderCanvases;
+    }
+
+    private void OnDisable()
+    {
+        Canvas.willRenderCanvases -= OnWillRenderCanvases;
+
+        sweepInProgress = false;
+        requireReleaseE = false;
+        interruptTimer = 0f;
+        UpdateSweepLoop(false);
     }
 
     private void Start()
     {
         if (mainCamera == null)
             mainCamera = Camera.main;
+
+        // Pastikan Rigidbody2D terinterpolasi agar posisi Player halus terhadap pergerakan kamera.
+        Rigidbody2D rb = GetComponent<Rigidbody2D>();
+        if (rb != null && rb.interpolation == RigidbodyInterpolation2D.None)
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+
+        CachePromptCanvas();
 
         if (promptRoot != null)
             promptRoot.gameObject.SetActive(false);
@@ -114,6 +142,15 @@ public class PlayerSweep : MonoBehaviour
         UpdateProgressText();
     }
 
+    private void CachePromptCanvas()
+    {
+        if (promptRoot == null)
+            return;
+
+        cachedCanvas = promptRoot.GetComponentInParent<Canvas>();
+        promptParentRect = promptRoot.parent as RectTransform;
+    }
+
 
     // =====================================
     // UPDATE
@@ -121,7 +158,6 @@ public class PlayerSweep : MonoBehaviour
 
     private void Update()
     {
-        // Jangan jalankan mekanik setelah sektor selesai / game over.
         if (sectorCompleted)
             return;
 
@@ -132,16 +168,26 @@ public class PlayerSweep : MonoBehaviour
             return;
         }
 
-        // Progres dihitung ulang tiap frame (area bisa dikotori lagi oleh tikus).
         UpdateProgressText();
 
         if (currentArea != null && currentArea.IsCleaned)
             currentArea = null;
 
-        bool holdingE =
-            currentArea != null &&
+        bool rawHoldingE =
             Keyboard.current != null &&
             Keyboard.current.eKey.isPressed;
+
+        if (interruptTimer > 0f)
+            interruptTimer -= Time.deltaTime;
+
+        // Jika baru dibatalkan oleh tikus, pemain harus melepas tombol E dulu sebelum bisa menyapu lagi.
+        if (requireReleaseE && !rawHoldingE && interruptTimer <= 0f)
+            requireReleaseE = false;
+
+        bool holdingE =
+            currentArea != null &&
+            !requireReleaseE &&
+            rawHoldingE;
 
         if (currentArea != null)
         {
@@ -162,18 +208,14 @@ public class PlayerSweep : MonoBehaviour
                 // Debu selesai dibersihkan.
                 if (completed)
                 {
-                    // Hentikan suara sapu LEBIH DULU agar tidak bertabrakan
-                    // dengan suara selesai.
                     holdingE = false;
                     UpdateSweepLoop(false);
 
-                    // Baru putar suara selesai membersihkan.
                     if (audioSource != null && cleaningSFX != null)
                     {
                         audioSource.PlayOneShot(cleaningSFX, cleaningSFXVolume);
                     }
 
-                    // Kurangi contamination gauge.
                     if (contaminationManager != null)
                     {
                         contaminationManager.RegisterCleaningSuccess(area.RewardMultiplier);
@@ -184,7 +226,6 @@ public class PlayerSweep : MonoBehaviour
 
                     UpdateProgressText();
 
-                    // Sektor selesai jika SEMUA area bersih bersamaan.
                     if (SweepableArea.CleanedCount >=
                         SweepableArea.TotalCount)
                     {
@@ -217,13 +258,60 @@ public class PlayerSweep : MonoBehaviour
         UpdateSweepLoop(holdingE);
     }
 
+    /// <summary>Dipanggil oleh RatEnemy saat menggigit Player untuk membatalkan sapuan E.</summary>
+    public void InterruptSweep()
+    {
+        if (sectorCompleted)
+            return;
+
+        if (currentArea != null)
+            currentArea.CancelSweep();
+
+        if (sweepInProgress && contaminationManager != null)
+            contaminationManager.RegisterCancelledSweep();
+
+        sweepInProgress = false;
+        requireReleaseE = true;
+        interruptTimer = interruptRecoverySeconds;
+
+        if (sweepSlider != null)
+            sweepSlider.value = 0f;
+
+        UpdateSweepLoop(false);
+        UpdateInteractionUI(false);
+    }
+
 
     // =====================================
-    // LATE UPDATE - POSISI UI
+    // SINKRONISASI POSISI UI (SETELAH KAMERA BERGERAK)
     // =====================================
+
+    private void OnWillRenderCanvases()
+    {
+        UpdatePromptPosition(false);
+    }
 
     private void LateUpdate()
     {
+        UpdatePromptPosition(false);
+    }
+
+    private void UpdatePromptPosition(bool force)
+    {
+        if (!force)
+        {
+            bool anyVisible =
+                (promptRoot != null && promptRoot.gameObject.activeInHierarchy) ||
+                (interactionText != null && interactionText.gameObject.activeInHierarchy) ||
+                (sweepSlider != null && sweepSlider.gameObject.activeInHierarchy);
+
+            if (!anyVisible)
+                return;
+        }
+
+        if (mainCamera == null)
+            mainCamera = Camera.main;
+
         if (mainCamera == null)
             return;
 
@@ -234,11 +322,31 @@ public class PlayerSweep : MonoBehaviour
 
         if (promptRoot != null)
         {
-            promptRoot.position = screenPosition;
+            if (cachedCanvas == null || promptParentRect == null)
+                CachePromptCanvas();
+
+            Camera uiCamera =
+                (cachedCanvas != null && cachedCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
+                ? cachedCanvas.worldCamera
+                : null;
+
+            if (promptParentRect != null &&
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                    promptParentRect,
+                    screenPosition,
+                    uiCamera,
+                    out Vector2 localPoint))
+            {
+                promptRoot.anchoredPosition = localPoint;
+            }
+            else
+            {
+                promptRoot.position = screenPosition;
+            }
+
             return;
         }
 
-        // Cara lama: teks dan slider bergerak sendiri-sendiri.
         if (interactionText != null)
         {
             interactionText.transform.position = screenPosition;
@@ -267,11 +375,10 @@ public class PlayerSweep : MonoBehaviour
         if (area != null && !area.IsCleaned)
         {
             currentArea = area;
+            UpdatePromptPosition(true);
         }
     }
 
-    // Mengambil area berikutnya jika Player masih berdiri di dekatnya
-    // (misalnya setelah area dikotori lagi oleh tikus).
     private void OnTriggerStay2D(Collider2D other)
     {
         if (sectorCompleted || currentArea != null)
@@ -283,6 +390,7 @@ public class PlayerSweep : MonoBehaviour
         if (area != null && !area.IsCleaned)
         {
             currentArea = area;
+            UpdatePromptPosition(true);
         }
     }
 
@@ -328,6 +436,9 @@ public class PlayerSweep : MonoBehaviour
 
         SetActive(interactionText, showPrompt);
         SetActive(sweepSlider, showSlider);
+
+        if (nearDust)
+            UpdatePromptPosition(true);
     }
 
     private void HidePrompt()
@@ -352,7 +463,6 @@ public class PlayerSweep : MonoBehaviour
     // UPDATE PROGRESS TEXT
     // =====================================
 
-    // Suara menyapu berulang selama E ditahan di dekat debu.
     private void UpdateSweepLoop(bool sweeping)
     {
         if (sweepLoopSource == null || sweepLoopSource.clip == null)
@@ -391,7 +501,6 @@ public class PlayerSweep : MonoBehaviour
         if (sectorCompleted)
             return;
 
-        // Jika Game Over sudah terjadi lebih dulu, abaikan.
         if (contaminationManager != null &&
             contaminationManager.IsGameOver)
             return;
@@ -400,7 +509,6 @@ public class PlayerSweep : MonoBehaviour
 
         string sceneName = SceneManager.GetActiveScene().name;
 
-        // Buka sektor berikutnya & simpan bintang (tersimpan).
         GameProgress.CompleteSector(sceneName);
 
         if (contaminationManager != null)
@@ -411,7 +519,6 @@ public class PlayerSweep : MonoBehaviour
                 sceneName,
                 contaminationManager.CalculateStars());
 
-            // Catatan untuk playtest: salin baris ini ke spreadsheet.
             Debug.Log(
                 "[Playtest] " + sceneName +
                 " | waktu " + contaminationManager.ElapsedTime.ToString("0") + "s" +
@@ -427,7 +534,6 @@ public class PlayerSweep : MonoBehaviour
         if (victoryStatsText != null && contaminationManager != null)
             victoryStatsText.text = contaminationManager.BuildVictoryLine();
 
-        // Tampilkan panel Victory.
         if (sectorCompletePanel != null)
         {
             StartCoroutine(PanelFader.FadeIn(sectorCompletePanel));
@@ -439,7 +545,6 @@ public class PlayerSweep : MonoBehaviour
             );
         }
 
-        // Hentikan permainan sementara.
         Time.timeScale = 0f;
     }
 

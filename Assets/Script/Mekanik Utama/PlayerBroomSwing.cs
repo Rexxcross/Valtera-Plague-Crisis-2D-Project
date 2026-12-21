@@ -11,11 +11,19 @@ public class PlayerBroomSwing : MonoBehaviour
     [SerializeField, Min(0f)] private float cooldown = 0.8f;
 
     [Header("SFX (opsional)")]
-    [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip swingSFX;
     [SerializeField] private AudioClip hitSFX;
 
+    private AudioSource sfxSource;
     private float nextSwingTime = 0f;
+
+    private void Awake()
+    {
+        sfxSource = gameObject.AddComponent<AudioSource>();
+        sfxSource.playOnAwake = false;
+        sfxSource.loop = false;
+        sfxSource.spatialBlend = 0f;
+    }
 
     private void Update()
     {
@@ -49,13 +57,10 @@ public class PlayerBroomSwing : MonoBehaviour
             }
         }
 
-        if (audioSource != null)
-        {
-            AudioClip clip = hitAny && hitSFX != null ? hitSFX : swingSFX;
+        AudioClip clip = hitAny && hitSFX != null ? hitSFX : swingSFX;
 
-            if (clip != null)
-                audioSource.PlayOneShot(clip);
-        }
+        if (clip != null && sfxSource != null)
+            sfxSource.PlayOneShot(clip);
     }
 
     private void OnDrawGizmosSelected()
