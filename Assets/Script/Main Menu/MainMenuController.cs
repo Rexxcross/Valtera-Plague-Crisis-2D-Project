@@ -1,6 +1,9 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class MainMenuController : MonoBehaviour
 {
@@ -16,6 +19,8 @@ public class MainMenuController : MonoBehaviour
     [SerializeField, Min(0f)] private float exitDelay = 0.3f;
 
     private bool leaving = false;
+    private bool settingsOpen = false;
+    private readonly List<Selectable> disabledSelectables = new List<Selectable>();
 
     // =====================================
     // START GAME
@@ -23,7 +28,7 @@ public class MainMenuController : MonoBehaviour
 
     public void StartGame()
     {
-        if (leaving)
+        if (leaving || settingsOpen)
             return;
 
         leaving = true;
@@ -51,16 +56,14 @@ public class MainMenuController : MonoBehaviour
     }
 
     // =====================================
-    // OPEN SETTINGS (pindah ke scene Settings)
+    // OPEN SETTINGS (muat additive agar musik Main Menu tetap berjalan)
     // =====================================
 
     public void OpenSettings()
     {
-        if (leaving)
+        if (leaving || settingsOpen)
             return;
 
-        // Cek dulu supaya tombol tidak terkunci kalau nama scene salah
-        // atau scene belum dimasukkan ke Build Settings.
         if (!Application.CanStreamedLevelBeLoaded(settingsSceneName))
         {
             Debug.LogError("[MainMenu] Scene '" + settingsSceneName +
@@ -69,11 +72,61 @@ public class MainMenuController : MonoBehaviour
             return;
         }
 
-        leaving = true;
-
         Time.timeScale = 1f;
+        StartCoroutine(OpenSettingsAdditiveRoutine());
+    }
 
-        StartCoroutine(LoadAfterDelay(settingsSceneName));
+    private IEnumerator OpenSettingsAdditiveRoutine()
+    {
+        settingsOpen = true;
+        SetMainMenuInteractable(false);
+
+        if (EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(null);
+
+        AsyncOperation operation = null;
+        if (!SceneManager.GetSceneByName(settingsSceneName).isLoaded)
+            operation = SceneManager.LoadSceneAsync(settingsSceneName, LoadSceneMode.Additive);
+
+        while (operation != null && !operation.isDone)
+            yield return null;
+
+        // Tunggu sampai scene Settings ditutup (tombol Kembali atau ESC).
+        while (SceneManager.GetSceneByName(settingsSceneName).isLoaded)
+            yield return null;
+
+        SetMainMenuInteractable(true);
+        settingsOpen = false;
+    }
+
+    private void SetMainMenuInteractable(bool interactable)
+    {
+        if (!interactable)
+        {
+            disabledSelectables.Clear();
+            Scene menuScene = gameObject.scene;
+
+            foreach (GameObject root in menuScene.GetRootGameObjects())
+            {
+                foreach (Selectable sel in root.GetComponentsInChildren<Selectable>(true))
+                {
+                    if (sel != null && sel.interactable)
+                    {
+                        sel.interactable = false;
+                        disabledSelectables.Add(sel);
+                    }
+                }
+            }
+        }
+        else
+        {
+            for (int i = 0; i < disabledSelectables.Count; i++)
+            {
+                if (disabledSelectables[i] != null)
+                    disabledSelectables[i].interactable = true;
+            }
+            disabledSelectables.Clear();
+        }
     }
 
     // =====================================
@@ -94,7 +147,7 @@ public class MainMenuController : MonoBehaviour
 
     public void ExitGame()
     {
-        if (leaving)
+        if (leaving || settingsOpen)
             return;
 
         leaving = true;

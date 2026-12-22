@@ -9,11 +9,14 @@ using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem.UI;
+#endif
 
 /// <summary>
 /// Membangun panel Setting tiga kolom (Resolusi, Suara, Bahasa) langsung ke Hierarchy,
-/// meniru scene template "Settings" (ornamen, font, warna, posisi), lalu menyambungkannya ke
-/// MainMenuController (Main Menu) dan tombol Setting milik PauseMenu (jika ada di scene).
+/// meniru scene template "Settings" (ornamen, font, warna, posisi), memasang audio klik tombol,
+/// menerjemahkan teks menu di scene, lalu menyambungkannya ke MainMenuController / PauseMenu.
 /// Menu: Valtera > Bangun Panel Setting (scene aktif). Taruh file ini di Assets/Editor.
 /// </summary>
 public static class SettingsPanelBuilder
@@ -63,14 +66,52 @@ public static class SettingsPanelBuilder
         public List<TextInfo> texts = new List<TextInfo>();
     }
 
-    // Kamus terjemahan untuk teks menu lain (opsional).
-    private static readonly Dictionary<string, string> Translations = new Dictionary<string, string>
+    // Kamus cadangan lengkap (selaras dengan LocalizationGlossary) jika LocalizationGlossary tidak dipakai.
+    private static readonly Dictionary<string, (string id, string en)> FallbackTranslations =
+        new Dictionary<string, (string, string)>(System.StringComparer.OrdinalIgnoreCase)
     {
-        { "START", "MULAI" }, { "OPTION", "PENGATURAN" }, { "OPTIONS", "PENGATURAN" },
-        { "SETTING", "PENGATURAN" }, { "SETTINGS", "PENGATURAN" }, { "EXIT", "KELUAR" },
-        { "RESUME", "LANJUT" }, { "PAUSED", "DIJEDA" }, { "PAUSE", "JEDA" },
-        { "YES", "YA" }, { "NO", "TIDAK" }, { "BACK", "KEMBALI" },
-        { "MAIN MENU", "MENU UTAMA" }, { "RETRY", "ULANGI" }
+        { "START", ("Mulai", "Start") },
+        { "MULAI", ("Mulai", "Start") },
+        { "PLAY", ("Main", "Play") },
+        { "NEW GAME", ("Game Baru", "New Game") },
+        { "CONTINUE", ("Lanjutkan", "Continue") },
+        { "OPTION", ("Pengaturan", "Settings") },
+        { "OPTIONS", ("Pengaturan", "Settings") },
+        { "SETTING", ("Pengaturan", "Settings") },
+        { "SETTINGS", ("Pengaturan", "Settings") },
+        { "PENGATURAN", ("Pengaturan", "Settings") },
+        { "CREDITS", ("Kredit", "Credits") },
+        { "EXIT", ("Keluar", "Exit") },
+        { "QUIT", ("Keluar", "Exit") },
+        { "KELUAR", ("Keluar", "Exit") },
+        { "RESUME", ("Lanjut", "Resume") },
+        { "LANJUT", ("Lanjut", "Resume") },
+        { "PAUSED", ("Dijeda", "Paused") },
+        { "DIJEDA", ("Dijeda", "Paused") },
+        { "PAUSE", ("Jeda", "Pause") },
+        { "YES", ("Ya", "Yes") },
+        { "YA", ("Ya", "Yes") },
+        { "NO", ("Tidak", "No") },
+        { "TIDAK", ("Tidak", "No") },
+        { "BACK", ("Kembali", "Back") },
+        { "KEMBALI", ("Kembali", "Back") },
+        { "MAIN MENU", ("Menu Utama", "Main Menu") },
+        { "MENU UTAMA", ("Menu Utama", "Main Menu") },
+        { "RETRY", ("Ulangi", "Retry") },
+        { "RESTART", ("Ulang", "Restart") },
+        { "SELECT SECTOR", ("Pilih Sektor", "Select Sector") },
+        { "PILIH SEKTOR", ("Pilih Sektor", "Select Sector") },
+        { "KONTAMINASI GLOBAL", ("Kontaminasi Global", "Global Contamination") },
+        { "KONTAMINASI LOKAL", ("Kontaminasi Lokal", "Local Contamination") },
+        { "OBJEKTIF", ("Objektif", "Objective") },
+        { "SEKTOR TERCEMAR", ("Sektor Tercemar", "Contaminated Sector") },
+        { "KERAJAAN VALTERA", ("Kerajaan Valtera", "Kingdom of Valtera") },
+        { "SEKTOR BERSIH", ("Sektor Bersih", "Sector Cleared") },
+        { "ULANG DARI AWAL", ("Ulang dari Awal", "Restart from the Beginning") },
+        { "ULANG DARI SEKTOR", ("Ulang dari Sektor", "Retry Sector") },
+        { "LANJUT KE SEKTOR BERIKUTNYA", ("Lanjut ke Sektor Berikutnya", "Continue to Next Sector") },
+        { "TAHAN [E] UNTUK MEMBERSIHKAN", ("Tahan [E] untuk membersihkan", "Hold [E] to clean") },
+        { "TEKAN TOMBOL APA SAJA UNTUK MULAI", ("Tekan tombol apa saja untuk mulai", "Press any key to start") }
     };
 
 
@@ -84,13 +125,14 @@ public static class SettingsPanelBuilder
             "Tool ini akan:\n" +
             "• membuat 'SettingsCanvas' berisi panel Setting tiga kolom (Resolusi, Suara, Bahasa)\n" +
             "• meniru scene template 'Settings' (ornamen, font, warna)\n" +
-            "• menyambungkan ke tombol Option di Main Menu (MainMenuController) atau tombol Setting di Pause Menu, jika ada di scene ini\n" +
+            "• menyambungkan judul dua bahasa, suara klik tombol, serta pengaturan resolusi & layar penuh\n" +
+            "• menyambungkan ke tombol Option di Main Menu atau tombol Setting di Pause Menu\n" +
             "• menonaktifkan panel Setting lama (tidak dihapus)\n\nLanjut?",
             "Lanjut", "Batal"))
             return;
 
         bool translateOthers = EditorUtility.DisplayDialog("Bahasa",
-            "Terjemahkan juga teks menu lain di scene ini (START, OPTION, EXIT, RESUME, YES, NO, BACK, ...) " +
+            "Terjemahkan juga teks menu & UI lain di scene ini (START, OPTION, EXIT, RESUME, YES, NO, BACK, dll.) " +
             "mengikuti pilihan bahasa?\n\nBahasa bawaan: Indonesia (START menjadi MULAI).",
             "Ya, terjemahkan", "Tidak");
 
@@ -107,10 +149,15 @@ public static class SettingsPanelBuilder
                 Undo.DestroyObjectImmediate(root);
         }
 
-        Template template = ReadTemplate();
+        bool isSettingsSceneItself = string.Equals(scene.name, "Settings", System.StringComparison.OrdinalIgnoreCase);
+        Template template = ReadTemplate(scene, isSettingsSceneItself);
 
         if (template == null)
             template = new Template();
+
+        // Jika dijalankan langsung di scene 'Settings', nonaktifkan objek template dunia agar tidak bertumpuk.
+        if (isSettingsSceneItself)
+            HideWorldTemplateObjects(scene);
 
         // ---------- Canvas ----------
         GameObject canvasGO = new GameObject("SettingsCanvas",
@@ -140,10 +187,10 @@ public static class SettingsPanelBuilder
         BuildOrnaments(panel.transform, template, out float lineDownY);
 
         // Posisi judul dan kolom dibaca dari template (atau bawaan).
-        TextInfo title = FindText(template, "settings");
-        TextInfo colRes = FindText(template, "resolusi");
-        TextInfo colSound = FindText(template, "suara");
-        TextInfo colLang = FindText(template, "bahasa");
+        TextInfo title = FindText(template, "settings") ?? FindText(template, "pengaturan");
+        TextInfo colRes = FindText(template, "resolusi") ?? FindText(template, "resolution");
+        TextInfo colSound = FindText(template, "suara") ?? FindText(template, "sound");
+        TextInfo colLang = FindText(template, "bahasa") ?? FindText(template, "language");
 
         TMP_FontAsset font = title != null ? title.font : (colRes != null ? colRes.font : null);
 
@@ -157,11 +204,11 @@ public static class SettingsPanelBuilder
         Color colColor = colRes != null ? colRes.color : Hex("14213D");
 
         // ---------- Judul dan judul kolom ----------
-        TMP_Text titleText = Txt(panel.transform, "Title", "SETTINGS", 64, titleColor,
+        TMP_Text titleText = Txt(panel.transform, "Title", "PENGATURAN", 64, titleColor,
             TextAlignmentOptions.Center, title != null ? title.style : FontStyles.Bold,
             titlePos, new Vector2(700f, 90f), font);
         if (title != null) titleText.characterSpacing = title.spacing;
-        Loc(titleText, "SETTINGS", "SETTINGS");
+        Loc(titleText, "PENGATURAN", "SETTINGS");
 
         ColumnTitle(panel.transform, "Resolusi", "Resolution", new Vector2(x0, colY), colColor, font, colRes);
         ColumnTitle(panel.transform, "Suara", "Sound", new Vector2(x1, colY), colColor, font, colSound);
@@ -200,6 +247,7 @@ public static class SettingsPanelBuilder
         Loc(resetText, "Atur Ulang", "Reset");
 
         // ---------- Sambungkan ke script ----------
+        SetRef(script, "titleLabel", titleText);
         SetRef(script, "masterSlider", master);
         SetRef(script, "musicSlider", music);
         SetRef(script, "ambientSlider", ambient);
@@ -218,27 +266,36 @@ public static class SettingsPanelBuilder
         SetRef(script, "backButton", back);
         SetRef(script, "resetButton", reset);
 
-        panel.SetActive(false);
+        AudioClip clickClip = FindButtonClickClip(scene);
+        if (clickClip != null)
+            SetRef(script, "buttonClickClip", clickClip);
+
+        // Jika dijalankan langsung di scene 'Settings', panel dibiarkan aktif agar langsung tampil saat dimuat additive.
+        panel.SetActive(isSettingsSceneItself);
 
         // ---------- Sambungkan ke Main Menu / Pause Menu ----------
         WireMainMenu(panel);
         WirePauseMenu(script);
 
         if (translateOthers)
-            TranslateSceneTexts(canvasGO);
+            TranslateSceneTexts(scene, canvasGO);
 
-        if (Object.FindAnyObjectByType<EventSystem>() == null)
-            Debug.LogWarning("[SettingsBuilder] Tidak ada EventSystem di scene. Buat lewat GameObject > UI > Event System agar tombol bisa diklik.");
+        EnsureEventSystem();
 
         EditorUtility.SetDirty(script);
         EditorSceneManager.MarkSceneDirty(scene);
         Undo.CollapseUndoOperations(undoGroup);
         Selection.activeGameObject = panel;
 
+        string clipInfo = clickClip != null
+            ? "• Suara klik tombol otomatis disambungkan ke '" + clickClip.name + "'.\n"
+            : "• Klip suara klik tidak ditemukan otomatis; isi 'Button Click Clip' di Inspector SettingsPanel jika diperlukan.\n";
+
         EditorUtility.DisplayDialog("Valtera",
-            "Panel Setting dibuat di 'SettingsCanvas > SettingsPanel' (disembunyikan sampai dibuka).\n\n" +
-            "Tekan Ctrl+S untuk menyimpan scene, lalu Play.\n" +
-            "Ulangi menu ini di scene lain (mis. setiap scene sektor untuk Pause Menu).",
+            "Panel Setting berhasil dibuat di 'SettingsCanvas > SettingsPanel'.\n\n" +
+            clipInfo +
+            "• Judul dua bahasa (PENGATURAN / SETTINGS), resolusi, dan layar penuh sudah terhubung.\n" +
+            "• Tekan Ctrl+S untuk menyimpan scene, lalu Play.",
             "OK");
     }
 
@@ -246,8 +303,11 @@ public static class SettingsPanelBuilder
     // =====================================================================
     //  BACA TEMPLATE (scene 'Settings')
     // =====================================================================
-    private static Template ReadTemplate()
+    private static Template ReadTemplate(Scene activeScene, bool isSettingsSceneItself)
     {
+        if (isSettingsSceneItself)
+            return ExtractTemplateFromScene(activeScene);
+
         string path = null;
 
         foreach (string guid in AssetDatabase.FindAssets("t:Scene"))
@@ -271,95 +331,124 @@ public static class SettingsPanelBuilder
 
         try
         {
-            Camera cam = null;
-
-            foreach (GameObject root in scene.GetRootGameObjects())
-            {
-                foreach (Camera c in root.GetComponentsInChildren<Camera>(true))
-                {
-                    bool cOn = c.enabled && c.gameObject.activeInHierarchy;
-
-                    if (cam == null || (!(cam.enabled && cam.gameObject.activeInHierarchy) && cOn))
-                        cam = c;
-                }
-            }
-
-            if (cam == null || !cam.orthographic)
-            {
-                Debug.LogWarning("[SettingsBuilder] Kamera orthographic di scene 'Settings' tidak ditemukan. Dipakai tata letak bawaan.");
-                return null;
-            }
-
-            float ppu = 1080f / (2f * cam.orthographicSize);
-            Vector3 cp = cam.transform.position;
-
-            Template t = new Template();
-            t.background = cam.backgroundColor;
-
-            int index = 0;
-
-            foreach (GameObject root in scene.GetRootGameObjects())
-            {
-                foreach (SpriteRenderer sr in root.GetComponentsInChildren<SpriteRenderer>(false))
-                {
-                    if (sr.sprite == null || !sr.enabled)
-                        continue;
-
-                    if (sr.name.Trim().ToLowerInvariant() == "circle")
-                        continue; // penanda putih di template
-
-                    Vector3 ls = sr.transform.lossyScale;
-
-                    Vector2 worldSize = sr.drawMode == SpriteDrawMode.Simple
-                        ? sr.sprite.rect.size / sr.sprite.pixelsPerUnit
-                        : sr.size;
-
-                    worldSize = new Vector2(worldSize.x * Mathf.Abs(ls.x), worldSize.y * Mathf.Abs(ls.y));
-
-                    Vector3 center = sr.bounds.center;
-
-                    SpriteInfo info = new SpriteInfo();
-                    info.name = sr.name;
-                    info.sprite = sr.sprite;
-                    info.color = sr.color;
-                    info.pos = new Vector2((center.x - cp.x) * ppu, (center.y - cp.y) * ppu);
-                    info.size = worldSize * ppu;
-                    info.rotation = sr.transform.eulerAngles.z;
-                    info.flipX = sr.flipX ^ (ls.x < 0f);
-                    info.flipY = sr.flipY ^ (ls.y < 0f);
-                    info.mode = sr.drawMode;
-                    info.order = SortingLayer.GetLayerValueFromID(sr.sortingLayerID) * 1000 + sr.sortingOrder;
-                    info.index = index++;
-
-                    t.sprites.Add(info);
-                }
-
-                foreach (TMP_Text tmp in root.GetComponentsInChildren<TMP_Text>(false))
-                {
-                    if (string.IsNullOrWhiteSpace(tmp.text))
-                        continue;
-
-                    Vector3 p = tmp.transform.position;
-
-                    TextInfo ti = new TextInfo();
-                    ti.text = tmp.text;
-                    ti.font = tmp.font;
-                    ti.color = tmp.color;
-                    ti.style = tmp.fontStyle;
-                    ti.spacing = tmp.characterSpacing;
-                    ti.pos = new Vector2((p.x - cp.x) * ppu, (p.y - cp.y) * ppu);
-
-                    t.texts.Add(ti);
-                }
-            }
-
-            Debug.Log("[SettingsBuilder] Template dibaca: " + t.sprites.Count + " ornamen, " + t.texts.Count + " teks.");
-
-            return t;
+            return ExtractTemplateFromScene(scene);
         }
         finally
         {
             EditorSceneManager.CloseScene(scene, true);
+        }
+    }
+
+    private static Template ExtractTemplateFromScene(Scene scene)
+    {
+        Camera cam = null;
+
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            foreach (Camera c in root.GetComponentsInChildren<Camera>(true))
+            {
+                bool cOn = c.enabled && c.gameObject.activeInHierarchy;
+
+                if (cam == null || (!(cam.enabled && cam.gameObject.activeInHierarchy) && cOn))
+                    cam = c;
+            }
+        }
+
+        if (cam == null || !cam.orthographic)
+        {
+            Debug.LogWarning("[SettingsBuilder] Kamera orthographic di scene 'Settings' tidak ditemukan. Dipakai tata letak bawaan.");
+            return null;
+        }
+
+        float ppu = 1080f / (2f * cam.orthographicSize);
+        Vector3 cp = cam.transform.position;
+
+        Template t = new Template();
+        t.background = cam.backgroundColor;
+
+        int index = 0;
+
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            foreach (SpriteRenderer sr in root.GetComponentsInChildren<SpriteRenderer>(false))
+            {
+                if (sr.sprite == null || !sr.enabled)
+                    continue;
+
+                if (sr.name.Trim().ToLowerInvariant() == "circle")
+                    continue; // penanda putih di template
+
+                Vector3 ls = sr.transform.lossyScale;
+
+                Vector2 worldSize = sr.drawMode == SpriteDrawMode.Simple
+                    ? sr.sprite.rect.size / sr.sprite.pixelsPerUnit
+                    : sr.size;
+
+                worldSize = new Vector2(worldSize.x * Mathf.Abs(ls.x), worldSize.y * Mathf.Abs(ls.y));
+
+                Vector3 center = sr.bounds.center;
+
+                SpriteInfo info = new SpriteInfo();
+                info.name = sr.name;
+                info.sprite = sr.sprite;
+                info.color = sr.color;
+                info.pos = new Vector2((center.x - cp.x) * ppu, (center.y - cp.y) * ppu);
+                info.size = worldSize * ppu;
+                info.rotation = sr.transform.eulerAngles.z;
+                info.flipX = sr.flipX ^ (ls.x < 0f);
+                info.flipY = sr.flipY ^ (ls.y < 0f);
+                info.mode = sr.drawMode;
+                info.order = SortingLayer.GetLayerValueFromID(sr.sortingLayerID) * 1000 + sr.sortingOrder;
+                info.index = index++;
+
+                t.sprites.Add(info);
+            }
+
+            foreach (TMP_Text tmp in root.GetComponentsInChildren<TMP_Text>(false))
+            {
+                if (string.IsNullOrWhiteSpace(tmp.text))
+                    continue;
+
+                Vector3 p = tmp.transform.position;
+
+                TextInfo ti = new TextInfo();
+                ti.text = tmp.text;
+                ti.font = tmp.font;
+                ti.color = tmp.color;
+                ti.style = tmp.fontStyle;
+                ti.spacing = tmp.characterSpacing;
+                ti.pos = new Vector2((p.x - cp.x) * ppu, (p.y - cp.y) * ppu);
+
+                t.texts.Add(ti);
+            }
+        }
+
+        Debug.Log("[SettingsBuilder] Template dibaca: " + t.sprites.Count + " ornamen, " + t.texts.Count + " teks.");
+
+        return t;
+    }
+
+    private static void HideWorldTemplateObjects(Scene scene)
+    {
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            if (root.name == "SettingsCanvas" || root.GetComponent<EventSystem>() != null)
+                continue;
+
+            if (root.GetComponent<Camera>() != null)
+            {
+                AudioListener listener = root.GetComponent<AudioListener>();
+                if (listener != null)
+                    Undo.DestroyObjectImmediate(listener);
+                root.tag = "Untagged";
+                continue;
+            }
+
+            if (root.activeSelf)
+            {
+                Undo.RecordObject(root, "Nonaktifkan template Setting");
+                root.SetActive(false);
+            }
         }
     }
 
@@ -518,13 +607,57 @@ public static class SettingsPanelBuilder
     private static void Loc(TMP_Text text, string indonesia, string english)
     {
         LocalizedText loc = text.gameObject.AddComponent<LocalizedText>();
-        loc.Set(indonesia, english);
+        LocalizationGlossary.SetFields(loc, indonesia, english);
     }
 
 
     // =====================================================================
-    //  SAMBUNGKAN KE MENU YANG SUDAH ADA
+    //  SAMBUNGKAN KE MENU & AUDIO YANG SUDAH ADA
     // =====================================================================
+    private static AudioClip FindButtonClickClip(Scene scene)
+    {
+        // 1. Cek AudioSource pada tombol/UI di scene aktif terlebih dahulu.
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            foreach (AudioSource src in root.GetComponentsInChildren<AudioSource>(true))
+            {
+                if (src != null && !src.loop && src.clip != null && src.clip.length <= 1.2f)
+                    return src.clip;
+            }
+        }
+
+        // 2. Cari di folder Assets berdasarkan kata kunci suara klik tombol.
+        string[] keywords = { "click", "button", "btn", "ui", "select", "tap" };
+        for (int k = 0; k < keywords.Length; k++)
+        {
+            foreach (string guid in AssetDatabase.FindAssets(keywords[k] + " t:AudioClip", new[] { "Assets" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                if (clip != null && clip.length <= 1.5f)
+                    return clip;
+            }
+        }
+
+        return null;
+    }
+
+    private static void EnsureEventSystem()
+    {
+        if (Object.FindAnyObjectByType<EventSystem>() != null)
+            return;
+
+        GameObject es = new GameObject("EventSystem", typeof(EventSystem));
+        Undo.RegisterCreatedObjectUndo(es, "Buat EventSystem");
+
+#if ENABLE_INPUT_SYSTEM
+        InputSystemUIInputModule module = es.AddComponent<InputSystemUIInputModule>();
+        module.AssignDefaultActions();
+#else
+        es.AddComponent<StandaloneInputModule>();
+#endif
+    }
+
     private static void WireMainMenu(GameObject panel)
     {
         MainMenuController menu = Object.FindAnyObjectByType<MainMenuController>(FindObjectsInactive.Include);
@@ -610,25 +743,34 @@ public static class SettingsPanelBuilder
         return false;
     }
 
-    // Teks menu lain (START, EXIT, ...) ikut berganti bahasa.
-    private static void TranslateSceneTexts(GameObject exclude)
+    // Teks menu lain (START, EXIT, ...) ikut berganti bahasa menggunakan LocalizationGlossary.
+    private static void TranslateSceneTexts(Scene scene, GameObject exclude)
     {
         int count = 0;
 
-        foreach (TMP_Text t in Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include))
+        foreach (GameObject root in scene.GetRootGameObjects())
         {
-            if (t == null || t.transform.IsChildOf(exclude.transform) || t.GetComponent<LocalizedText>() != null)
-                continue;
+            foreach (TMP_Text t in root.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (t == null || t.transform.IsChildOf(exclude.transform) || t.GetComponent<LocalizedText>() != null)
+                    continue;
 
-            string key = t.text.Trim().ToUpperInvariant();
+                if (LocalizationGlossary.Localize(t))
+                {
+                    EditorUtility.SetDirty(t);
+                    count++;
+                    continue;
+                }
 
-            if (!Translations.TryGetValue(key, out string indonesia))
-                continue;
-
-            LocalizedText loc = t.gameObject.AddComponent<LocalizedText>();
-            loc.Set(indonesia, t.text.Trim());
-            EditorUtility.SetDirty(t);
-            count++;
+                string key = t.text.Trim().ToUpperInvariant();
+                if (FallbackTranslations.TryGetValue(key, out var pair))
+                {
+                    LocalizedText loc = Undo.AddComponent<LocalizedText>(t.gameObject);
+                    LocalizationGlossary.SetFields(loc, pair.id, pair.en);
+                    EditorUtility.SetDirty(t);
+                    count++;
+                }
+            }
         }
 
         Debug.Log("[SettingsBuilder] " + count + " teks menu diberi terjemahan.");

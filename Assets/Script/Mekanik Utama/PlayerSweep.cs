@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using TMPro;
@@ -26,7 +25,7 @@ public class PlayerSweep : MonoBehaviour
     [SerializeField, Min(0f)] private float interruptRecoverySeconds = 0.25f;
 
     [Header("Audio (cukup tempel klip, tanpa AudioSource)")]
-    [Tooltip("Suara menyapu. Diulang selama E ditahan.")]
+    [Tooltip("Suara menyapu. Diulang selama tombol Bersihkan ditahan.")]
     [SerializeField] private AudioClip sweepLoopClip;
     [SerializeField, Range(0f, 1f)] private float sweepLoopVolume = 0.6f;
 
@@ -34,7 +33,6 @@ public class PlayerSweep : MonoBehaviour
     [SerializeField] private AudioClip cleaningSFX;
     [SerializeField, Range(0f, 1f)] private float cleaningSFXVolume = 1f;
 
-    // Dibuat otomatis oleh script ini (tidak perlu Add Component).
     private AudioSource audioSource;
     private AudioSource sweepLoopSource;
 
@@ -48,7 +46,7 @@ public class PlayerSweep : MonoBehaviour
     [SerializeField] private TMP_Text progressText;
 
     private SweepableArea currentArea;
-    private bool requireReleaseE = false;
+    private bool requireReleaseClean = false;
     private float interruptTimer = 0f;
 
     private Canvas cachedCanvas;
@@ -96,7 +94,7 @@ public class PlayerSweep : MonoBehaviour
         Canvas.willRenderCanvases -= OnWillRenderCanvases;
 
         sweepInProgress = false;
-        requireReleaseE = false;
+        requireReleaseClean = false;
         interruptTimer = 0f;
         UpdateSweepLoop(false);
     }
@@ -106,7 +104,6 @@ public class PlayerSweep : MonoBehaviour
         if (mainCamera == null)
             mainCamera = Camera.main;
 
-        // Pastikan Rigidbody2D terinterpolasi agar posisi Player halus terhadap pergerakan kamera.
         Rigidbody2D rb = GetComponent<Rigidbody2D>();
         if (rb != null && rb.interpolation == RigidbodyInterpolation2D.None)
             rb.interpolation = RigidbodyInterpolation2D.Interpolate;
@@ -173,25 +170,23 @@ public class PlayerSweep : MonoBehaviour
         if (currentArea != null && currentArea.IsCleaned)
             currentArea = null;
 
-        bool rawHoldingE =
-            Keyboard.current != null &&
-            Keyboard.current.eKey.isPressed;
+        bool rawHoldingClean = KeyBindings.IsHeld(GameAction.Clean);
 
         if (interruptTimer > 0f)
             interruptTimer -= Time.deltaTime;
 
-        // Jika baru dibatalkan oleh tikus, pemain harus melepas tombol E dulu sebelum bisa menyapu lagi.
-        if (requireReleaseE && !rawHoldingE && interruptTimer <= 0f)
-            requireReleaseE = false;
+        // Jika baru dibatalkan oleh tikus, pemain harus melepas tombol dulu sebelum bisa menyapu lagi.
+        if (requireReleaseClean && !rawHoldingClean && interruptTimer <= 0f)
+            requireReleaseClean = false;
 
-        bool holdingE =
+        bool holdingClean =
             currentArea != null &&
-            !requireReleaseE &&
-            rawHoldingE;
+            !requireReleaseClean &&
+            rawHoldingClean;
 
         if (currentArea != null)
         {
-            if (holdingE)
+            if (holdingClean)
             {
                 sweepInProgress = true;
 
@@ -205,10 +200,9 @@ public class PlayerSweep : MonoBehaviour
                 if (sweepSlider != null)
                     sweepSlider.value = area.Progress01;
 
-                // Debu selesai dibersihkan.
                 if (completed)
                 {
-                    holdingE = false;
+                    holdingClean = false;
                     UpdateSweepLoop(false);
 
                     if (audioSource != null && cleaningSFX != null)
@@ -236,7 +230,6 @@ public class PlayerSweep : MonoBehaviour
             }
             else
             {
-                // E dilepas sebelum selesai.
                 if (sweepInProgress)
                 {
                     currentArea.CancelSweep();
@@ -254,11 +247,11 @@ public class PlayerSweep : MonoBehaviour
             }
         }
 
-        UpdateInteractionUI(holdingE);
-        UpdateSweepLoop(holdingE);
+        UpdateInteractionUI(holdingClean);
+        UpdateSweepLoop(holdingClean);
     }
 
-    /// <summary>Dipanggil oleh RatEnemy saat menggigit Player untuk membatalkan sapuan E.</summary>
+    /// <summary>Dipanggil oleh RatEnemy saat menggigit Player untuk membatalkan sapuan.</summary>
     public void InterruptSweep()
     {
         if (sectorCompleted)
@@ -271,7 +264,7 @@ public class PlayerSweep : MonoBehaviour
             contaminationManager.RegisterCancelledSweep();
 
         sweepInProgress = false;
-        requireReleaseE = true;
+        requireReleaseClean = true;
         interruptTimer = interruptRecoverySeconds;
 
         if (sweepSlider != null)
@@ -283,7 +276,7 @@ public class PlayerSweep : MonoBehaviour
 
 
     // =====================================
-    // SINKRONISASI POSISI UI (SETELAH KAMERA BERGERAK)
+    // SINKRONISASI POSISI UI
     // =====================================
 
     private void OnWillRenderCanvases()
@@ -423,19 +416,27 @@ public class PlayerSweep : MonoBehaviour
     // UPDATE INTERACTION UI
     // =====================================
 
-    private void UpdateInteractionUI(bool holdingE)
+    private void UpdateInteractionUI(bool holdingClean)
     {
         bool nearDust =
             currentArea != null && !currentArea.IsCleaned;
 
-        bool showPrompt = nearDust && !holdingE;
-        bool showSlider = nearDust && holdingE;
+        bool showPrompt = nearDust && !holdingClean;
+        bool showSlider = nearDust && holdingClean;
 
         if (promptRoot != null)
             SetActive(promptRoot, nearDust);
 
         SetActive(interactionText, showPrompt);
         SetActive(sweepSlider, showSlider);
+
+        if (showPrompt && interactionText != null)
+        {
+            string key = KeyBindings.Label(GameAction.Clean);
+            interactionText.text = GameSettings.Tr(
+                $"Tahan [{key}] untuk membersihkan",
+                $"Hold [{key}] to clean");
+        }
 
         if (nearDust)
             UpdatePromptPosition(true);
@@ -487,7 +488,7 @@ public class PlayerSweep : MonoBehaviour
 
         if (progressText != null)
         {
-            progressText.text = $"Kotoran {cleaned}/{total}";
+            progressText.text = GameSettings.Tr($"Kotoran {cleaned}/{total}", $"Dirt {cleaned}/{total}");
         }
     }
 
