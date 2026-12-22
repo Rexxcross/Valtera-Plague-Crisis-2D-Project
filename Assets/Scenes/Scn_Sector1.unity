@@ -70044,6 +70044,7 @@ GameObject:
   - component: {fileID: 338079196}
   - component: {fileID: 338079198}
   - component: {fileID: 338079197}
+  - component: {fileID: 338079199}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -70170,6 +70171,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 338079195}
   m_CullTransparentMesh: 1
+--- !u!114 &338079199
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 338079195}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: Ulang dari Awal
+  english: Restart from the Beginning
 --- !u!1 &341278198
 GameObject:
   m_ObjectHideFlags: 0
@@ -70363,6 +70378,7 @@ GameObject:
   - component: {fileID: 392724359}
   - component: {fileID: 392724361}
   - component: {fileID: 392724360}
+  - component: {fileID: 392724362}
   m_Layer: 5
   m_Name: LocalLabel
   m_TagString: Untagged
@@ -70489,6 +70505,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 392724358}
   m_CullTransparentMesh: 1
+--- !u!114 &392724362
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 392724358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: KONTAMINASI LOKAL
+  english: LOCAL CONTAMINATION
 --- !u!1 &412989122
 GameObject:
   m_ObjectHideFlags: 0
@@ -72261,6 +72291,7 @@ GameObject:
   - component: {fileID: 662536308}
   - component: {fileID: 662536310}
   - component: {fileID: 662536309}
+  - component: {fileID: 662536311}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -72387,6 +72418,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 662536307}
   m_CullTransparentMesh: 1
+--- !u!114 &662536311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 662536307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: Ulang dari Sektor
+  english: Retry Sector
 --- !u!1 &679140468
 GameObject:
   m_ObjectHideFlags: 0
@@ -72737,6 +72782,7 @@ GameObject:
   - component: {fileID: 742468735}
   - component: {fileID: 742468737}
   - component: {fileID: 742468736}
+  - component: {fileID: 742468738}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -72863,6 +72909,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 742468734}
   m_CullTransparentMesh: 1
+--- !u!114 &742468738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 742468734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: Lanjut ke Sektor Berikutnya
+  english: Continue to Next Sector
 --- !u!1 &759052514
 GameObject:
   m_ObjectHideFlags: 0
@@ -72874,6 +72934,7 @@ GameObject:
   - component: {fileID: 759052515}
   - component: {fileID: 759052517}
   - component: {fileID: 759052516}
+  - component: {fileID: 759052518}
   m_Layer: 5
   m_Name: Prompt
   m_TagString: Untagged
@@ -73000,6 +73061,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 759052514}
   m_CullTransparentMesh: 1
+--- !u!114 &759052518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 759052514}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: Tekan tombol apa saja untuk mulai
+  english: Press any key to start
 --- !u!1 &788286588
 GameObject:
   m_ObjectHideFlags: 0
@@ -140145,6 +140220,7 @@ GameObject:
   - component: {fileID: 904104686}
   - component: {fileID: 904104688}
   - component: {fileID: 904104687}
+  - component: {fileID: 904104689}
   m_Layer: 5
   m_Name: Subtitle
   m_TagString: Untagged
@@ -140271,6 +140347,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 904104685}
   m_CullTransparentMesh: 1
+--- !u!114 &904104689
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 904104685}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: Gauge lokal mencapai 100%. Wabah merebut kembali sektor ini.
+  english: The local gauge reached 100%. The plague has taken this sector back.
 --- !u!1 &908837625
 GameObject:
   m_ObjectHideFlags: 0
@@ -141876,6 +141966,7 @@ GameObject:
   - component: {fileID: 1227629264}
   - component: {fileID: 1227629266}
   - component: {fileID: 1227629265}
+  - component: {fileID: 1227629267}
   m_Layer: 5
   m_Name: Subtitle
   m_TagString: Untagged
@@ -142002,6 +142093,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1227629263}
   m_CullTransparentMesh: 1
+--- !u!114 &1227629267
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1227629263}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: Semua kotoran berhasil dibersihkan. Sektor berikutnya terbuka.
+  english: All the filth has been cleaned. The next sector is now open.
 --- !u!1 &1241984068
 GameObject:
   m_ObjectHideFlags: 0
@@ -142612,6 +142717,7 @@ GameObject:
   - component: {fileID: 1335901220}
   - component: {fileID: 1335901222}
   - component: {fileID: 1335901221}
+  - component: {fileID: 1335901223}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -142738,6 +142844,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1335901219}
   m_CullTransparentMesh: 1
+--- !u!114 &1335901223
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1335901219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: Menu Utama
+  english: Main Menu
 --- !u!1 &1349837529
 GameObject:
   m_ObjectHideFlags: 0
@@ -142835,6 +142955,7 @@ GameObject:
   - component: {fileID: 1414434716}
   - component: {fileID: 1414434718}
   - component: {fileID: 1414434717}
+  - component: {fileID: 1414434719}
   m_Layer: 5
   m_Name: Kicker
   m_TagString: Untagged
@@ -142961,6 +143082,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1414434715}
   m_CullTransparentMesh: 1
+--- !u!114 &1414434719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1414434715}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: KERAJAAN VALTERA
+  english: KINGDOM OF VALTERA
 --- !u!1 &1422434788
 GameObject:
   m_ObjectHideFlags: 0
@@ -143187,6 +143322,7 @@ GameObject:
   - component: {fileID: 1437787704}
   - component: {fileID: 1437787706}
   - component: {fileID: 1437787705}
+  - component: {fileID: 1437787707}
   m_Layer: 5
   m_Name: Kicker
   m_TagString: Untagged
@@ -143313,6 +143449,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1437787703}
   m_CullTransparentMesh: 1
+--- !u!114 &1437787707
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1437787703}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: SEKTOR TERCEMAR
+  english: CONTAMINATED SECTOR
 --- !u!1 &1446545277
 GameObject:
   m_ObjectHideFlags: 0
@@ -143675,6 +143825,7 @@ GameObject:
   - component: {fileID: 1511947689}
   - component: {fileID: 1511947691}
   - component: {fileID: 1511947690}
+  - component: {fileID: 1511947692}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -143801,6 +143952,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1511947688}
   m_CullTransparentMesh: 1
+--- !u!114 &1511947692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1511947688}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: OBJEKTIF
+  english: OBJECTIVE
 --- !u!1 &1515367296
 GameObject:
   m_ObjectHideFlags: 0
@@ -145032,6 +145197,7 @@ GameObject:
   - component: {fileID: 1630542071}
   - component: {fileID: 1630542073}
   - component: {fileID: 1630542072}
+  - component: {fileID: 1630542074}
   m_Layer: 5
   m_Name: Subtitle
   m_TagString: Untagged
@@ -145158,6 +145324,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1630542070}
   m_CullTransparentMesh: 1
+--- !u!114 &1630542074
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1630542070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: Gauge global mencapai 100%. Wabah menyebar ke seluruh kerajaan.
+  english: The global gauge reached 100%. The plague has spread across the entire kingdom.
 --- !u!1 &1644089664
 GameObject:
   m_ObjectHideFlags: 0
@@ -146065,6 +146245,7 @@ GameObject:
   - component: {fileID: 1757680626}
   - component: {fileID: 1757680628}
   - component: {fileID: 1757680627}
+  - component: {fileID: 1757680629}
   m_Layer: 5
   m_Name: Kicker
   m_TagString: Untagged
@@ -146191,6 +146372,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1757680625}
   m_CullTransparentMesh: 1
+--- !u!114 &1757680629
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1757680625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: SEKTOR BERSIH
+  english: SECTOR CLEARED
 --- !u!1 &1769142978
 GameObject:
   m_ObjectHideFlags: 0
@@ -146202,6 +146397,7 @@ GameObject:
   - component: {fileID: 1769142979}
   - component: {fileID: 1769142981}
   - component: {fileID: 1769142980}
+  - component: {fileID: 1769142982}
   m_Layer: 5
   m_Name: PromptText
   m_TagString: Untagged
@@ -146328,6 +146524,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1769142978}
   m_CullTransparentMesh: 1
+--- !u!114 &1769142982
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1769142978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: Tahan [E] untuk membersihkan
+  english: Hold [E] to clean
 --- !u!1 &1776171032
 GameObject:
   m_ObjectHideFlags: 0
@@ -147251,6 +147461,7 @@ GameObject:
   - component: {fileID: 1925234784}
   - component: {fileID: 1925234786}
   - component: {fileID: 1925234785}
+  - component: {fileID: 1925234787}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -147377,6 +147588,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1925234783}
   m_CullTransparentMesh: 1
+--- !u!114 &1925234787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1925234783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: Keluar
+  english: Exit
 --- !u!1 &1938944343
 GameObject:
   m_ObjectHideFlags: 0
@@ -147525,6 +147750,7 @@ GameObject:
   - component: {fileID: 1951890072}
   - component: {fileID: 1951890074}
   - component: {fileID: 1951890073}
+  - component: {fileID: 1951890075}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -147651,6 +147877,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1951890071}
   m_CullTransparentMesh: 1
+--- !u!114 &1951890075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1951890071}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: Ulang dari Awal
+  english: Restart from the Beginning
 --- !u!1001 &1957060044
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -147724,6 +147964,7 @@ GameObject:
   - component: {fileID: 1960500914}
   - component: {fileID: 1960500916}
   - component: {fileID: 1960500915}
+  - component: {fileID: 1960500917}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -147850,6 +148091,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1960500913}
   m_CullTransparentMesh: 1
+--- !u!114 &1960500917
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1960500913}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: Menu Utama
+  english: Main Menu
 --- !u!1 &1989024903
 GameObject:
   m_ObjectHideFlags: 0
@@ -148096,6 +148351,7 @@ GameObject:
   - component: {fileID: 2004510459}
   - component: {fileID: 2004510461}
   - component: {fileID: 2004510460}
+  - component: {fileID: 2004510462}
   m_Layer: 5
   m_Name: GlobalLabel
   m_TagString: Untagged
@@ -148222,6 +148478,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2004510458}
   m_CullTransparentMesh: 1
+--- !u!114 &2004510462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2004510458}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: KONTAMINASI GLOBAL
+  english: GLOBAL CONTAMINATION
 --- !u!1 &2030824079
 GameObject:
   m_ObjectHideFlags: 0
@@ -148233,6 +148503,7 @@ GameObject:
   - component: {fileID: 2030824080}
   - component: {fileID: 2030824082}
   - component: {fileID: 2030824081}
+  - component: {fileID: 2030824083}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -148359,6 +148630,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2030824079}
   m_CullTransparentMesh: 1
+--- !u!114 &2030824083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2030824079}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: Keluar
+  english: Exit
 --- !u!1 &2056485333
 GameObject:
   m_ObjectHideFlags: 0

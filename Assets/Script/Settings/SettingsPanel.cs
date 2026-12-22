@@ -9,13 +9,15 @@ using TMPro;
 
 /// <summary>
 /// Panel Setting tiga kolom (Resolusi, Suara, Bahasa) untuk Main Menu dan Pause Menu.
-/// Dibangun otomatis oleh menu Valtera > Bangun Panel Setting. Cukup SetActive(true) atau
-/// Open() untuk membuka; Back, ESC, atau tombol B gamepad untuk menutup. Semua perubahan
-/// langsung diterapkan dan tersimpan lewat GameSettings. Tombol "Kontrol" (dibuat otomatis oleh
-/// KeybindsPanel) membuka halaman keybinds.
 /// </summary>
 public class SettingsPanel : MonoBehaviour
 {
+    /// <summary>Menandai bahwa panel ditutup lewat tombol Kembali (agar PauseMenu tidak memutar suara ganda).</summary>
+    public static bool ClosedByButton { get; private set; }
+
+    [Header("Judul Panel (otomatis dicari jika kosong)")]
+    [SerializeField] private TMP_Text titleLabel;
+
     [Header("Kolom Suara")]
     [SerializeField] private Slider masterSlider;
     [SerializeField] private Slider musicSlider;
@@ -47,15 +49,25 @@ public class SettingsPanel : MonoBehaviour
     [Tooltip("Tombol menuju halaman Kontrol (keybinds). Kosongkan: dibuat otomatis di antara Kembali dan Atur Ulang.")]
     [SerializeField] private Button controlsButton;
 
+    [Header("Suara Klik Tombol (opsional, otomatis cari dari scene jika kosong)")]
+    [SerializeField] private AudioClip buttonClickClip;
+    [SerializeField, Range(0f, 1f)] private float buttonClickVolume = 0.8f;
+
     [Header("Tombol Kembali (otomatis, tidak perlu diatur)")]
-    [Tooltip("Nama scene Settings ini. Jika scene dimuat SENDIRIAN dengan nama ini (dari Main Menu), Back memuat scene Main Menu. Jika dimuat additive (dari Pause Menu), Back hanya membuang scene ini.")]
     [SerializeField] private string settingsSceneName = "Settings";
-    [Tooltip("Nama scene Main Menu (harus ada di Build Settings).")]
     [SerializeField] private string mainMenuSceneName = "Scn_MainMenu";
-    [Tooltip("Jeda sebelum pindah scene agar suara klik tidak terpotong.")]
-    [SerializeField, Min(0f)] private float leaveDelay = 0.25f;
+    [SerializeField, Min(0f)] private float leaveDelay = 0.2f;
 
     [SerializeField, Min(0f)] private float fadeTime = 0.2f;
+
+    private static readonly Vector2Int[] FallbackResolutions =
+    {
+        new Vector2Int(1280, 720),
+        new Vector2Int(1366, 768),
+        new Vector2Int(1600, 900),
+        new Vector2Int(1920, 1080),
+        new Vector2Int(2560, 1440)
+    };
 
     private List<Vector2Int> resolutions = new List<Vector2Int>();
     private int resolutionIndex;
@@ -67,6 +79,11 @@ public class SettingsPanel : MonoBehaviour
     private CanvasGroup group;
     private bool prepared;
     private KeybindsPanel keybinds;
+    private bool lastKeybindsOpen;
+
+    private AudioSource uiSfxSource;
+    private readonly HashSet<Button> audioWiredButtons = new HashSet<Button>();
+    private float lastClickSoundTime = -10f;
 
 
     // =====================================
@@ -76,8 +93,68 @@ public class SettingsPanel : MonoBehaviour
     private void Awake()
     {
         group = GetComponent<CanvasGroup>();
+        FindMissingReferences();
 
+        if (IsAdditive)
+            PrepareAdditiveScene();
+
+        EnsureUiAudioSource();
         Wire();
+    }
+
+    private void FindMissingReferences()
+    {
+        if (titleLabel == null)
+            titleLabel = FindChildComponent<TMP_Text>("Title");
+
+        if (resolutionPrev == null)
+            resolutionPrev = FindChildComponent<Button>("ResolutionPrev", "PrevResolution");
+
+        if (resolutionNext == null)
+            resolutionNext = FindChildComponent<Button>("ResolutionNext", "NextResolution");
+
+        if (resolutionLabel == null)
+            resolutionLabel = FindChildComponent<TMP_Text>("ResolutionValue", "ResolutionLabel", "ResolutionText");
+
+        if (fullscreenButton == null)
+            fullscreenButton = FindChildComponent<Button>("FullscreenButton", "Fullscreen");
+
+        if (fullscreenLabel == null && fullscreenButton != null)
+            fullscreenLabel = fullscreenButton.GetComponentInChildren<TMP_Text>(true);
+
+        // Hapus LocalizedText pada label dinamis agar tidak menimpa teks resolusi atau status layar penuh.
+        StripLocalizedText(resolutionLabel);
+        StripLocalizedText(fullscreenLabel);
+    }
+
+    private T FindChildComponent<T>(params string[] candidateNames) where T : Component
+    {
+        Transform[] all = GetComponentsInChildren<Transform>(true);
+
+        for (int n = 0; n < candidateNames.Length; n++)
+        {
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (string.Equals(all[i].name, candidateNames[n], System.StringComparison.OrdinalIgnoreCase))
+                {
+                    T comp = all[i].GetComponent<T>();
+                    if (comp != null)
+                        return comp;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static void StripLocalizedText(TMP_Text target)
+    {
+        if (target == null)
+            return;
+
+        LocalizedText loc = target.GetComponent<LocalizedText>();
+        if (loc != null)
+            Destroy(loc);
     }
 
     private void OnEnable()
@@ -85,7 +162,13 @@ public class SettingsPanel : MonoBehaviour
         Wire();
 
         closing = false;
+        ClosedByButton = false;
         openedFrame = Time.frameCount;
+
+        if (backButton != null)
+            backButton.interactable = true;
+
+        WireAllButtonSounds();
 
         GameSettings.LanguageChanged += RefreshTexts;
 
@@ -100,11 +183,16 @@ public class SettingsPanel : MonoBehaviour
         GameSettings.Save();
     }
 
-    private void Start()
+    private IEnumerator Start()
     {
-        // Dilakukan di Start (bukan Awake) agar scene aktif sudah pasti benar.
         if (IsAdditive)
             PrepareAdditiveScene();
+
+        WireAllButtonSounds();
+
+        // Tunggu 1 frame agar tombol dinamis milik KeybindsPanel ikut terpasang suaranya.
+        yield return null;
+        WireAllButtonSounds();
     }
 
     public void Open()
@@ -112,23 +200,35 @@ public class SettingsPanel : MonoBehaviour
         gameObject.SetActive(true);
     }
 
-    // Tombol Kembali (juga ESC dan tombol B) SELALU ditentukan dari cara scene ini dimuat,
-    // bukan dari pengaturan manual, supaya tidak pernah tertukar:
-    //  1. Dimuat ADDITIVE di atas game (dari Pause Menu): scene Settings dibuang saja.
-    //     Jalur ini TIDAK PERNAH memuat Main Menu.
-    //  2. Dimuat SENDIRIAN dengan nama settingsSceneName (dari Main Menu): memuat scene Main Menu.
-    //  3. Panel tertanam di scene lain: panel hanya disembunyikan.
     public void Close()
+    {
+        CloseInternal(false);
+    }
+
+    private void CloseFromButton()
+    {
+        CloseInternal(true);
+    }
+
+    private void CloseInternal(bool fromButton)
     {
         if (closing || !gameObject.activeInHierarchy)
             return;
 
-        // Halaman Kontrol terbuka: Back atau ESC menutup halaman itu dulu, bukan panel Setting.
+        // Jika halaman Kontrol terbuka, tutup halaman Kontrol dulu.
         if (keybinds != null && keybinds.IsOpen)
         {
             keybinds.Hide();
             return;
         }
+
+        ClosedByButton = fromButton;
+
+        if (backButton != null)
+            backButton.interactable = false;
+
+        if (EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(null);
 
         if (IsAdditive)
         {
@@ -141,8 +241,9 @@ public class SettingsPanel : MonoBehaviour
             if (!Application.CanStreamedLevelBeLoaded(mainMenuSceneName))
             {
                 Debug.LogError("[SettingsPanel] Scene '" + mainMenuSceneName +
-                               "' tidak ditemukan. Periksa nama scene di Inspector " +
-                               "dan pastikan sudah ada di File > Build Settings.", this);
+                               "' tidak ditemukan. Pastikan sudah ada di File > Build Settings.", this);
+                if (backButton != null)
+                    backButton.interactable = true;
                 return;
             }
 
@@ -153,7 +254,6 @@ public class SettingsPanel : MonoBehaviour
         StartCoroutine(CloseRoutine());
     }
 
-    // true jika scene ini dimuat additive di atas scene lain (cara Pause Menu membukanya).
     private bool IsAdditive
     {
         get { return gameObject.scene != SceneManager.GetActiveScene(); }
@@ -168,8 +268,6 @@ public class SettingsPanel : MonoBehaviour
         }
     }
 
-    // Pause Menu: buang scene Settings. Pause Menu menunggu scene ini hilang lalu muncul lagi.
-    // timeScale tidak disentuh (game tetap berhenti sampai pemain menekan Resume).
     private IEnumerator UnloadSelfRoutine()
     {
         closing = true;
@@ -184,10 +282,11 @@ public class SettingsPanel : MonoBehaviour
         {
             Debug.LogError("[SettingsPanel] Scene Settings gagal ditutup.", this);
             closing = false;
+            if (backButton != null)
+                backButton.interactable = true;
         }
     }
 
-    // Main Menu: kembali ke scene Main Menu.
     private IEnumerator LeaveToMainMenuRoutine()
     {
         closing = true;
@@ -234,11 +333,18 @@ public class SettingsPanel : MonoBehaviour
 
     private void Update()
     {
+        // Pindai ulang tombol saat halaman Kontrol baru dibuka agar tombol dinamisnya ikut bersuara.
+        bool keybindsOpen = keybinds != null && keybinds.IsOpen;
+        if (keybindsOpen != lastKeybindsOpen)
+        {
+            lastKeybindsOpen = keybindsOpen;
+            if (keybindsOpen)
+                WireAllButtonSounds();
+        }
+
         if (closing || Time.frameCount <= openedFrame)
             return;
 
-        // ESC atau B yang sudah dipakai halaman Kontrol (menutup halaman atau membatalkan
-        // pemasangan tombol) tidak boleh ikut menutup panel Setting.
         if (keybinds != null && keybinds.HandledBackThisFrame)
             return;
 
@@ -246,7 +352,7 @@ public class SettingsPanel : MonoBehaviour
         bool back = Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame;
 
         if (esc || back)
-            Close();
+            CloseInternal(false);
     }
 
 
@@ -254,8 +360,6 @@ public class SettingsPanel : MonoBehaviour
     // SCENE ADDITIVE (dibuka dari Pause Menu)
     // =====================================
 
-    // Scene Settings dimuat di atas game: jangan ada kamera atau AudioListener kedua,
-    // sisa objek template di dunia (bukan UI) disembunyikan, dan hanya boleh ada satu EventSystem.
     private void PrepareAdditiveScene()
     {
         if (prepared)
@@ -304,6 +408,75 @@ public class SettingsPanel : MonoBehaviour
 
 
     // =====================================
+    // SUARA TOMBOL UI
+    // =====================================
+
+    private void EnsureUiAudioSource()
+    {
+        if (uiSfxSource != null)
+            return;
+
+        uiSfxSource = gameObject.AddComponent<AudioSource>();
+        uiSfxSource.playOnAwake = false;
+        uiSfxSource.loop = false;
+        uiSfxSource.spatialBlend = 0f;
+        uiSfxSource.ignoreListenerPause = true;
+
+        if (buttonClickClip == null)
+            buttonClickClip = FindExistingClickClip();
+    }
+
+    private static AudioClip FindExistingClickClip()
+    {
+        foreach (AudioSource src in FindObjectsByType<AudioSource>(FindObjectsInactive.Include))
+        {
+            if (src == null || src.loop || src.clip == null)
+                continue;
+
+            if (src.clip.length <= 1.2f)
+                return src.clip;
+        }
+
+        return null;
+    }
+
+    private void WireAllButtonSounds()
+    {
+        EnsureUiAudioSource();
+
+        // Pindai seluruh tombol di dalam scene Settings (termasuk KeybindsPanel yang dibuat dinamis).
+        Scene mine = gameObject.scene;
+        foreach (GameObject root in mine.GetRootGameObjects())
+        {
+            Button[] buttons = root.GetComponentsInChildren<Button>(true);
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                Button btn = buttons[i];
+                if (btn == null || !audioWiredButtons.Add(btn))
+                    continue;
+
+                if (btn.GetComponent<AudioSource>() != null)
+                    continue;
+
+                btn.onClick.AddListener(PlayButtonClickSound);
+            }
+        }
+    }
+
+    private void PlayButtonClickSound()
+    {
+        if (buttonClickClip == null || uiSfxSource == null)
+            return;
+
+        if (Time.unscaledTime - lastClickSoundTime < 0.12f)
+            return;
+
+        lastClickSoundTime = Time.unscaledTime;
+        uiSfxSource.PlayOneShot(buttonClickClip, buttonClickVolume);
+    }
+
+
+    // =====================================
     // HUBUNGKAN KONTROL
     // =====================================
 
@@ -347,7 +520,8 @@ public class SettingsPanel : MonoBehaviour
         if (fullscreenButton != null)
             fullscreenButton.onClick.AddListener(() =>
             {
-                GameSettings.SetFullscreen(!GameSettings.Fullscreen);
+                bool nextFullscreen = !GameSettings.Fullscreen;
+                ApplyFullscreen(nextFullscreen);
                 RefreshTexts();
             });
 
@@ -358,19 +532,24 @@ public class SettingsPanel : MonoBehaviour
             langEnglish.onClick.AddListener(() => GameSettings.SetLanguage(GameLanguage.English));
 
         if (backButton != null)
-            backButton.onClick.AddListener(Close);
+            backButton.onClick.AddListener(CloseFromButton);
 
         if (resetButton != null)
             resetButton.onClick.AddListener(() =>
             {
                 GameSettings.ResetToDefaults();
                 RefreshAll();
+                if (resolutions.Count > 0)
+                {
+                    Vector2Int r = resolutions[Mathf.Clamp(resolutionIndex, 0, resolutions.Count - 1)];
+                    ApplyDisplaySettings(r.x, r.y, GameSettings.Fullscreen);
+                }
             });
 
         SetupControls();
+        WireAllButtonSounds();
     }
 
-    // Halaman Kontrol (keybinds) dibangun lewat kode, jadi tidak perlu menjalankan builder lagi.
     private void SetupControls()
     {
         keybinds = GetComponent<KeybindsPanel>();
@@ -394,7 +573,7 @@ public class SettingsPanel : MonoBehaviour
         if (musicSlider != null) musicSlider.value = GameSettings.MusicVolume;
         if (ambientSlider != null) ambientSlider.value = GameSettings.AmbientVolume;
 
-        resolutions = GameSettings.GetResolutions();
+        resolutions = BuildResolutionList();
         resolutionIndex = FindResolutionIndex();
 
         binding = false;
@@ -404,6 +583,7 @@ public class SettingsPanel : MonoBehaviour
 
     private void RefreshTexts()
     {
+        UpdateTitleTranslation();
         UpdateValueTexts();
 
         if (resolutionLabel != null && resolutions.Count > 0)
@@ -412,8 +592,8 @@ public class SettingsPanel : MonoBehaviour
             resolutionLabel.text = r.x + " x " + r.y;
         }
 
-        if (resolutionPrev != null) resolutionPrev.interactable = resolutionIndex > 0;
-        if (resolutionNext != null) resolutionNext.interactable = resolutionIndex < resolutions.Count - 1;
+        if (resolutionPrev != null) resolutionPrev.interactable = resolutions.Count > 1 && resolutionIndex > 0;
+        if (resolutionNext != null) resolutionNext.interactable = resolutions.Count > 1 && resolutionIndex < resolutions.Count - 1;
 
         if (fullscreenLabel != null)
         {
@@ -424,6 +604,18 @@ public class SettingsPanel : MonoBehaviour
 
         StyleLanguageButton(langIndonesia, langIndonesiaLabel, GameSettings.Language == GameLanguage.Indonesia);
         StyleLanguageButton(langEnglish, langEnglishLabel, GameSettings.Language == GameLanguage.English);
+    }
+
+    private void UpdateTitleTranslation()
+    {
+        if (titleLabel == null)
+            return;
+
+        LocalizedText loc = titleLabel.GetComponent<LocalizedText>();
+        if (loc != null)
+            loc.Set("PENGATURAN", "SETTINGS");
+
+        titleLabel.text = GameSettings.Tr("PENGATURAN", "SETTINGS");
     }
 
     private void UpdateValueTexts()
@@ -449,18 +641,69 @@ public class SettingsPanel : MonoBehaviour
 
 
     // =====================================
-    // RESOLUSI
+    // RESOLUSI & LAYAR PENUH
     // =====================================
+
+    private static List<Vector2Int> BuildResolutionList()
+    {
+        List<Vector2Int> raw = GameSettings.GetResolutions();
+        List<Vector2Int> result = new List<Vector2Int>();
+        HashSet<long> seen = new HashSet<long>();
+
+        if (raw != null)
+        {
+            for (int i = 0; i < raw.Count; i++)
+                AddUniqueResolution(result, seen, raw[i].x, raw[i].y);
+        }
+
+        if (result.Count < 2)
+        {
+            int maxW = Display.main != null && Display.main.systemWidth > 0 ? Display.main.systemWidth : 2560;
+            int maxH = Display.main != null && Display.main.systemHeight > 0 ? Display.main.systemHeight : 1440;
+
+            for (int i = 0; i < FallbackResolutions.Length; i++)
+            {
+                Vector2Int fb = FallbackResolutions[i];
+                if (fb.x <= maxW && fb.y <= maxH)
+                    AddUniqueResolution(result, seen, fb.x, fb.y);
+            }
+
+            if (result.Count == 0)
+            {
+                for (int i = 0; i < FallbackResolutions.Length; i++)
+                    AddUniqueResolution(result, seen, FallbackResolutions[i].x, FallbackResolutions[i].y);
+            }
+        }
+
+        result.Sort((a, b) => a.x != b.x ? a.x.CompareTo(b.x) : a.y.CompareTo(b.y));
+        return result;
+    }
+
+    private static void AddUniqueResolution(List<Vector2Int> list, HashSet<long> seen, int w, int h)
+    {
+        if (w <= 0 || h <= 0)
+            return;
+
+        long key = ((long)w << 32) | (uint)h;
+        if (seen.Add(key))
+            list.Add(new Vector2Int(w, h));
+    }
 
     private int FindResolutionIndex()
     {
+        if (resolutions.Count == 0)
+            return 0;
+
+        int targetW = GameSettings.ResolutionWidth > 0 ? GameSettings.ResolutionWidth : Screen.width;
+        int targetH = GameSettings.ResolutionHeight > 0 ? GameSettings.ResolutionHeight : Screen.height;
+
         int best = 0;
         long bestDistance = long.MaxValue;
 
         for (int i = 0; i < resolutions.Count; i++)
         {
-            long dx = resolutions[i].x - GameSettings.ResolutionWidth;
-            long dy = resolutions[i].y - GameSettings.ResolutionHeight;
+            long dx = resolutions[i].x - targetW;
+            long dy = resolutions[i].y - targetH;
             long distance = dx * dx + dy * dy;
 
             if (distance < bestDistance)
@@ -481,9 +724,31 @@ public class SettingsPanel : MonoBehaviour
         resolutionIndex = Mathf.Clamp(resolutionIndex + direction, 0, resolutions.Count - 1);
 
         Vector2Int r = resolutions[resolutionIndex];
-
-        GameSettings.SetResolution(r.x, r.y);
-
+        ApplyDisplaySettings(r.x, r.y, GameSettings.Fullscreen);
         RefreshTexts();
+    }
+
+    private void ApplyFullscreen(bool fullscreen)
+    {
+        int w = GameSettings.ResolutionWidth > 0 ? GameSettings.ResolutionWidth : Screen.width;
+        int h = GameSettings.ResolutionHeight > 0 ? GameSettings.ResolutionHeight : Screen.height;
+
+        if (resolutions.Count > 0)
+        {
+            Vector2Int r = resolutions[Mathf.Clamp(resolutionIndex, 0, resolutions.Count - 1)];
+            w = r.x;
+            h = r.y;
+        }
+
+        ApplyDisplaySettings(w, h, fullscreen);
+    }
+
+    private static void ApplyDisplaySettings(int width, int height, bool fullscreen)
+    {
+        GameSettings.SetResolution(width, height);
+        GameSettings.SetFullscreen(fullscreen);
+
+        FullScreenMode mode = fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+        Screen.SetResolution(width, height, mode);
     }
 }

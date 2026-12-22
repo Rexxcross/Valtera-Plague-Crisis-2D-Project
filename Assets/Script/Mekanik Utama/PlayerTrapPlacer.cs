@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 #endif
 
 /// <summary>
-/// Pasang di Player. Tombol Q (gamepad: tombol utara) meletakkan perangkap tikus.
+/// Pasang di Player. Tombol Perangkap (KeyBindings: Trap, gamepad: tombol utara) meletakkan perangkap tikus.
 /// Persediaan terbatas dan terisi ulang pelan.
 /// </summary>
 public class PlayerTrapPlacer : MonoBehaviour
@@ -35,7 +35,7 @@ public class PlayerTrapPlacer : MonoBehaviour
     [Header("Suara (opsional)")]
     [SerializeField] private AudioClip placeClip;
     [SerializeField] private AudioClip catchClip;
-    [Tooltip("Dibunyikan saat menekan Q tetapi persediaan habis.")]
+    [Tooltip("Dibunyikan saat menekan tombol Perangkap tetapi persediaan habis.")]
     [SerializeField] private AudioClip emptyClip;
     [SerializeField, Range(0f, 1f)] private float volume = 0.9f;
 
@@ -72,7 +72,6 @@ public class PlayerTrapPlacer : MonoBehaviour
 
     private void Update()
     {
-        // Tidak aktif saat game di-pause, kartu intro tampil, atau Game Over.
         if (Time.timeScale <= 0.0001f)
             return;
 
@@ -122,7 +121,6 @@ public class PlayerTrapPlacer : MonoBehaviour
 
         traps--;
 
-        // Menaruh perangkap dihitung aktivitas (bukan diam).
         if (manager != null)
             manager.RegisterActivity();
 
@@ -140,7 +138,6 @@ public class PlayerTrapPlacer : MonoBehaviour
         if (matchPlayerSortingLayer && playerRenderer != null)
         {
             targetLayer = playerRenderer.sortingLayerName;
-            // Tepat di bawah Player namun tetap di atas lantai/tilemap.
             targetOrder = Mathf.Max(sortingOrder, playerRenderer.sortingOrder - 1);
         }
 
@@ -164,17 +161,12 @@ public class PlayerTrapPlacer : MonoBehaviour
 
     private bool PlacePressed()
     {
-#if ENABLE_INPUT_SYSTEM
-        Keyboard kb = Keyboard.current;
-        if (kb != null && kb.qKey.wasPressedThisFrame)
+        if (KeyBindings.WasPressed(GameAction.Trap))
             return true;
 
+#if ENABLE_INPUT_SYSTEM
         Gamepad pad = Gamepad.current;
         if (pad != null && pad.buttonNorth.wasPressedThisFrame)
-            return true;
-#endif
-#if ENABLE_LEGACY_INPUT_MANAGER
-        if (Input.GetKeyDown(KeyCode.Q))
             return true;
 #endif
         return false;
@@ -219,7 +211,6 @@ public class PlayerTrapPlacer : MonoBehaviour
             GUI.DrawTexture(r, disc);
         }
 
-        // Bar pengisian ulang.
         if (regenSeconds > 0f && traps < maxTraps)
         {
             float totalWidth = maxTraps * (size + gap) - gap;
@@ -235,13 +226,14 @@ public class PlayerTrapPlacer : MonoBehaviour
         }
 
         Rect label = new Rect(x, y - 32f * s, 320f * s, 28f * s);
+        string trapLabel = "[" + KeyBindings.Label(GameAction.Trap) + "] " + GameSettings.Tr("PERANGKAP", "TRAP");
 
         GUI.color = new Color(0f, 0f, 0f, 0.8f);
         GUI.Label(new Rect(label.x + 1.5f * s, label.y + 1.5f * s, label.width, label.height),
-            "[Q] PERANGKAP", labelStyle);
+            trapLabel, labelStyle);
 
         GUI.color = Color.white;
-        GUI.Label(label, "[Q] PERANGKAP", labelStyle);
+        GUI.Label(label, trapLabel, labelStyle);
 
         GUI.color = old;
     }

@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 26966225}
   - component: {fileID: 26966227}
   - component: {fileID: 26966226}
+  - component: {fileID: 26966228}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -256,6 +257,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 26966224}
   m_CullTransparentMesh: 1
+--- !u!114 &26966228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 26966224}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: KELUAR
+  english: EXIT
 --- !u!1 &50857259
 GameObject:
   m_ObjectHideFlags: 0
@@ -482,6 +497,7 @@ GameObject:
   - component: {fileID: 195444040}
   - component: {fileID: 195444042}
   - component: {fileID: 195444041}
+  - component: {fileID: 195444043}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -608,6 +624,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 195444039}
   m_CullTransparentMesh: 1
+--- !u!114 &195444043
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 195444039}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: MULAI
+  english: START
 --- !u!114 &200336844
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2377,6 +2407,7 @@ GameObject:
   - component: {fileID: 1834680497}
   - component: {fileID: 1834680499}
   - component: {fileID: 1834680498}
+  - component: {fileID: 1834680500}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -2503,6 +2534,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1834680496}
   m_CullTransparentMesh: 1
+--- !u!114 &1834680500
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1834680496}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: PENGATURAN
+  english: OPTION
 --- !u!1 &1933490380
 GameObject:
   m_ObjectHideFlags: 0

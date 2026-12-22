@@ -163,6 +163,8 @@ public class PauseMenu : MonoBehaviour
         confirmNoButton.onClick.AddListener(CancelConfirm);
         volumeSlider.onValueChanged.AddListener(OnVolumeChanged);
 
+        NormalizeAllButtonColors();
+
         // Menu tersembunyi sampai EnterPausedState (di Editor boleh terlihat saat diedit).
         rootGroup.alpha = 0f;
         rootGroup.interactable = false;
@@ -203,6 +205,20 @@ public class PauseMenu : MonoBehaviour
         if (busy)
             return;
 
+        if (IsPaused && EventSystem.current != null)
+        {
+            if (MouseMovedThisFrame() && EventSystem.current.currentSelectedGameObject != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
+            else if (EventSystem.current.currentSelectedGameObject == null && NavigationPressedThisFrame())
+            {
+                Selectable fallback = GetDefaultSelectable();
+                if (fallback != null && fallback.IsInteractable())
+                    EventSystem.current.SetSelectedGameObject(fallback.gameObject);
+            }
+        }
+
         if (!EscapePressed())
             return;
 
@@ -223,6 +239,79 @@ public class PauseMenu : MonoBehaviour
                settingsBackButton != null && fullscreenButton != null &&
                confirmYesButton != null && confirmNoButton != null &&
                volumeSlider != null && volumeLabel != null && fullscreenLabel != null && confirmLabel != null;
+    }
+
+    private void NormalizeAllButtonColors()
+    {
+        NormalizeButtonColors(resumeButton);
+        NormalizeButtonColors(settingsButton);
+        NormalizeButtonColors(exitButton);
+        NormalizeButtonColors(settingsBackButton);
+        NormalizeButtonColors(fullscreenButton);
+        NormalizeButtonColors(confirmYesButton);
+        NormalizeButtonColors(confirmNoButton);
+    }
+
+    private static void NormalizeButtonColors(Button btn)
+    {
+        if (btn == null)
+            return;
+
+        ColorBlock cb = btn.colors;
+        float normalLum = cb.normalColor.r * 0.299f + cb.normalColor.g * 0.587f + cb.normalColor.b * 0.114f;
+        float selectedLum = cb.selectedColor.r * 0.299f + cb.selectedColor.g * 0.587f + cb.selectedColor.b * 0.114f;
+
+        // Pastikan status Selected tidak pernah lebih gelap/transparan dibanding Normal.
+        if (selectedLum < normalLum - 0.01f || cb.selectedColor.a < cb.normalColor.a - 0.01f)
+        {
+            float highLum = cb.highlightedColor.r * 0.299f + cb.highlightedColor.g * 0.587f + cb.highlightedColor.b * 0.114f;
+            cb.selectedColor = (highLum >= normalLum && cb.highlightedColor.a >= cb.normalColor.a)
+                ? cb.highlightedColor
+                : cb.normalColor;
+            btn.colors = cb;
+        }
+    }
+
+    private Selectable GetDefaultSelectable()
+    {
+        if (currentGroup == settingsGroup)
+            return volumeSlider;
+        if (currentGroup == confirmGroup)
+            return confirmNoButton;
+        return resumeButton;
+    }
+
+    private static bool MouseMovedThisFrame()
+    {
+#if ENABLE_INPUT_SYSTEM
+        Mouse mouse = Mouse.current;
+        return mouse != null && mouse.delta.ReadValue().sqrMagnitude > 0.01f;
+#else
+        return Mathf.Abs(Input.GetAxisRaw("Mouse X")) > 0.01f ||
+               Mathf.Abs(Input.GetAxisRaw("Mouse Y")) > 0.01f;
+#endif
+    }
+
+    private static bool NavigationPressedThisFrame()
+    {
+#if ENABLE_INPUT_SYSTEM
+        Keyboard kb = Keyboard.current;
+        if (kb != null && (kb.upArrowKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame ||
+                           kb.wKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame ||
+                           kb.tabKey.wasPressedThisFrame))
+            return true;
+
+        Gamepad gp = Gamepad.current;
+        if (gp != null && (gp.dpad.up.wasPressedThisFrame || gp.dpad.down.wasPressedThisFrame ||
+                           gp.leftStick.up.wasPressedThisFrame || gp.leftStick.down.wasPressedThisFrame))
+            return true;
+
+        return false;
+#else
+        return Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.DownArrow) ||
+               Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.S) ||
+               Input.GetKeyDown(KeyCode.Tab);
+#endif
     }
 
     private static bool EscapePressed()
@@ -299,6 +388,9 @@ public class PauseMenu : MonoBehaviour
 
         SetGameplayLocked(true);
 
+        if (resumeButton != null)
+            resumeButton.interactable = true;
+
         ShowPanel(mainGroup, resumeButton);
         FadeRoot(true, false);
 
@@ -310,13 +402,19 @@ public class PauseMenu : MonoBehaviour
 
     public void Resume()
     {
+        Resume(true);
+    }
+
+    private void Resume(bool playSound)
+    {
         if (!IsPaused || busy)
             return;
 
         PlayerPrefs.Save();
 
         ExitPausedState(savedTimeScale);
-        PlayDetached(closeClip);
+        if (playSound)
+            PlayDetached(closeClip);
 
         StartCoroutine(CloseRoutine());
     }
@@ -547,7 +645,7 @@ public class PauseMenu : MonoBehaviour
 
         if (resumeGameAfterSettings)
         {
-            Resume();
+            Resume(!SettingsPanel.ClosedByButton);
             yield break;
         }
 
