@@ -8,7 +8,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float runSpeed = 8f;
 
     [Header("Penalti Digigit Tikus")]
-    [Tooltip("Tampilkan teks 'TIDAK BISA LARI' selama Shift terkunci")]
+    [Tooltip("Tampilkan teks 'TIDAK BISA LARI' selama tombol Lari terkunci")]
     [SerializeField] private bool showSprintLockHud = true;
     [SerializeField, Min(0.05f)] private float hurtFlashDuration = 0.3f;
 
@@ -27,7 +27,7 @@ public class PlayerMovement : MonoBehaviour
     [Tooltip("Jarak waktu antar langkah saat berjalan (detik)")]
     [SerializeField, Min(0.1f)] private float walkStepInterval = 0.45f;
 
-    [Tooltip("Jarak waktu antar langkah saat berlari / menahan Shift (detik)")]
+    [Tooltip("Jarak waktu antar langkah saat berlari / menahan tombol Lari (detik)")]
     [SerializeField, Min(0.1f)] private float runStepInterval = 0.3f;
 
     [Tooltip("Langkah saat berlari dibuat sedikit lebih keras")]
@@ -49,11 +49,13 @@ public class PlayerMovement : MonoBehaviour
 
     private Rigidbody2D rb;
     private Vector2 moveInput;
+    private Vector2 lastMoveDir = Vector2.down;
+    private bool wasWalking;
     private Animator animator;
 
     private bool isSprinting;
 
-    // Penalti: Shift tidak berfungsi sementara.
+    // Penalti: tombol Lari tidak berfungsi sementara.
     private float sprintLockedUntil = -1f;
     private float hurtFlashTimer = 0f;
     private SpriteRenderer sprite;
@@ -98,29 +100,64 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        // Periksa apakah tombol Shift sedang ditahan (dan tidak terkunci akibat gigitan).
-        if (Keyboard.current != null)
-        {
-            isSprinting =
-                (Keyboard.current.leftShiftKey.isPressed ||
-                 Keyboard.current.rightShiftKey.isPressed) &&
-                !IsSprintLocked;
-        }
-        else
-        {
-            isSprinting = false;
-        }
+        UpdateMovementInput();
+
+        // Periksa apakah tombol Lari (KeyBindings) sedang ditahan dan tidak terkunci akibat gigitan.
+        isSprinting = Time.timeScale > 0f &&
+                      KeyBindings.IsHeld(GameAction.Run) &&
+                      !IsSprintLocked;
 
         UpdateHurtFlash();
 
         UpdateFootsteps();
     }
 
+    private void UpdateMovementInput()
+    {
+        if (Time.timeScale <= 0f)
+        {
+            moveInput = Vector2.zero;
+            return;
+        }
+
+        Vector2 input = KeyBindings.Move;
+
+        if (input.sqrMagnitude < 0.01f && Gamepad.current != null)
+        {
+            Vector2 stick = Gamepad.current.leftStick.ReadValue();
+            if (stick.sqrMagnitude > 0.04f)
+                input = Vector2.ClampMagnitude(stick, 1f);
+        }
+
+        moveInput = input;
+
+        if (animator != null)
+        {
+            bool isWalking = moveInput.sqrMagnitude > 0.01f;
+
+            if (isWalking)
+            {
+                lastMoveDir = moveInput;
+                animator.SetBool("isWalking", true);
+                animator.SetFloat("InputX", moveInput.x);
+                animator.SetFloat("InputY", moveInput.y);
+            }
+            else if (wasWalking)
+            {
+                animator.SetBool("isWalking", false);
+                animator.SetFloat("LastInputX", lastMoveDir.x);
+                animator.SetFloat("LastInputY", lastMoveDir.y);
+            }
+
+            wasWalking = isWalking;
+        }
+    }
+
     // =====================================
-    // PENALTI SHIFT (DIPANGGIL TIKUS)
+    // PENALTI LARI (DIPANGGIL TIKUS)
     // =====================================
 
-    // Shift tidak berfungsi selama 'seconds'. Gigitan beruntun memperpanjang, tidak menumpuk.
+    // Tombol Lari tidak berfungsi selama 'seconds'. Gigitan beruntun memperpanjang, tidak menumpuk.
     public void LockSprint(float seconds)
     {
         sprintLockedUntil = Mathf.Max(sprintLockedUntil, Time.time + seconds);
@@ -166,7 +203,7 @@ public class PlayerMovement : MonoBehaviour
             height);
 
         GUI.Box(rect,
-            "TIDAK BISA LARI  " + SprintLockRemaining.ToString("0.0") + "s",
+            GameSettings.Tr("TIDAK BISA LARI  ", "CAN'T RUN  ") + SprintLockRemaining.ToString("0.0") + "s",
             hudStyle);
     }
 
@@ -174,8 +211,6 @@ public class PlayerMovement : MonoBehaviour
     // FOOTSTEP SFX
     // =====================================
 
-    // Dua AudioSource bergantian (kiri-kanan) agar langkah beruntun tidak
-    // saling memotong dan perubahan pitch tidak mengganggu langkah sebelumnya.
     private void SetupFootsteps()
     {
         footstepSources = new AudioSource[2];
@@ -185,7 +220,7 @@ public class PlayerMovement : MonoBehaviour
             AudioSource source = gameObject.AddComponent<AudioSource>();
             source.playOnAwake = false;
             source.loop = false;
-            source.spatialBlend = 0f; // 2D: selalu terdengar jelas
+            source.spatialBlend = 0f;
 
             footstepSources[i] = source;
         }
@@ -196,7 +231,6 @@ public class PlayerMovement : MonoBehaviour
         if (useAnimationEvents || rb == null)
             return;
 
-        // Bergerak = ada input DAN benar-benar berpindah (bukan menabrak tembok).
         bool moving =
             moveInput.sqrMagnitude > 0.01f &&
             rb.linearVelocity.magnitude > minSpeedForSteps &&
@@ -204,7 +238,6 @@ public class PlayerMovement : MonoBehaviour
 
         if (!moving)
         {
-            // Langkah pertama langsung berbunyi saat mulai bergerak lagi.
             stepTimer = 0f;
             return;
         }
@@ -219,13 +252,11 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    // Public agar bisa dipanggil Animation Event (nama event: PlayFootstep).
     public void PlayFootstep()
     {
         if (footstepSources == null)
             return;
 
-        // Suara bawaan, atau suara khusus permukaan di bawah kaki (jika ada aturannya).
         AudioClip[] clips = footstepClips;
         float surfaceVolume = 1f;
 
@@ -243,14 +274,12 @@ public class PlayerMovement : MonoBehaviour
         if (clips == null || clips.Length == 0)
             return;
 
-        // Daftar klip berganti (pindah permukaan): mulai penghitung tanpa-ulang dari awal.
         if (clips != lastFootstepClips)
         {
             lastFootstepClips = clips;
             lastFootstepIndex = -1;
         }
 
-        // Pilih klip acak yang berbeda dari klip sebelumnya.
         int index = Random.Range(0, clips.Length);
 
         if (clips.Length > 1)
@@ -290,49 +319,15 @@ public class PlayerMovement : MonoBehaviour
         if (rb == null)
             return;
 
-        // Tentukan kecepatan Player.
         float currentSpeed = isSprinting
             ? runSpeed
             : moveSpeed;
 
-        // Terapkan pergerakan.
         rb.linearVelocity = moveInput * currentSpeed;
     }
 
-    // =====================================
-    // INPUT MOVEMENT
-    // =====================================
-
+    // Dipertahankan agar event PlayerInput di Inspector tidak error; arah gerak dibaca dari KeyBindings.Move.
     public void Move(InputAction.CallbackContext context)
     {
-        if (context.canceled)
-        {
-            if (animator != null)
-            {
-                animator.SetBool("isWalking", false);
-
-                animator.SetFloat("LastInputX", moveInput.x);
-                animator.SetFloat("LastInputY", moveInput.y);
-            }
-
-            moveInput = Vector2.zero;
-            return;
-        }
-
-        // Ambil input arah pergerakan.
-        moveInput = Vector2.ClampMagnitude(
-            context.ReadValue<Vector2>(),
-            1f
-        );
-
-        if (animator != null)
-        {
-            bool isWalking = moveInput.sqrMagnitude > 0.01f;
-
-            animator.SetBool("isWalking", isWalking);
-
-            animator.SetFloat("InputX", moveInput.x);
-            animator.SetFloat("InputY", moveInput.y);
-        }
     }
 }

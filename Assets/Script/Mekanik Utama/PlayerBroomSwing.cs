@@ -1,8 +1,7 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 /// <summary>
-/// Spasi = ayunkan sapu. Tikus di dekat Player terpental dan pingsan sementara.
+/// Tombol Stun Tikus (KeyBindings: StunRat) = ayunkan sapu. Tikus di dekat Player terpental dan pingsan sementara.
 /// Pasang di objek Player.
 /// </summary>
 public class PlayerBroomSwing : MonoBehaviour
@@ -31,8 +30,7 @@ public class PlayerBroomSwing : MonoBehaviour
         if (Time.timeScale == 0f)
             return;
 
-        if (Keyboard.current == null ||
-            !Keyboard.current.spaceKey.wasPressedThisFrame)
+        if (!KeyBindings.WasPressed(GameAction.StunRat))
             return;
 
         if (Time.time < nextSwingTime)

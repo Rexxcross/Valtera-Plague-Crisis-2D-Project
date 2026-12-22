@@ -1,0 +1,108 @@
+﻿sep=,
+Scene,Path,Status,Indonesia,English
+Assets/Scenes/Scn_MainMenu.unity,Canvas/Title,ISI,VALTERA'S PLAGUE CRISIS,
+Assets/Scenes/Scn_MainMenu.unity,Canvas/Tagline,ISI,"When Hope Fades, The Plague Rises.",
+Assets/Scenes/Scn_MainMenu.unity,Canvas/StartButton/Text (TMP),SUDAH,MULAI,START
+Assets/Scenes/Scn_MainMenu.unity,Canvas/SettingButton/Text (TMP),SUDAH,PENGATURAN,OPTION
+Assets/Scenes/Scn_MainMenu.unity,Canvas/ExitButton/Text (TMP),SUDAH,KELUAR,EXIT
+Assets/Scenes/SectorSelection.unity,Canvas/Sector01/Title,DINAMIS?,SECTOR 01,
+Assets/Scenes/SectorSelection.unity,Canvas/Sector02/Title,DINAMIS?,SECTOR 02,
+Assets/Scenes/SectorSelection.unity,Canvas/Sector03/Title,DINAMIS?,SECTOR 03,
+Assets/Scenes/SectorSelection.unity,Canvas/Back/Text Back,SUDAH,Kembali,Back
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/GaugePanel/Fill/GlobalLabel,SUDAH,KONTAMINASI GLOBAL,GLOBAL CONTAMINATION
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/GaugePanel/Fill/LocalLabel,SUDAH,KONTAMINASI LOKAL,LOCAL CONTAMINATION
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/WarningChip/Fill/Text,ISI,GAUGE LOKAL KRITIS · BERSIHKAN SEKARANG,
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/ObjectivePanel/Fill/Label,SUDAH,OBJEKTIF,OBJECTIVE
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/ObjectivePanel/Fill/ProgressText,DINAMIS?,Kotoran 0/0,
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/ControlsHint,ISI,WASD  Gerak     ·     Shift  Lari     ·     E  Tahan untuk membersihkan,
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/WaveBanner/Fill/Text,ISI,GELOMBANG WABAH!,
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/PromptRoot/Fill/PromptText,SUDAH,Tahan [E] untuk membersihkan,Hold [E] to clean
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/IntroCard/Kicker,ISI,SEKTOR I,
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/IntroCard/Title,ISI,PEMUKIMAN,
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/IntroCard/Prompt,SUDAH,Tekan tombol apa saja untuk mulai,Press any key to start
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/GameOverPanel/Kicker,SUDAH,SEKTOR TERCEMAR,CONTAMINATED SECTOR
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/GameOverPanel/Title,ISI,GAME OVER,
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/GameOverPanel/Subtitle,SUDAH,Gauge lokal mencapai 100%. Wabah merebut kembali sektor ini.,The local gauge reached 100%. The plague has taken this sector back.
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/GameOverPanel/Buttons/Btn_Ulang dari Awal/Text,SUDAH,Ulang dari Awal,Restart from the Beginning
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/GameOverPanel/Buttons/Btn_Ulang dari Sektor/Text,SUDAH,Ulang dari Sektor,Retry Sector
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/GameOverPanel/Buttons/Btn_Main Menu/Text,SUDAH,Menu Utama,Main Menu
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/GameOverPanel/Buttons/Btn_Exit/Text,SUDAH,Keluar,Exit
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/BadEndingPanel/Kicker,SUDAH,KERAJAAN VALTERA,KINGDOM OF VALTERA
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/BadEndingPanel/Title,ISI,BAD ENDING,
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/BadEndingPanel/Subtitle,SUDAH,Gauge global mencapai 100%. Wabah menyebar ke seluruh kerajaan.,The global gauge reached 100%. The plague has spread across the entire kingdom.
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/BadEndingPanel/Buttons/Btn_Ulang dari Awal/Text,SUDAH,Ulang dari Awal,Restart from the Beginning
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/BadEndingPanel/Buttons/Btn_Main Menu/Text,SUDAH,Menu Utama,Main Menu
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/BadEndingPanel/Buttons/Btn_Exit/Text,SUDAH,Keluar,Exit
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/VictoryPanel/Kicker,SUDAH,SEKTOR BERSIH,SECTOR CLEARED
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/VictoryPanel/Title,ISI,VICTORY,
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/VictoryPanel/Subtitle,SUDAH,Semua kotoran berhasil dibersihkan. Sektor berikutnya terbuka.,All the filth has been cleaned. The next sector is now open.
+Assets/Scenes/Scn_Sector1.unity,UI_Valtera/VictoryPanel/Buttons/Btn_Lanjut ke Sektor Berikutnya/Text,SUDAH,Lanjut ke Sektor Berikutnya,Continue to Next Sector
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/GaugePanel/Fill/GlobalLabel,SUDAH,KONTAMINASI GLOBAL,GLOBAL CONTAMINATION
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/GaugePanel/Fill/LocalLabel,SUDAH,KONTAMINASI LOKAL,LOCAL CONTAMINATION
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/WarningChip/Fill/Text,ISI,GAUGE LOKAL KRITIS · BERSIHKAN SEKARANG,
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/ObjectivePanel/Fill/Label,SUDAH,OBJEKTIF,OBJECTIVE
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/ObjectivePanel/Fill/ProgressText,DINAMIS?,Kotoran 0/0,
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/ControlsHint,ISI,WASD  Gerak     ·     Shift  Lari     ·     E  Tahan untuk membersihkan,
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/WaveBanner/Fill/Text,ISI,GELOMBANG WABAH!,
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/PromptRoot/Fill/PromptText,SUDAH,Tahan [E] untuk membersihkan,Hold [E] to clean
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/IntroCard/Kicker,ISI,SEKTOR II,
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/IntroCard/Title,ISI,PEMUKIMAN,
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/IntroCard/Prompt,SUDAH,Tekan tombol apa saja untuk mulai,Press any key to start
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/GameOverPanel/Kicker,SUDAH,SEKTOR TERCEMAR,CONTAMINATED SECTOR
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/GameOverPanel/Title,ISI,GAME OVER,
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/GameOverPanel/Subtitle,SUDAH,Gauge lokal mencapai 100%. Wabah merebut kembali sektor ini.,The local gauge reached 100%. The plague has taken this sector back.
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/GameOverPanel/Buttons/Btn_Ulang dari Awal/Text,SUDAH,Ulang dari Awal,Restart from the Beginning
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/GameOverPanel/Buttons/Btn_Ulang dari Sektor/Text,SUDAH,Ulang dari Sektor,Retry Sector
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/GameOverPanel/Buttons/Btn_Main Menu/Text,SUDAH,Menu Utama,Main Menu
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/GameOverPanel/Buttons/Btn_Exit/Text,SUDAH,Keluar,Exit
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/BadEndingPanel/Kicker,SUDAH,KERAJAAN VALTERA,KINGDOM OF VALTERA
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/BadEndingPanel/Title,ISI,BAD ENDING,
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/BadEndingPanel/Subtitle,SUDAH,Gauge global mencapai 100%. Wabah menyebar ke seluruh kerajaan.,The global gauge reached 100%. The plague has spread across the entire kingdom.
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/BadEndingPanel/Buttons/Btn_Ulang dari Awal/Text,SUDAH,Ulang dari Awal,Restart from the Beginning
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/BadEndingPanel/Buttons/Btn_Main Menu/Text,SUDAH,Menu Utama,Main Menu
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/BadEndingPanel/Buttons/Btn_Exit/Text,SUDAH,Keluar,Exit
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/VictoryPanel/Kicker,SUDAH,SEKTOR BERSIH,SECTOR CLEARED
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/VictoryPanel/Title,ISI,VICTORY,
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/VictoryPanel/Subtitle,SUDAH,Semua kotoran berhasil dibersihkan. Sektor berikutnya terbuka.,All the filth has been cleaned. The next sector is now open.
+Assets/Scenes/Scn_Sector2.unity,UI_Valtera/VictoryPanel/Buttons/Btn_Lanjut ke Sektor Berikutnya/Text,SUDAH,Lanjut ke Sektor Berikutnya,Continue to Next Sector
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/GaugePanel/Fill/GlobalLabel,SUDAH,KONTAMINASI GLOBAL,GLOBAL CONTAMINATION
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/GaugePanel/Fill/LocalLabel,SUDAH,KONTAMINASI LOKAL,LOCAL CONTAMINATION
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/WarningChip/Fill/Text,ISI,GAUGE LOKAL KRITIS · BERSIHKAN SEKARANG,
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/ObjectivePanel/Fill/Label,SUDAH,OBJEKTIF,OBJECTIVE
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/ObjectivePanel/Fill/ProgressText,DINAMIS?,Kotoran 0/0,
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/ControlsHint,ISI,WASD  Gerak     ·     Shift  Lari     ·     E  Tahan untuk membersihkan,
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/WaveBanner/Fill/Text,ISI,GELOMBANG WABAH!,
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/PromptRoot/Fill/PromptText,SUDAH,Tahan [E] untuk membersihkan,Hold [E] to clean
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/IntroCard/Kicker,ISI,SEKTOR III,
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/IntroCard/Title,ISI,PEMUKIMAN,
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/IntroCard/Prompt,SUDAH,Tekan tombol apa saja untuk mulai,Press any key to start
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/GameOverPanel/Kicker,SUDAH,SEKTOR TERCEMAR,CONTAMINATED SECTOR
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/GameOverPanel/Title,ISI,GAME OVER,
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/GameOverPanel/Subtitle,SUDAH,Gauge lokal mencapai 100%. Wabah merebut kembali sektor ini.,The local gauge reached 100%. The plague has taken this sector back.
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/GameOverPanel/Buttons/Btn_Ulang dari Awal/Text,SUDAH,Ulang dari Awal,Restart from the Beginning
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/GameOverPanel/Buttons/Btn_Ulang dari Sektor/Text,SUDAH,Ulang dari Sektor,Retry Sector
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/GameOverPanel/Buttons/Btn_Main Menu/Text,SUDAH,Menu Utama,Main Menu
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/GameOverPanel/Buttons/Btn_Exit/Text,SUDAH,Keluar,Exit
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/BadEndingPanel/Kicker,SUDAH,KERAJAAN VALTERA,KINGDOM OF VALTERA
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/BadEndingPanel/Title,ISI,BAD ENDING,
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/BadEndingPanel/Subtitle,SUDAH,Gauge global mencapai 100%. Wabah menyebar ke seluruh kerajaan.,The global gauge reached 100%. The plague has spread across the entire kingdom.
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/BadEndingPanel/Buttons/Btn_Ulang dari Awal/Text,SUDAH,Ulang dari Awal,Restart from the Beginning
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/BadEndingPanel/Buttons/Btn_Main Menu/Text,SUDAH,Menu Utama,Main Menu
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/BadEndingPanel/Buttons/Btn_Exit/Text,SUDAH,Keluar,Exit
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/VictoryPanel/Kicker,SUDAH,SEKTOR BERSIH,SECTOR CLEARED
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/VictoryPanel/Title,ISI,VICTORY,
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/VictoryPanel/Subtitle,SUDAH,Semua kotoran berhasil dibersihkan. Sektor berikutnya terbuka.,All the filth has been cleaned. The next sector is now open.
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/VictoryPanel/Buttons/Btn_Lanjut ke Sektor Berikutnya/Text,SUDAH,Lanjut ke Sektor Berikutnya,Continue to Next Sector
+Assets/Scenes/PauseMenu.unity,_Template (nonaktif)/Teks,SUDAH,DIJEDA,PAUSED
+Assets/Scenes/PauseMenu.unity,PauseMenu/Canvas/Root/Panel Pause/Titles/Title,SUDAH,DI-JEDA,PAUSED
+Assets/Scenes/PauseMenu.unity,PauseMenu/Canvas/Root/Panel Pause/Btn_Back_Resume/Label,SUDAH,LANJUT,RESUME
+Assets/Scenes/PauseMenu.unity,PauseMenu/Canvas/Root/Panel Pause/Btn_Settings/Label,SUDAH,PENGATURAN,Setting
+Assets/Scenes/PauseMenu.unity,PauseMenu/Canvas/Root/Panel Pause/Btn_Exit/Label,SUDAH,KELUAR,Out
+Assets/Scenes/PauseMenu.unity,PauseMenu/Canvas/Root/Panel Setting/Title,SUDAH,PENGATURAN,SETTING
+Assets/Scenes/PauseMenu.unity,PauseMenu/Canvas/Root/Panel Setting/Volume Label,DINAMIS?,Volume  100%,
+Assets/Scenes/PauseMenu.unity,PauseMenu/Canvas/Root/Panel Setting/Btn_Fullscreen/Label,DINAMIS?,Fullscreen: On,
+Assets/Scenes/PauseMenu.unity,PauseMenu/Canvas/Root/Panel Setting/Btn_Back_Settings/Label,SUDAH,KEMBALI,Back
+Assets/Scenes/PauseMenu.unity,PauseMenu/Canvas/Root/Panel Confirm/Title,ISI,CONFIRM,
+Assets/Scenes/PauseMenu.unity,PauseMenu/Canvas/Root/Panel Confirm/Message,ISI,Are you sure?,
+Assets/Scenes/PauseMenu.unity,PauseMenu/Canvas/Root/Panel Confirm/Btn_ConfirmYes/Label,SUDAH,YA,Yes
+Assets/Scenes/PauseMenu.unity,PauseMenu/Canvas/Root/Panel Confirm/Btn_Back_Cancel/Label,SUDAH,TIDAK,No
