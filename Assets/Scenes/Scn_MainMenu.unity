@@ -666,6 +666,7 @@ GameObject:
   - component: {fileID: 398947968}
   - component: {fileID: 398947970}
   - component: {fileID: 398947969}
+  - component: {fileID: 398947971}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -792,6 +793,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 398947967}
   m_CullTransparentMesh: 1
+--- !u!114 &398947971
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 398947967}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: VALTERA'S PLAGUE CRISIS
+  english: VALTERA'S PLAGUE CRISIS
 --- !u!1 &407058733
 GameObject:
   m_ObjectHideFlags: 0
@@ -972,8 +987,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -431.34, y: -183}
-  m_SizeDelta: {x: 260, y: 90}
+  m_AnchoredPosition: {x: -425.44714, y: -183}
+  m_SizeDelta: {x: 306.8809, y: 90}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &453881062
 MonoBehaviour:
@@ -1631,9 +1646,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIAudioManager
   navigateClip: {fileID: 8300000, guid: ed1f8c74f213f684c8e550195efbec17, type: 3}
   navigateVolume: 0.5
-  clickOpenClip: {fileID: 8300000, guid: 48f8329143994654cb7c340ddfe44666, type: 3}
+  clickOpenClip: {fileID: 8300000, guid: 9b587b29d27fba24eb876b88623722cf, type: 3}
   clickOpenVolume: 0.5
-  clickCloseClip: {fileID: 8300000, guid: 260de5477566e834d911e7f70469e0f9, type: 3}
+  clickCloseClip: {fileID: 8300000, guid: 9a8e7bf9bf446bd49b8020a4ee8c97aa, type: 3}
   clickCloseVolume: 0.5
   autoAttachToButtons: 1
 --- !u!4 &993041382
@@ -1662,6 +1677,7 @@ GameObject:
   - component: {fileID: 1009232594}
   - component: {fileID: 1009232596}
   - component: {fileID: 1009232595}
+  - component: {fileID: 1009232597}
   m_Layer: 5
   m_Name: Tagline
   m_TagString: Untagged
@@ -1788,6 +1804,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1009232593}
   m_CullTransparentMesh: 1
+--- !u!114 &1009232597
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1009232593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: When Hope Fades, The Plague Rises.
+  english: When Hope Fades, The Plague Rises.
 --- !u!1 &1066225820
 GameObject:
   m_ObjectHideFlags: 0
@@ -2712,8 +2742,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -432, y: -93}
-  m_SizeDelta: {x: 260, y: 90}
+  m_AnchoredPosition: {x: -426.2262, y: -93}
+  m_SizeDelta: {x: 306.8809, y: 90}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2054686065
 MonoBehaviour:
@@ -2860,8 +2890,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -432, y: -273}
-  m_SizeDelta: {x: 260, y: 90}
+  m_AnchoredPosition: {x: -426.2262, y: -273}
+  m_SizeDelta: {x: 306.8809, y: 90}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2135785852
 MonoBehaviour:
@@ -4290,13 +4320,29 @@ PrefabInstance:
       value: MusicManager
       objectReference: {fileID: 0}
     - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
+      propertyPath: tracks.Array.data[0].clip
+      value: 
+      objectReference: {fileID: 8300000, guid: 6690cd3c093de034ba2ae726032a0002, type: 3}
+    - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
       propertyPath: tracks.Array.data[1].clip
       value: 
-      objectReference: {fileID: 8300000, guid: 1566670eb8dee374aa93e13de3eb8495, type: 3}
+      objectReference: {fileID: 8300000, guid: 6690cd3c093de034ba2ae726032a0002, type: 3}
     - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
       propertyPath: tracks.Array.data[2].clip
       value: 
-      objectReference: {fileID: 8300000, guid: 1566670eb8dee374aa93e13de3eb8495, type: 3}
+      objectReference: {fileID: 8300000, guid: fca51692f075bf347bc1b77f963d1bbd, type: 3}
+    - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
+      propertyPath: tracks.Array.data[2].volume
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
+      propertyPath: tracks.Array.data[3].volume
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
+      propertyPath: tracks.Array.data[4].volume
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 6205861744079442578, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
       propertyPath: m_LocalPosition.x
       value: -1.03287
@@ -4722,7 +4768,6 @@ SceneRoots:
   - {fileID: 1670789330554820090}
   - {fileID: 1459133809}
   - {fileID: 525077905}
-  - {fileID: 117025280}
   - {fileID: 722168752}
   - {fileID: 407058735}
   - {fileID: 1277582262}
@@ -4731,5 +4776,6 @@ SceneRoots:
   - {fileID: 1066225822}
   - {fileID: 806129256}
   - {fileID: 1164001675}
+  - {fileID: 117025280}
   - {fileID: 993041382}
   - {fileID: 5753874536307763345}
