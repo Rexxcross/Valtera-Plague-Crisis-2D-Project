@@ -1,0 +1,5 @@
+﻿Teks yang diisi lewat script dan belum dua bahasa (belum memakai Tr).
+Ubah menjadi GameSettings.Tr("Indonesia", "English"), atau kirim laporan ini agar dibantu.
+
+ContaminationGaugeManager.cs:577   comboText.text = combo > 1 ? "KOMBO ×" + combo : "";
+SettingsPanel.cs:592   resolutionLabel.text = r.x + " x " + r.y;

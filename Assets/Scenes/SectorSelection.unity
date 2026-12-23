@@ -659,6 +659,7 @@ GameObject:
   - component: {fileID: 551976398}
   - component: {fileID: 551976400}
   - component: {fileID: 551976399}
+  - component: {fileID: 551976401}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -785,6 +786,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 551976397}
   m_CullTransparentMesh: 1
+--- !u!114 &551976401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 551976397}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: SEKTOR 03
+  english: SECTOR 03
 --- !u!1 &580936059
 GameObject:
   m_ObjectHideFlags: 0
@@ -796,6 +811,7 @@ GameObject:
   - component: {fileID: 580936060}
   - component: {fileID: 580936062}
   - component: {fileID: 580936061}
+  - component: {fileID: 580936063}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -922,6 +938,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 580936059}
   m_CullTransparentMesh: 1
+--- !u!114 &580936063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 580936059}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: SEKTOR 02
+  english: SECTOR 02
 --- !u!1 &602467944
 GameObject:
   m_ObjectHideFlags: 0
@@ -1050,6 +1080,7 @@ GameObject:
   - component: {fileID: 633156830}
   - component: {fileID: 633156832}
   - component: {fileID: 633156831}
+  - component: {fileID: 633156833}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -1176,6 +1207,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 633156829}
   m_CullTransparentMesh: 1
+--- !u!114 &633156833
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 633156829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632b7db55a4b881479c0c5608b82846e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
+  indonesia: SEKTOR 01
+  english: SECTOR 01
 --- !u!1 &663960510
 GameObject:
   m_ObjectHideFlags: 0
@@ -1634,7 +1679,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 184.8, y: 86.415}
+  m_SizeDelta: {x: 345.7, y: 86.415}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &955766847
 MonoBehaviour:
