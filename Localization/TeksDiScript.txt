@@ -2,4 +2,6 @@
 Ubah menjadi GameSettings.Tr("Indonesia", "English"), atau kirim laporan ini agar dibantu.
 
 ContaminationGaugeManager.cs:577   comboText.text = combo > 1 ? "KOMBO ×" + combo : "";
+TrapShopUI.cs:191   card.status.text = "Level " + TrapProgress.CountLevel + "/" + countPrices.Length;
+TrapShopUI.cs:200   card.status.text = "Level " + TrapProgress.DurationLevel + "/" + durationPrices.Length;
 SettingsPanel.cs:592   resolutionLabel.text = r.x + " x " + r.y;

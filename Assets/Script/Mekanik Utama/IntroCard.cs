@@ -19,14 +19,22 @@ public class IntroCard : MonoBehaviour
         shownScenes.Clear();
     }
 
-    [Header("Isi Kartu")]
-    [SerializeField] private string kicker = "SEKTOR 1";
-    [SerializeField] private string title = "PEMUKIMAN";
-    [SerializeField, TextArea(3, 6)]
-    private string body =
+    private const string DefaultKicker = "SEKTOR 1";
+    private const string DefaultTitle = "PEMUKIMAN";
+    private const string DefaultBody =
         "Wabah telah menyebar di Kerajaan Valtera. " +
         "Sebagai Cleaner, tugas Anda membersihkan sisa kontaminasi " +
         "sebelum seluruh kerajaan jatuh.";
+
+    [Header("Isi Kartu (Indonesia)")]
+    [SerializeField] private string kicker = DefaultKicker;
+    [SerializeField] private string title = DefaultTitle;
+    [SerializeField, TextArea(3, 6)] private string body = DefaultBody;
+
+    [Header("Isi Kartu (English)")]
+    [SerializeField] private string kickerEnglish = "";
+    [SerializeField] private string titleEnglish = "";
+    [SerializeField, TextArea(3, 6)] private string bodyEnglish = "";
 
     [Header("UI (diisi otomatis oleh Valtera > Bangun UI Sektor)")]
     [SerializeField] private CanvasGroup cardGroup;
@@ -76,9 +84,15 @@ public class IntroCard : MonoBehaviour
 
         Time.timeScale = 0f;
 
-        if (kickerText != null) kickerText.text = kicker;
-        if (titleText != null) titleText.text = title;
-        if (bodyText != null) bodyText.text = body;
+        SetCardText(kickerText, kicker, kickerEnglish,
+            DefaultKicker, "SECTOR 1");
+        SetCardText(titleText, title, titleEnglish,
+            DefaultTitle, "SETTLEMENT");
+        SetCardText(bodyText, body, bodyEnglish,
+            DefaultBody,
+            "The plague has spread across the Kingdom of Valtera. " +
+            "As a Cleaner, your task is to clear the remaining contamination " +
+            "before the entire kingdom falls.");
 
         cardGroup.blocksRaycasts = true;
 
@@ -110,6 +124,29 @@ public class IntroCard : MonoBehaviour
         cardGroup.gameObject.SetActive(false);
 
         Time.timeScale = 1f;
+    }
+
+    private static void SetCardText(TMP_Text target,
+        string indonesia, string english,
+        string defaultIndonesia, string defaultEnglish)
+    {
+        if (target == null)
+            return;
+
+        // Teks ini diatur IntroCard, jadi LocalizedText (jika ada) tidak boleh menimpanya.
+        LocalizedText localized = target.GetComponent<LocalizedText>();
+
+        if (localized != null)
+            localized.enabled = false;
+
+        // Terjemahan bawaan hanya dipakai jika teks Indonesianya masih bawaan.
+        if (string.IsNullOrEmpty(english) && indonesia == defaultIndonesia)
+            english = defaultEnglish;
+
+        // Kolom English kosong: tetap tampilkan teks Indonesia.
+        target.text = string.IsNullOrEmpty(english)
+            ? indonesia
+            : GameSettings.Tr(indonesia, english);
     }
 
     private IEnumerator Fade(float from, float to)
