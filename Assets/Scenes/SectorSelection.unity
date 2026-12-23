@@ -423,6 +423,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de26c227c1be06d4f978cb039db4a23c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SectorHover
+  sceneName: Scn_Sector2
   art: {fileID: 2000692381}
   lockedIcon: {fileID: 138544637}
   isLocked: 1
@@ -1014,6 +1015,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de26c227c1be06d4f978cb039db4a23c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SectorHover
+  sceneName: Scn_Sector1
   art: {fileID: 695166019}
   lockedIcon: {fileID: 1288347514}
   isLocked: 0
@@ -2133,12 +2135,15 @@ MonoBehaviour:
   transitionDelay: 0.2
   sectors:
   - sceneName: Scn_Sector1
+    hover: {fileID: 602467948}
     button: {fileID: 1700483977}
     lockIcon: {fileID: 1288347514}
   - sceneName: Scn_Sector2
+    hover: {fileID: 413815821}
     button: {fileID: 713785814}
     lockIcon: {fileID: 138544637}
   - sceneName: Scn_Sector3
+    hover: {fileID: 2057217643}
     button: {fileID: 1786609862}
     lockIcon: {fileID: 138544637}
 --- !u!1 &1667570911
@@ -3185,6 +3190,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de26c227c1be06d4f978cb039db4a23c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SectorHover
+  sceneName: Scn_Sector3
   art: {fileID: 2086892163}
   lockedIcon: {fileID: 663960510}
   isLocked: 1
