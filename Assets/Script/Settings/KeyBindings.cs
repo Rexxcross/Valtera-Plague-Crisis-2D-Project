@@ -13,8 +13,7 @@ public enum GameAction
     Run,
     Clean,
     StunRat,
-    Trap,
-    Skill
+    Trap
 }
 
 /// <summary>Hasil usaha memasang tombol ke sebuah aksi.</summary>
@@ -82,7 +81,6 @@ public static class KeyBindings
             case GameAction.Clean:     return slot == 0 ? Key.E : Key.None;
             case GameAction.StunRat:   return slot == 0 ? Key.Space : Key.None;
             case GameAction.Trap:      return slot == 0 ? Key.Q : Key.None;
-            case GameAction.Skill:     return slot == 0 ? Key.R : Key.None;
         }
 
         return Key.None;
@@ -345,7 +343,6 @@ public static class KeyBindings
             case GameAction.Clean:     return GameSettings.Tr("Bersihkan", "Clean");
             case GameAction.StunRat:   return GameSettings.Tr("Stun Tikus", "Stun Rat");
             case GameAction.Trap:      return GameSettings.Tr("Pasang Perangkap", "Place Trap");
-            case GameAction.Skill:     return GameSettings.Tr("Skill", "Skill");
         }
 
         return action.ToString();
@@ -420,7 +417,6 @@ public static class KeyBindings
                sep + Label(GameAction.Run) + "  " + GameSettings.Tr("Lari", "Run") +
                sep + Label(GameAction.Clean) + "  " + GameSettings.Tr("Tahan untuk membersihkan", "Hold to clean") +
                sep + Label(GameAction.StunRat) + "  " + GameSettings.Tr("Stun tikus", "Stun rats") +
-               sep + Label(GameAction.Trap) + "  " + GameSettings.Tr("Perangkap", "Trap") +
-               sep + Label(GameAction.Skill) + "  " + GameSettings.Tr("Skill", "Skill");
+               sep + Label(GameAction.Trap) + "  " + GameSettings.Tr("Perangkap", "Trap");
     }
 }
