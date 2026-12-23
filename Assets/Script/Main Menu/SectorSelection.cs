@@ -11,9 +11,13 @@ public class SectorSelection : MonoBehaviour
         [Tooltip("Nama scene sektor (harus ada di Build Settings)")]
         public string sceneName = "Scn_Sector1";
 
+        [Tooltip("Komponen SectorHover pada objek sektor")]
+        public SectorHover hover;
+
+        [Tooltip("Opsional: komponen Button jika memakai tombol UI standar")]
         public Button button;
 
-        [Tooltip("Opsional: gambar gembok, disembunyikan jika sektor sudah terbuka")]
+        [Tooltip("Opsional: gambar gembok terpisah jika tidak memakai SectorHover")]
         public GameObject lockIcon;
     }
 
@@ -24,7 +28,7 @@ public class SectorSelection : MonoBehaviour
 
     private bool leaving = false;
 
-    [Header("Daftar Sektor (opsional, untuk gembok otomatis)")]
+    [Header("Daftar Sektor (gembok otomatis sesuai GameProgress)")]
     [SerializeField] private SectorEntry[] sectors;
 
 
@@ -35,7 +39,11 @@ public class SectorSelection : MonoBehaviour
     private void Start()
     {
         Time.timeScale = 1f;
+        RefreshSectors();
+    }
 
+    public void RefreshSectors()
+    {
         if (sectors == null)
             return;
 
@@ -45,22 +53,31 @@ public class SectorSelection : MonoBehaviour
                 continue;
 
             int index = GameProgress.IndexOf(entry.sceneName);
+            bool unlocked = index < 0 || GameProgress.IsUnlocked(index);
 
-            bool unlocked =
-                index < 0 || GameProgress.IsUnlocked(index);
+            SectorHover targetHover = entry.hover != null
+                ? entry.hover
+                : (entry.button != null ? entry.button.GetComponent<SectorHover>() : null);
+
+            if (targetHover != null)
+            {
+                targetHover.SetLocked(!unlocked, true);
+
+                if (targetHover.onEnterSector.GetPersistentEventCount() == 0)
+                {
+                    string scene = entry.sceneName;
+                    targetHover.onEnterSector.AddListener(() => SelectSector(scene));
+                }
+            }
 
             if (entry.button != null)
             {
                 entry.button.interactable = unlocked;
 
-                // Pasang klik otomatis hanya jika tombol belum punya OnClick
-                // dari Inspector (agar tidak terpanggil dua kali).
                 if (entry.button.onClick.GetPersistentEventCount() == 0)
                 {
                     string scene = entry.sceneName;
-
-                    entry.button.onClick.AddListener(
-                        () => SelectSector(scene));
+                    entry.button.onClick.AddListener(() => SelectSector(scene));
                 }
             }
 
@@ -72,7 +89,6 @@ public class SectorSelection : MonoBehaviour
 
     // =====================================
     // PILIH SEKTOR
-    // (nama fungsi sama dengan script lama, jadi OnClick lama tetap jalan)
     // =====================================
 
     public void SelectSector(string sceneName)
@@ -97,7 +113,6 @@ public class SectorSelection : MonoBehaviour
             return;
         }
 
-        // Sektor pertama yang dipilih = awal permainan ("Ulang dari Awal").
         GameProgress.RegisterSectorSelected(sceneName);
 
         leaving = true;
@@ -115,7 +130,6 @@ public class SectorSelection : MonoBehaviour
         StartCoroutine(LoadAfterDelay(mainMenuSceneName));
     }
 
-    // Beri waktu suara klik (Open / Close) selesai, lalu muat scene tanpa membekukan layar.
     private IEnumerator LoadAfterDelay(string sceneName)
     {
         yield return new WaitForSecondsRealtime(transitionDelay);
