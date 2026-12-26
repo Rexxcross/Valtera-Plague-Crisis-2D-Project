@@ -16,6 +16,25 @@ public static class TrapProgress
     public static int CountLevel => PlayerPrefs.GetInt(CountKey, 0);
     public static int DurationLevel => PlayerPrefs.GetInt(DurationKey, 0);
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void EnforceFullscreenOnLaunch()
+    {
+        int w = Display.main != null && Display.main.systemWidth > 0
+            ? Display.main.systemWidth
+            : Screen.currentResolution.width;
+        int h = Display.main != null && Display.main.systemHeight > 0
+            ? Display.main.systemHeight
+            : Screen.currentResolution.height;
+
+        if (w > 0 && h > 0)
+            Screen.SetResolution(w, h, FullScreenMode.FullScreenWindow);
+        else
+            Screen.fullScreenMode = FullScreenMode.FullScreenWindow;
+
+        Screen.fullScreen = true;
+        GameSettings.SetFullscreen(true);
+    }
+
     public static void AddCoins(int amount)
     {
         if (amount <= 0)

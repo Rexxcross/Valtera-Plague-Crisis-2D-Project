@@ -43,7 +43,7 @@ public static class TrapShopBuilder
 
         Canvas canvas = root.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 50;
+        canvas.sortingOrder = 100;
 
         CanvasScaler scaler = root.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -51,9 +51,6 @@ public static class TrapShopBuilder
         scaler.matchWidthOrHeight = 0.5f;
 
         TrapShopUI shop = root.AddComponent<TrapShopUI>();
-
-        shop.openButton = MakeButton("OpenButton", root.transform, new Vector2(1f, 0f),
-            new Vector2(-40f, 40f), new Vector2(240f, 80f), out shop.openLabel);
 
         // Panel gelap selayar, sekaligus menahan klik ke UI di belakangnya.
         RectTransform panel = MakeImage("Panel", root.transform, new Color(0f, 0f, 0f, 0.7f));
@@ -68,8 +65,37 @@ public static class TrapShopBuilder
 
         shop.headerText = MakeText("Header", window, Top, new Vector2(0f, -30f),
             new Vector2(600f, 70f), 52f, Orange);
-        shop.coinText = MakeText("Coins", window, Top, new Vector2(0f, -105f),
-            new Vector2(600f, 50f), 34f, Color.white);
+
+        // Baris koin: angka koin di sebelah kiri, ikon koin di sebelah kanannya.
+        GameObject coinRow = new GameObject("CoinRow", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+        coinRow.transform.SetParent(window, false);
+        RectTransform coinRowRect = (RectTransform)coinRow.transform;
+        Place(coinRowRect, Top, new Vector2(0f, -105f), new Vector2(600f, 52f));
+
+        HorizontalLayoutGroup coinLayout = coinRow.GetComponent<HorizontalLayoutGroup>();
+        coinLayout.childAlignment = TextAnchor.MiddleCenter;
+        coinLayout.spacing = 12f;
+        coinLayout.childControlWidth = false;
+        coinLayout.childControlHeight = false;
+        coinLayout.childForceExpandWidth = false;
+        coinLayout.childForceExpandHeight = false;
+
+        shop.coinText = MakeText("Coins", coinRowRect, Center, Vector2.zero,
+            new Vector2(200f, 50f), 36f, Color.white);
+        shop.coinText.alignment = TextAlignmentOptions.Right;
+        shop.coinText.fontStyle = FontStyles.Bold;
+        shop.coinText.text = "0";
+        ContentSizeFitter fitter = shop.coinText.gameObject.AddComponent<ContentSizeFitter>();
+        fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        GameObject iconGo = new GameObject("CoinIcon", typeof(RectTransform), typeof(Image));
+        iconGo.transform.SetParent(coinRowRect, false);
+        ((RectTransform)iconGo.transform).sizeDelta = new Vector2(40f, 40f);
+        shop.coinIcon = iconGo.GetComponent<Image>();
+        shop.coinIcon.sprite = TrapShopUI.CreateDefaultCoinSprite();
+        shop.coinIcon.preserveAspect = true;
+        shop.coinIcon.raycastTarget = false;
 
         shop.cards = new TrapShopUI.Card[types.Length];
 
@@ -148,10 +174,6 @@ public static class TrapShopBuilder
         button.targetGraphic = rect.GetComponent<Image>();
 
         label = MakeText("Label", rect, Center, Vector2.zero, size, 30f, Color.black);
-
-        // Tombol TOKO tidak boleh ikut terpilih lewat Spasi atau Enter saat bermain.
-        if (name == "OpenButton")
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
 
         return button;
     }
