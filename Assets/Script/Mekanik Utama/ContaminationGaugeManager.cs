@@ -29,6 +29,7 @@ public class ContaminationGaugeManager : MonoBehaviour
         savedGlobalContamination = 0f;
         globalProgressInitialized = false;
         globalAtSectorStart = 0f;
+        SectorLeaderboard.ResetCurrentRun();
     }
 
     // Dipanggil sebelum mengulang sektor, agar Global tidak
@@ -258,6 +259,7 @@ public class ContaminationGaugeManager : MonoBehaviour
             );
 
             globalProgressInitialized = true;
+            SectorLeaderboard.ResetCurrentRun();
         }
 
         globalContamination = Mathf.Clamp(
@@ -550,6 +552,12 @@ public class ContaminationGaugeManager : MonoBehaviour
     public void StopSector()
     {
         sectorEnded = true;
+
+        SectorLeaderboard.RecordSectorTime(
+            gameObject.scene.name,
+            elapsedTime,
+            CalculateStars(),
+            TrapProgress.Coins);
 
         SaveGlobalProgress();
         SnapUI();

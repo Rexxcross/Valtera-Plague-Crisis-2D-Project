@@ -12,7 +12,7 @@ using UnityEditor.SceneManagement;
 
 /// <summary>
 /// UI khusus berakhirnya permainan (Tamat / Good Ending) untuk Sektor 3 (sektor terakhir).
-/// Langsung menggantikan VictoryPanel ("Lanjut ke Sektor Berikutnya") milik UI_Valtera saat Sektor 3 selesai.
+/// Menampilkan tombol "Lihat Leaderboard" untuk melihat peringkat waktu seluruh sektor.
 /// </summary>
 public class FinalEndingUI : MonoBehaviour
 {
@@ -43,12 +43,11 @@ public class FinalEndingUI : MonoBehaviour
     [SerializeField] private TMP_Text epilogueText;
     [SerializeField] private TMP_Text summaryText;
     [SerializeField] private TMP_Text statsText;
-    [SerializeField] private Button exitButton;
-    [SerializeField] private TMP_Text exitLabel;
+    [SerializeField] private Button leaderboardButton;
+    [SerializeField] private TMP_Text leaderboardLabel;
 
     private ContaminationGaugeManager gaugeManager;
     private PlayerSweep playerSweep;
-    private GameOverUI gameOverUI;
     private TrapShopUI trapShopUI;
 
     private GameObject standardVictoryPanel;
@@ -88,7 +87,6 @@ public class FinalEndingUI : MonoBehaviour
     {
         gaugeManager = FindAnyObjectByType<ContaminationGaugeManager>();
         playerSweep = FindAnyObjectByType<PlayerSweep>();
-        gameOverUI = FindAnyObjectByType<GameOverUI>(FindObjectsInactive.Include);
         trapShopUI = FindAnyObjectByType<TrapShopUI>(FindObjectsInactive.Include);
 
         ResolveValteraUiReferences();
@@ -106,7 +104,6 @@ public class FinalEndingUI : MonoBehaviour
 
     private void LateUpdate()
     {
-        // Jangan tampilkan layar tamat jika pemain kalah (Game Over / Bad Ending).
         if (gaugeManager != null && gaugeManager.IsGameOver)
             return;
 
@@ -119,15 +116,12 @@ public class FinalEndingUI : MonoBehaviour
             if (!victoryTriggeredBySweep && !victoryTriggeredByCount)
                 return;
 
-            // Ambil teks statistik yang baru saja diisi PlayerSweep sebelum VictoryPanel disembunyikan.
             if (standardVictoryStats != null && !string.IsNullOrWhiteSpace(standardVictoryStats.text))
                 cachedVictoryStats = standardVictoryStats.text;
 
-            // Sembunyikan VictoryPanel bawaan ("Lanjut ke Sektor Berikutnya") agar tidak muncul.
             if (standardVictoryPanel != null && standardVictoryPanel.activeSelf)
                 standardVictoryPanel.SetActive(false);
 
-            // Jika opsi toko diaktifkan, tunggu pemain menutup toko dulu sebelum layar tamat muncul.
             if (openShopBeforeEnding && trapShopUI != null && trapShopUI.panel != null && trapShopUI.panel.activeSelf)
                 return;
 
@@ -135,7 +129,6 @@ public class FinalEndingUI : MonoBehaviour
             return;
         }
 
-        // Pastikan panel Victory biasa, banner gelombang, dan toko tidak menimpa layar tamat.
         if (standardVictoryPanel != null && standardVictoryPanel.activeSelf)
             standardVictoryPanel.SetActive(false);
 
@@ -149,13 +142,17 @@ public class FinalEndingUI : MonoBehaviour
             trapShopUI.panel.SetActive(false);
     }
 
-    /// <summary>Menampilkan UI akhir permainan (Tamat).</summary>
+    /// <summary>Menampilkan UI akhir permainan (Tamat) dan menyimpan catatan waktu ke Leaderboard.</summary>
     public void ShowEnding()
     {
         if (endingShown)
             return;
 
         endingShown = true;
+
+        float s3Time = gaugeManager != null ? gaugeManager.ElapsedTime : 0f;
+        int s3Stars = gaugeManager != null ? gaugeManager.CalculateStars() : 0;
+        SectorLeaderboard.SubmitCurrentRun(s3Time, s3Stars);
 
         if (endingPanel == null)
             BuildRuntimeEndingUI();
@@ -190,8 +187,8 @@ public class FinalEndingUI : MonoBehaviour
         StopAllCoroutines();
         StartCoroutine(FadeInRoutine());
 
-        if (EventSystem.current != null && exitButton != null)
-            EventSystem.current.SetSelectedGameObject(exitButton.gameObject);
+        if (EventSystem.current != null && leaderboardButton != null)
+            EventSystem.current.SetSelectedGameObject(leaderboardButton.gameObject);
     }
 
     private IEnumerator FadeInRoutine()
@@ -240,23 +237,28 @@ public class FinalEndingUI : MonoBehaviour
 
         if (statsText != null)
         {
+            float totalRunTime = SectorLeaderboard.GetCurrentRunTotalTime();
+            string totalTimeText = totalRunTime > 0f
+                ? GameSettings.Tr("Total Waktu: ", "Total Time: ") + SectorLeaderboard.FormatTime(totalRunTime) + "   ·   "
+                : "";
+
             string baseStats = !string.IsNullOrWhiteSpace(cachedVictoryStats)
                 ? cachedVictoryStats
                 : (standardVictoryStats != null && !string.IsNullOrWhiteSpace(standardVictoryStats.text)
                     ? standardVictoryStats.text
                     : GameSettings.Tr("Semua Kotoran Bersih", "All Dirt Cleansed"));
 
-            statsText.text = baseStats + "   ·   " +
+            statsText.text = totalTimeText + baseStats + "   ·   " +
                              GameSettings.Tr("Total Koin: ", "Total Coins: ") +
                              TrapProgress.Coins;
         }
 
-        if (exitLabel != null)
-            exitLabel.text = GameSettings.Tr("Keluar", "Exit");
+        if (leaderboardLabel != null)
+            leaderboardLabel.text = GameSettings.Tr("Lihat Leaderboard", "View Leaderboard");
     }
 
     // =====================================
-    // AKSI TOMBOL KELUAR
+    // AKSI TOMBOL LIHAT LEADERBOARD
     // =====================================
 
     private void WireButtons()
@@ -266,23 +268,18 @@ public class FinalEndingUI : MonoBehaviour
 
         buttonsWired = true;
 
-        if (exitButton != null)
-            exitButton.onClick.AddListener(OnClickExit);
+        if (leaderboardButton != null)
+        {
+            leaderboardButton.onClick.RemoveAllListeners();
+            leaderboardButton.onClick.AddListener(OnClickViewLeaderboard);
+        }
     }
 
-    private void OnClickExit()
+    private void OnClickViewLeaderboard()
     {
-        if (gameOverUI != null)
-        {
-            gameOverUI.ExitGame();
-            return;
-        }
-
-#if UNITY_EDITOR
-        EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
+        float s3Time = gaugeManager != null ? gaugeManager.ElapsedTime : 0f;
+        int s3Stars = gaugeManager != null ? gaugeManager.CalculateStars() : 0;
+        SectorLeaderboard.OpenLeaderboard(endingPanel, s3Time, s3Stars);
     }
 
     // =====================================
@@ -376,7 +373,6 @@ public class FinalEndingUI : MonoBehaviour
         if (summaryText == null) summaryText = FindChildText(root, "Summary");
         if (statsText == null) statsText = FindChildText(root, "Stats");
 
-        // Sembunyikan tombol lama jika panel sudah dibangun sebelum pembaruan ini.
         Button oldRestart = FindChildButton(root, "Btn_Restart");
         if (oldRestart != null)
             oldRestart.gameObject.SetActive(false);
@@ -385,14 +381,21 @@ public class FinalEndingUI : MonoBehaviour
         if (oldMainMenu != null)
             oldMainMenu.gameObject.SetActive(false);
 
-        if (exitButton == null)
-            exitButton = FindChildButton(root, "Btn_Exit");
+        if (leaderboardButton == null)
+            leaderboardButton = FindChildButton(root, "Btn_Leaderboard");
 
-        if (exitButton != null && exitButton.transform.parent is RectTransform btnRowRect)
-            btnRowRect.sizeDelta = new Vector2(360f, btnRowRect.sizeDelta.y);
+        if (leaderboardButton == null)
+        {
+            leaderboardButton = FindChildButton(root, "Btn_Exit");
+            if (leaderboardButton != null)
+                leaderboardButton.gameObject.name = "Btn_Leaderboard";
+        }
 
-        if (exitLabel == null && exitButton != null)
-            exitLabel = exitButton.GetComponentInChildren<TMP_Text>(true);
+        if (leaderboardButton != null && leaderboardButton.transform.parent is RectTransform btnRowRect)
+            btnRowRect.sizeDelta = new Vector2(440f, btnRowRect.sizeDelta.y);
+
+        if (leaderboardLabel == null && leaderboardButton != null)
+            leaderboardLabel = leaderboardButton.GetComponentInChildren<TMP_Text>(true);
     }
 
     private static TMP_Text FindChildText(Transform root, string childName)
@@ -435,8 +438,8 @@ public class FinalEndingUI : MonoBehaviour
             out epilogueText,
             out summaryText,
             out statsText,
-            out exitButton,
-            out exitLabel);
+            out leaderboardButton,
+            out leaderboardLabel);
     }
 
     private Transform FindOrCreateTargetCanvas()
@@ -494,8 +497,8 @@ public class FinalEndingUI : MonoBehaviour
         out TMP_Text epilogue,
         out TMP_Text summary,
         out TMP_Text stats,
-        out Button btnExit,
-        out TMP_Text lblExit)
+        out Button btnLeaderboard,
+        out TMP_Text lblLeaderboard)
     {
         Vector2 center = new Vector2(0.5f, 0.5f);
 
@@ -543,7 +546,7 @@ public class FinalEndingUI : MonoBehaviour
 
         GameObject statsFrame = NewUI("StatsBox", c);
         AddImage(statsFrame, Hex("C9A15A", 0.55f), uiSprite, true);
-        Anchor(Rect(statsFrame), center, new Vector2(0f, -115f), new Vector2(860f, 108f));
+        Anchor(Rect(statsFrame), center, new Vector2(0f, -115f), new Vector2(920f, 108f));
 
         GameObject statsFill = NewUI("Fill", statsFrame.transform);
         AddImage(statsFill, InnerBoxFill, uiSprite, true);
@@ -551,15 +554,15 @@ public class FinalEndingUI : MonoBehaviour
 
         summary = MakeText(statsFill.transform, "Summary",
             "SELURUH SEKTOR BERSIH (1 – 3)  ·  PERMAINAN SELESAI",
-            22f, TitleGold, FontStyles.Bold, new Vector2(0f, 22f), new Vector2(820f, 36f), font);
+            22f, TitleGold, FontStyles.Bold, new Vector2(0f, 22f), new Vector2(880f, 36f), font);
 
         stats = MakeText(statsFill.transform, "Stats",
-            "Kotoran bersih 0/0   ·   Total Koin: 0",
-            25f, Parchment, FontStyles.Bold, new Vector2(0f, -18f), new Vector2(820f, 40f), font);
+            "Total Waktu: 00:00.00   ·   Kotoran bersih 0/0   ·   Total Koin: 0",
+            23f, Parchment, FontStyles.Bold, new Vector2(0f, -18f), new Vector2(880f, 40f), font);
 
-        // Satu tombol Keluar di tengah bawah kartu.
+        // Tombol Lihat Leaderboard di tengah bawah kartu.
         GameObject btnRow = NewUI("Buttons", c);
-        Anchor(Rect(btnRow), center, new Vector2(0f, -245f), new Vector2(360f, 76f));
+        Anchor(Rect(btnRow), center, new Vector2(0f, -245f), new Vector2(440f, 76f));
 
         HorizontalLayoutGroup layout = btnRow.AddComponent<HorizontalLayoutGroup>();
         layout.spacing = 0f;
@@ -569,7 +572,7 @@ public class FinalEndingUI : MonoBehaviour
         layout.childForceExpandWidth = true;
         layout.childForceExpandHeight = true;
 
-        btnExit = MakeButton(btnRow.transform, "Btn_Exit", "Keluar", font, uiSprite, out lblExit);
+        btnLeaderboard = MakeButton(btnRow.transform, "Btn_Leaderboard", "Lihat Leaderboard", font, uiSprite, out lblLeaderboard);
 
         return root;
     }
@@ -729,8 +732,8 @@ public class FinalEndingUI : MonoBehaviour
             out controller.epilogueText,
             out controller.summaryText,
             out controller.statsText,
-            out controller.exitButton,
-            out controller.exitLabel);
+            out controller.leaderboardButton,
+            out controller.leaderboardLabel);
 
         Undo.RegisterCreatedObjectUndo(panel, "Buat FinalEndingPanel");
         controller.endingPanel = panel;
@@ -741,7 +744,7 @@ public class FinalEndingUI : MonoBehaviour
         Selection.activeGameObject = panel;
 
         EditorUtility.DisplayDialog("Valtera",
-            "UI Tamat ('FinalEndingPanel') berhasil diperbarui dengan tombol Keluar saja.\n\n" +
+            "UI Tamat ('FinalEndingPanel') berhasil diperbarui dengan tombol Lihat Leaderboard.\n\n" +
             "• Tekan Ctrl+S untuk menyimpan scene.",
             "OK");
     }
