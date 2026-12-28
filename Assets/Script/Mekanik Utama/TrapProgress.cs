@@ -44,9 +44,9 @@ public static class TrapProgress
         Save();
     }
 
-    public static bool TryUnlock(int price) => !Unlocked && TryBuy(UnlockedKey, 1, price);
-    public static bool TryUpgradeCount(int price) => Unlocked && TryBuy(CountKey, CountLevel + 1, price);
-    public static bool TryUpgradeDuration(int price) => Unlocked && TryBuy(DurationKey, DurationLevel + 1, price);
+    public static bool TryUnlock(int price) => !Unlocked && TryBuy(UnlockedKey, 1, price, false);
+    public static bool TryUpgradeCount(int price) => TryBuy(CountKey, CountLevel + 1, price, true);
+    public static bool TryUpgradeDuration(int price) => TryBuy(DurationKey, DurationLevel + 1, price, true);
 
     /// <summary>Panggil saat pemain memulai game baru atau "Ulang dari Awal".</summary>
     public static void ResetAll()
@@ -58,13 +58,17 @@ public static class TrapProgress
         Save();
     }
 
-    private static bool TryBuy(string key, int value, int price)
+    private static bool TryBuy(string key, int value, int price, bool alsoUnlockSkill)
     {
         if (Coins < price)
             return false;
 
         PlayerPrefs.SetInt(CoinsKey, Coins - price);
         PlayerPrefs.SetInt(key, value);
+
+        if (alsoUnlockSkill && !Unlocked)
+            PlayerPrefs.SetInt(UnlockedKey, 1);
+
         Save();
         return true;
     }

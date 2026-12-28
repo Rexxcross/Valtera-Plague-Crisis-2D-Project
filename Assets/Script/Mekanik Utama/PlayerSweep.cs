@@ -36,6 +36,42 @@ public class PlayerSweep : MonoBehaviour
     private AudioSource audioSource;
     private AudioSource sweepLoopSource;
 
+    private int sweepBoolHash;
+    private bool animatorChecked;
+    private bool animatorHasParam;
+    private bool warnedMissingParam;
+    private bool sweepAnimating;
+    private bool spriteSaved;
+    private Sprite savedSprite;
+    private bool savedFlipX;
+    private float sweepAnimTime;
+    private Vector2 facing = Vector2.down;
+    private Rigidbody2D body;
+    private PlayerMovement movement;
+    private int dirXHash;
+    private int dirYHash;
+    private bool hasDirX;
+    private bool hasDirY;
+
+    [Header("Animasi Menyapu (pilih salah satu cara)")]
+    [Tooltip("Cara 1: Animator Player. Kosongkan untuk dicari otomatis di Player atau anak-anaknya.")]
+    [SerializeField] private Animator animator;
+    [Tooltip("Parameter Bool di Animator yang bernilai true selama Player menyapu. Kosongkan untuk mematikan cara 1. Pasang state-nya lewat menu Valtera > Animasi Menyapu.")]
+    [SerializeField] private string sweepBoolParameter = "IsSweeping";
+    [Tooltip("Animasi 4 arah: parameter Float arah hadap (-1, 0, atau 1) untuk Blend Tree menyapu. Kosongkan jika menyapu memakai satu klip untuk semua arah.")]
+    [SerializeField] private string sweepDirXParameter = "SweepX";
+    [SerializeField] private string sweepDirYParameter = "SweepY";
+
+    [Tooltip("Cara 2 (tanpa Animator): urutan gambar menyapu. Kosongkan SpriteRenderer untuk dicari otomatis.")]
+    [SerializeField] private SpriteRenderer spriteRenderer;
+    [SerializeField] private Sprite[] sweepFramesDown;
+    [SerializeField] private Sprite[] sweepFramesUp;
+    [Tooltip("Gambar menyamping. Saat menghadap arah sebaliknya otomatis dibalik (flipX).")]
+    [SerializeField] private Sprite[] sweepFramesSide;
+    [Tooltip("Centang jika gambar menyamping aslinya menghadap KIRI (bukan kanan).")]
+    [SerializeField] private bool sideFramesFaceLeft = false;
+    [SerializeField, Min(1f)] private float sweepFramesPerSecond = 10f;
+
     [Header("Sector Completion")]
     [SerializeField] private GameObject sectorCompletePanel;
     [SerializeField] private TMP_Text victoryStatsText;
@@ -71,6 +107,15 @@ public class PlayerSweep : MonoBehaviour
 
         audioSource = CreateSource(false);
 
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+
+        body = GetComponent<Rigidbody2D>();
+        movement = GetComponent<PlayerMovement>();
+
         if (sweepLoopClip != null) sweepLoopClip.LoadAudioData();
         if (cleaningSFX != null) cleaningSFX.LoadAudioData();
     }
@@ -97,6 +142,8 @@ public class PlayerSweep : MonoBehaviour
         requireReleaseClean = false;
         interruptTimer = 0f;
         UpdateSweepLoop(false);
+        UpdateSweepAnimation(false);
+        RestoreSprite();
     }
 
     private void Start()
@@ -249,6 +296,7 @@ public class PlayerSweep : MonoBehaviour
 
         UpdateInteractionUI(holdingClean);
         UpdateSweepLoop(holdingClean);
+        UpdateSweepAnimation(holdingClean);
     }
 
     /// <summary>Dipanggil oleh RatEnemy saat menggigit Player untuk membatalkan sapuan.</summary>
@@ -272,6 +320,193 @@ public class PlayerSweep : MonoBehaviour
 
         UpdateSweepLoop(false);
         UpdateInteractionUI(false);
+        UpdateSweepAnimation(false);
+    }
+
+
+    // =====================================
+    // ANIMASI MENYAPU
+    // =====================================
+
+    // Dua cara, pilih salah satu:
+    //  1. Animator: parameter Bool (default "IsSweeping") bernilai true selama Player menyapu.
+    //  2. Urutan gambar: isi Sweep Frames (Down, Up, Side); PlayerSweep mengganti sprite sendiri
+    //     selama menyapu lalu mengembalikannya. Arah mengikuti gerakan terakhir Player.
+
+    private static bool Has(Sprite[] frames)
+    {
+        return frames != null && frames.Length > 0;
+    }
+
+    private bool HasSpriteFrames()
+    {
+        return Has(sweepFramesDown) || Has(sweepFramesUp) || Has(sweepFramesSide);
+    }
+
+    private bool AnimatorReady()
+    {
+        if (animator == null || string.IsNullOrEmpty(sweepBoolParameter) ||
+            animator.runtimeAnimatorController == null)
+            return false;
+
+        if (!animatorChecked)
+        {
+            animatorChecked = true;
+            sweepBoolHash = Animator.StringToHash(sweepBoolParameter);
+
+            dirXHash = string.IsNullOrEmpty(sweepDirXParameter) ? 0 : Animator.StringToHash(sweepDirXParameter);
+            dirYHash = string.IsNullOrEmpty(sweepDirYParameter) ? 0 : Animator.StringToHash(sweepDirYParameter);
+
+            foreach (AnimatorControllerParameter p in animator.parameters)
+            {
+                if (p.nameHash == sweepBoolHash && p.type == AnimatorControllerParameterType.Bool)
+                    animatorHasParam = true;
+
+                if (dirXHash != 0 && p.nameHash == dirXHash && p.type == AnimatorControllerParameterType.Float)
+                    hasDirX = true;
+
+                if (dirYHash != 0 && p.nameHash == dirYHash && p.type == AnimatorControllerParameterType.Float)
+                    hasDirY = true;
+            }
+        }
+
+        return animatorHasParam;
+    }
+
+    private void UpdateSweepAnimation(bool sweeping)
+    {
+        sweepAnimating = sweeping;
+
+        if (!AnimatorReady())
+        {
+            if (sweeping && animatorChecked && !warnedMissingParam && !HasSpriteFrames())
+            {
+                warnedMissingParam = true;
+
+                Debug.LogWarning("[PlayerSweep] Animator tidak punya parameter Bool '" + sweepBoolParameter +
+                                 "'. Pasang lewat menu Valtera > Animasi Menyapu > Pasang ke Animator Player, " +
+                                 "atau isi Sweep Frames di Inspector.", this);
+            }
+
+            return;
+        }
+
+        if (sweeping)
+        {
+            UpdateFacing();
+            ApplySweepDirection();
+        }
+
+        if (animator.GetBool(sweepBoolHash) == sweeping)
+            return;
+
+        animator.SetBool(sweepBoolHash, sweeping);
+
+        // Saat sektor selesai atau game berhenti (timeScale 0), Animator tidak maju sendiri:
+        // paksa satu evaluasi agar pose menyapu tidak tertinggal.
+        if (!sweeping && (sectorCompleted || Time.timeScale <= 0.0001f))
+            animator.Update(0f);
+    }
+
+    // Arah hadap: dari PlayerMovement (sama dengan animasi jalan). Tanpa itu, dari kecepatan atau input gerak.
+    private void UpdateFacing()
+    {
+        Vector2 dir;
+
+        if (movement != null)
+        {
+            dir = movement.FacingDirection;
+        }
+        else
+        {
+            dir = body != null ? body.linearVelocity : Vector2.zero;
+
+            if (dir.sqrMagnitude < 0.01f)
+                dir = KeyBindings.Move;
+        }
+
+        if (dir.sqrMagnitude > 0.01f)
+            facing = dir.normalized;
+    }
+
+    // Animasi 4 arah: arah hadap dibulatkan ke atas, bawah, kiri, atau kanan lalu dikirim ke Blend Tree.
+    private void ApplySweepDirection()
+    {
+        if (!hasDirX && !hasDirY)
+            return;
+
+        Vector2 snapped = Mathf.Abs(facing.x) > Mathf.Abs(facing.y)
+            ? new Vector2(facing.x > 0f ? 1f : -1f, 0f)
+            : new Vector2(0f, facing.y > 0f ? 1f : -1f);
+
+        if (hasDirX)
+            animator.SetFloat(dirXHash, snapped.x);
+
+        if (hasDirY)
+            animator.SetFloat(dirYHash, snapped.y);
+    }
+
+    private Sprite[] PickFrames(out bool side)
+    {
+        side = Mathf.Abs(facing.x) > Mathf.Abs(facing.y);
+
+        Sprite[] wanted = side ? sweepFramesSide : (facing.y > 0f ? sweepFramesUp : sweepFramesDown);
+
+        if (Has(wanted))
+            return wanted;
+
+        // Arah itu tidak punya gambar: pakai arah lain yang tersedia.
+        if (Has(sweepFramesDown)) { side = false; return sweepFramesDown; }
+        if (Has(sweepFramesSide)) { side = true; return sweepFramesSide; }
+
+        side = false;
+        return Has(sweepFramesUp) ? sweepFramesUp : null;
+    }
+
+    private void UpdateSweepSprite()
+    {
+        UpdateFacing();
+
+        if (spriteRenderer == null || !HasSpriteFrames())
+            return;
+
+        if (!sweepAnimating)
+        {
+            RestoreSprite();
+            return;
+        }
+
+        bool side;
+        Sprite[] frames = PickFrames(out side);
+
+        if (frames == null)
+            return;
+
+        if (!spriteSaved)
+        {
+            savedSprite = spriteRenderer.sprite;
+            savedFlipX = spriteRenderer.flipX;
+            spriteSaved = true;
+            sweepAnimTime = 0f;
+        }
+
+        sweepAnimTime += Time.deltaTime;
+
+        int index = Mathf.FloorToInt(sweepAnimTime * sweepFramesPerSecond) % frames.Length;
+
+        spriteRenderer.sprite = frames[index];
+        spriteRenderer.flipX = side && (sideFramesFaceLeft ? facing.x > 0f : facing.x < 0f);
+    }
+
+    private void RestoreSprite()
+    {
+        if (spriteSaved && spriteRenderer != null)
+        {
+            spriteRenderer.sprite = savedSprite;
+            spriteRenderer.flipX = savedFlipX;
+        }
+
+        spriteSaved = false;
     }
 
 
@@ -287,6 +522,7 @@ public class PlayerSweep : MonoBehaviour
     private void LateUpdate()
     {
         UpdatePromptPosition(false);
+        UpdateSweepSprite();
     }
 
     private void UpdatePromptPosition(bool force)
@@ -445,6 +681,7 @@ public class PlayerSweep : MonoBehaviour
     private void HidePrompt()
     {
         UpdateSweepLoop(false);
+        UpdateSweepAnimation(false);
         SetActive(promptRoot, false);
         SetActive(interactionText, false);
         SetActive(sweepSlider, false);

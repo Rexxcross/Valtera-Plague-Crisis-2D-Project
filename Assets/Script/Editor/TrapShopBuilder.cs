@@ -6,7 +6,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-/// <summary>Letakkan di Assets/Editor. Buka scene sektornya, lalu pilih menu yang sesuai.</summary>
+/// <summary>Letakkan di folder Editor. Buka scene sektornya (Sektor 1 atau Sektor 2), lalu pilih menu yang sesuai.</summary>
 public static class TrapShopBuilder
 {
     private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
@@ -17,11 +17,8 @@ public static class TrapShopBuilder
     [MenuItem("Valtera/Toko Perangkap/Sektor 1 (beli skill)")]
     private static void Sector1() => Build(TrapShopUI.CardType.Unlock);
 
-    [MenuItem("Valtera/Toko Perangkap/Sektor 2 (upgrade jumlah)")]
-    private static void Sector2() => Build(TrapShopUI.CardType.Count);
-
-    [MenuItem("Valtera/Toko Perangkap/Sektor 3 (jumlah dan durasi)")]
-    private static void Sector3() => Build(TrapShopUI.CardType.Count, TrapShopUI.CardType.Duration);
+    [MenuItem("Valtera/Toko Perangkap/Sektor 2 (jumlah dan durasi)")]
+    private static void Sector2() => Build(TrapShopUI.CardType.Count, TrapShopUI.CardType.Duration);
 
     private static void Build(params TrapShopUI.CardType[] types)
     {
@@ -52,7 +49,6 @@ public static class TrapShopBuilder
 
         TrapShopUI shop = root.AddComponent<TrapShopUI>();
 
-        // Panel gelap selayar, sekaligus menahan klik ke UI di belakangnya.
         RectTransform panel = MakeImage("Panel", root.transform, new Color(0f, 0f, 0f, 0.7f));
         panel.anchorMin = Vector2.zero;
         panel.anchorMax = Vector2.one;
@@ -66,7 +62,6 @@ public static class TrapShopBuilder
         shop.headerText = MakeText("Header", window, Top, new Vector2(0f, -30f),
             new Vector2(600f, 70f), 52f, Orange);
 
-        // Baris koin: angka koin di sebelah kiri, ikon koin di sebelah kanannya.
         GameObject coinRow = new GameObject("CoinRow", typeof(RectTransform), typeof(HorizontalLayoutGroup));
         coinRow.transform.SetParent(window, false);
         RectTransform coinRowRect = (RectTransform)coinRow.transform;

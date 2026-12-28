@@ -1,7 +1,8 @@
 ﻿Teks yang diisi lewat script dan belum dua bahasa (belum memakai Tr).
 Ubah menjadi GameSettings.Tr("Indonesia", "English"), atau kirim laporan ini agar dibantu.
 
+BonusCoin.cs:551   label.text = TrapProgress.Coins + "  (" + bonusTag + " " + CollectedInScene + "/" + TotalInScene + ")";
 ContaminationGaugeManager.cs:577   comboText.text = combo > 1 ? "KOMBO ×" + combo : "";
-TrapShopUI.cs:435   card.status.text = "Level " + TrapProgress.CountLevel + "/" + countPrices.Length;
-TrapShopUI.cs:444   card.status.text = "Level " + TrapProgress.DurationLevel + "/" + durationPrices.Length;
+TrapShopUI.cs:516   card.status.text = "Level " + TrapProgress.CountLevel + "/" + countPrices.Length;
+TrapShopUI.cs:525   card.status.text = "Level " + TrapProgress.DurationLevel + "/" + durationPrices.Length;
 SettingsPanel.cs:592   resolutionLabel.text = r.x + " x " + r.y;
