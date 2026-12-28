@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -30,18 +31,22 @@ public class SectorLeaderboard : MonoBehaviour
     private const int MaxEntries = 10;
 
     // Palet warna selaras dengan UI Valtera.
-    private static readonly Color BackdropColor = Hex("120B07", 0.96f);
-    private static readonly Color PanelFill = Hex("2A1810", 0.98f);
-    private static readonly Color HeaderRowFill = Hex("1B0F0A", 0.96f);
-    private static readonly Color RowEvenFill = Hex("22130C", 0.92f);
-    private static readonly Color RowOddFill = Hex("2E1A11", 0.92f);
-    private static readonly Color RowHighlightFill = Hex("462A14", 0.98f);
+    private static readonly Color BackdropColor = Hex("0D0704", 0.94f);
+    private static readonly Color PanelFill = Hex("26150E", 0.99f);
+    private static readonly Color HeaderRowFill = Hex("170C07", 0.98f);
+    private static readonly Color RowEvenFill = Hex("1E100A", 0.95f);
+    private static readonly Color RowOddFill = Hex("2B170F", 0.95f);
+    private static readonly Color RowHighlightFill = Hex("472913", 0.99f);
+    private static readonly Color PillFill = Hex("140A06", 0.92f);
     private static readonly Color BorderGold = Hex("C9A15A");
-    private static readonly Color TitleGold = Hex("E0B84A");
-    private static readonly Color SilverRank = Hex("D8DEE9");
-    private static readonly Color BronzeRank = Hex("D68A4A");
-    private static readonly Color Parchment = Hex("F3E6C8");
-    private static readonly Color MutedParchment = Hex("CBB994");
+    private static readonly Color TitleGold = Hex("E6BE53");
+    private static readonly Color SilverRank = Hex("CED6E0");
+    private static readonly Color BronzeRank = Hex("D48446");
+    private static readonly Color DefaultBadgeFill = Hex("382015");
+    private static readonly Color DarkInk = Hex("1A0E07");
+    private static readonly Color Parchment = Hex("F5E8CC");
+    private static readonly Color MutedParchment = Hex("CBB894");
+    private static readonly Color DimText = Hex("857358");
     private static readonly Color BtnBrown = Hex("8A4A2C");
 
     [Serializable]
@@ -75,6 +80,7 @@ public class SectorLeaderboard : MonoBehaviour
 
     [Header("Referensi UI Leaderboard (Kosongkan agar otomatis)")]
     [SerializeField] private GameObject boardPanel;
+    [SerializeField] private CanvasGroup panelGroup;
     [SerializeField] private TMP_Text kickerText;
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private TMP_Text subtitleText;
@@ -93,6 +99,7 @@ public class SectorLeaderboard : MonoBehaviour
     [SerializeField] private TMP_Text exitLabel;
 
     private TMP_FontAsset cachedFont;
+    private Sprite cachedSprite;
     private GameObject returnTargetPanel;
     private GameOverUI gameOverUI;
     private bool openedFromMainMenu;
@@ -354,8 +361,19 @@ public class SectorLeaderboard : MonoBehaviour
 
         if (boardPanel != null)
         {
-            BindExistingBoardReferences();
-            boardPanel.SetActive(false);
+            if (NeedsRebuild(boardPanel))
+            {
+                Destroy(boardPanel);
+                boardPanel = null;
+                BuildBoardUI();
+            }
+            else
+            {
+                BindExistingBoardReferences();
+            }
+
+            if (boardPanel != null)
+                boardPanel.SetActive(false);
         }
     }
 
@@ -374,6 +392,12 @@ public class SectorLeaderboard : MonoBehaviour
         GameSettings.LanguageChanged -= RefreshBoard;
     }
 
+    private void Update()
+    {
+        if (boardPanel != null && boardPanel.activeSelf && openedFromMainMenu && Input.GetKeyDown(KeyCode.Escape))
+            OnClickBack();
+    }
+
     public void Show(GameObject panelToReturnTo)
     {
         returnTargetPanel = panelToReturnTo;
@@ -388,6 +412,12 @@ public class SectorLeaderboard : MonoBehaviour
             Transform existing = FindPanelInScene(gameObject.scene, "LeaderboardPanel");
             if (existing != null)
                 boardPanel = existing.gameObject;
+        }
+
+        if (boardPanel != null && NeedsRebuild(boardPanel))
+        {
+            Destroy(boardPanel);
+            boardPanel = null;
         }
 
         if (boardPanel == null)
@@ -412,13 +442,38 @@ public class SectorLeaderboard : MonoBehaviour
         boardPanel.transform.SetAsLastSibling();
 
         Canvas parentCanvas = boardPanel.GetComponentInParent<Canvas>();
-        if (parentCanvas != null && parentCanvas.sortingOrder < 160)
-            parentCanvas.sortingOrder = 160;
+        if (parentCanvas != null && parentCanvas.sortingOrder < 260)
+            parentCanvas.sortingOrder = 260;
 
         RefreshBoard();
 
+        StopAllCoroutines();
+        StartCoroutine(FadeInRoutine());
+
         if (EventSystem.current != null && backButton != null)
             EventSystem.current.SetSelectedGameObject(backButton.gameObject);
+    }
+
+    private IEnumerator FadeInRoutine()
+    {
+        if (panelGroup == null)
+            yield break;
+
+        panelGroup.alpha = 0f;
+        panelGroup.interactable = false;
+        panelGroup.blocksRaycasts = true;
+
+        const float duration = 0.22f;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            panelGroup.alpha = Mathf.Clamp01(elapsed / duration);
+            yield return null;
+        }
+
+        panelGroup.alpha = 1f;
+        panelGroup.interactable = true;
     }
 
     private void WireBoardButtons()
@@ -453,13 +508,13 @@ public class SectorLeaderboard : MonoBehaviour
         {
             if (mainMenuButton != null) mainMenuButton.gameObject.SetActive(false);
             if (exitButton != null) exitButton.gameObject.SetActive(false);
-            if (buttonRowRect != null) buttonRowRect.sizeDelta = new Vector2(360f, 70f);
+            if (buttonRowRect != null) buttonRowRect.sizeDelta = new Vector2(380f, 76f);
         }
         else
         {
             if (mainMenuButton != null) mainMenuButton.gameObject.SetActive(true);
             if (exitButton != null) exitButton.gameObject.SetActive(true);
-            if (buttonRowRect != null) buttonRowRect.sizeDelta = new Vector2(920f, 70f);
+            if (buttonRowRect != null) buttonRowRect.sizeDelta = new Vector2(980f, 76f);
         }
     }
 
@@ -579,58 +634,115 @@ public class SectorLeaderboard : MonoBehaviour
 
         GameObject rowGo = NewUI("Row_" + (index + 1), listContent);
         Image rowBg = rowGo.AddComponent<Image>();
+        if (cachedSprite != null)
+        {
+            rowBg.sprite = cachedSprite;
+            rowBg.type = Image.Type.Sliced;
+        }
         rowBg.color = bg;
         rowBg.raycastTarget = false;
 
-        if (isCurrentRun)
+        if (isCurrentRun || index == 0)
         {
             Outline outline = rowGo.AddComponent<Outline>();
-            outline.effectColor = TitleGold;
+            outline.effectColor = isCurrentRun ? TitleGold : Hex("C9A15A", 0.55f);
             outline.effectDistance = new Vector2(2f, -2f);
         }
 
         LayoutElement le = rowGo.AddComponent<LayoutElement>();
-        le.preferredHeight = 62f;
-        le.minHeight = 62f;
+        le.preferredHeight = 88f;
+        le.minHeight = 88f;
 
-        Color rankColor = index == 0 ? TitleGold
+        TMP_FontAsset font = cachedFont != null ? cachedFont : FindFontInScene(gameObject.scene);
+
+        // 1. Lencana Peringkat (#1 Emas, #2 Perak, #3 Perunggu)
+        Color badgeBg = index == 0 ? TitleGold
             : index == 1 ? SilverRank
             : index == 2 ? BronzeRank
-            : Parchment;
+            : DefaultBadgeFill;
 
-        TMP_FontAsset font = cachedFont != null ? cachedFont : FindFont(boardPanel.transform);
+        Color badgeTextColor = index <= 2 ? DarkInk : Parchment;
 
-        string rankStr = "#" + (index + 1);
-        MakeRowCell(rowGo.transform, "Rank", rankStr, 28f, rankColor, FontStyles.Bold,
-            TextAlignmentOptions.Center, 0.00f, 0.13f, font);
+        GameObject badgeGo = NewUI("RankBadge", rowGo.transform);
+        Image badgeImg = badgeGo.AddComponent<Image>();
+        if (cachedSprite != null)
+        {
+            badgeImg.sprite = cachedSprite;
+            badgeImg.type = Image.Type.Sliced;
+        }
+        badgeImg.color = badgeBg;
+        badgeImg.raycastTarget = false;
 
-        string tag = isCurrentRun
-            ? (index == 0
-                ? GameSettings.Tr("  [REKOR BARU!]", "  [NEW RECORD!]")
-                : GameSettings.Tr("  [BARU]", "  [NEW]"))
-            : "";
+        RectTransform badgeRect = (RectTransform)badgeGo.transform;
+        badgeRect.anchorMin = new Vector2(0.02f, 0.16f);
+        badgeRect.anchorMax = new Vector2(0.115f, 0.84f);
+        badgeRect.offsetMin = Vector2.zero;
+        badgeRect.offsetMax = Vector2.zero;
 
+        MakeRowCell(badgeGo.transform, "RankText", "#" + (index + 1), 32f, badgeTextColor,
+            FontStyles.Bold, TextAlignmentOptions.Center, 0f, 1f, font);
+
+        // 2. Sesi, Badge Baru, Tanggal & Perolehan Bintang
+        string tag = "";
+        if (isCurrentRun)
+        {
+            string badgeLabel = index == 0
+                ? GameSettings.Tr("[REKOR BARU!]", "[NEW RECORD!]")
+                : GameSettings.Tr("[BARU]", "[NEW]");
+            tag = "<color=#E6BE53>  " + badgeLabel + "</color>";
+        }
+
+        string starText = entry.totalStars + GameSettings.Tr(" Bintang", " Stars");
         string playerInfo = GameSettings.Tr("Sesi ", "Run ") + entry.runLabel + tag +
-                            "\n<size=17><color=#CBB994>" + entry.recordedDate +
-                            "  ·  ★ " + entry.totalStars + "</color></size>";
+                            "\n<size=20><color=#CBB894>" + entry.recordedDate +
+                            "   ·   " + starText + "</color></size>";
 
-        MakeRowCell(rowGo.transform, "Player", playerInfo, 22f, Parchment, FontStyles.Bold,
-            TextAlignmentOptions.Left, 0.14f, 0.43f, font);
+        TextMeshProUGUI playerTmp = MakeRowCell(rowGo.transform, "Player", playerInfo, 27f,
+            Parchment, FontStyles.Bold, TextAlignmentOptions.Left, 0.14f, 0.42f, font);
+        playerTmp.lineSpacing = 4f;
 
-        string s1Str = entry.hasSector1 ? FormatTime(entry.sector1Time) : "--:--";
-        string s2Str = entry.hasSector2 ? FormatTime(entry.sector2Time) : "--:--";
-        string s3Str = entry.hasSector3 ? FormatTime(entry.sector3Time) : "--:--";
+        // 3. Rincian Waktu Sektor (3 kotak terpisah S1, S2, S3)
+        CreateSectorSplitPill(rowGo.transform, "S1Pill", "S1", entry.hasSector1, entry.sector1Time,
+            0.435f, 0.550f, font);
+        CreateSectorSplitPill(rowGo.transform, "S2Pill", "S2", entry.hasSector2, entry.sector2Time,
+            0.558f, 0.673f, font);
+        CreateSectorSplitPill(rowGo.transform, "S3Pill", "S3", entry.hasSector3, entry.sector3Time,
+            0.681f, 0.796f, font);
 
-        string breakdown = "S1: " + s1Str + "   |   S2: " + s2Str + "   |   S3: " + s3Str;
-        MakeRowCell(rowGo.transform, "Sectors", breakdown, 21f, MutedParchment, FontStyles.Normal,
-            TextAlignmentOptions.Center, 0.44f, 0.81f, font);
-
-        MakeRowCell(rowGo.transform, "Total", FormatTime(entry.totalTime), 27f,
+        // 4. Total Waktu Keseluruhan
+        MakeRowCell(rowGo.transform, "Total", FormatTime(entry.totalTime), 34f,
             index == 0 || isCurrentRun ? TitleGold : Parchment,
-            FontStyles.Bold, TextAlignmentOptions.Center, 0.82f, 0.99f, font);
+            FontStyles.Bold, TextAlignmentOptions.Center, 0.81f, 0.99f, font);
     }
 
-    private static void MakeRowCell(Transform parent, string name, string text, float size,
+    private void CreateSectorSplitPill(Transform rowParent, string name, string prefix,
+        bool hasTime, float seconds, float minX, float maxX, TMP_FontAsset font)
+    {
+        GameObject pill = NewUI(name, rowParent);
+        Image img = pill.AddComponent<Image>();
+        if (cachedSprite != null)
+        {
+            img.sprite = cachedSprite;
+            img.type = Image.Type.Sliced;
+        }
+        img.color = PillFill;
+        img.raycastTarget = false;
+
+        RectTransform r = (RectTransform)pill.transform;
+        r.anchorMin = new Vector2(minX, 0.18f);
+        r.anchorMax = new Vector2(maxX, 0.82f);
+        r.offsetMin = Vector2.zero;
+        r.offsetMax = Vector2.zero;
+
+        string timeStr = hasTime ? FormatTime(seconds) : "--:--";
+        string label = "<color=#C9A15A>" + prefix + "</color>  " + timeStr;
+        Color textColor = hasTime ? Parchment : DimText;
+
+        MakeRowCell(pill.transform, "Text", label, 22f, textColor, FontStyles.Bold,
+            TextAlignmentOptions.Center, 0f, 1f, font);
+    }
+
+    private static TextMeshProUGUI MakeRowCell(Transform parent, string name, string text, float size,
         Color color, FontStyles style, TextAlignmentOptions align, float minX, float maxX, TMP_FontAsset font)
     {
         GameObject go = NewUI(name, parent);
@@ -646,13 +758,31 @@ public class SectorLeaderboard : MonoBehaviour
         RectTransform r = (RectTransform)go.transform;
         r.anchorMin = new Vector2(minX, 0f);
         r.anchorMax = new Vector2(maxX, 1f);
-        r.offsetMin = new Vector2(8f, 4f);
-        r.offsetMax = new Vector2(-8f, -4f);
+        r.offsetMin = new Vector2(6f, 4f);
+        r.offsetMax = new Vector2(-6f, -4f);
+        return tmp;
     }
 
     // =====================================
     // PEMBANGUN & PENGHUBUNG UI LEADERBOARD
     // =====================================
+
+    private static bool NeedsRebuild(GameObject panel)
+    {
+        if (panel == null)
+            return true;
+
+        // Pastikan berada di dalam Canvas khusus 1920x1080 agar tidak terpotong di Scn_MainMenu.
+        Canvas parentCanvas = panel.GetComponentInParent<Canvas>();
+        if (parentCanvas == null || parentCanvas.name != "UI_Leaderboard")
+            return true;
+
+        Transform frame = panel.transform.Find("BoardFrame");
+        if (!(frame is RectTransform r) || Mathf.Abs(r.sizeDelta.x - 1540f) > 5f)
+            return true;
+
+        return false;
+    }
 
     private void BindExistingBoardReferences()
     {
@@ -660,6 +790,9 @@ public class SectorLeaderboard : MonoBehaviour
             return;
 
         Transform root = boardPanel.transform;
+
+        if (panelGroup == null)
+            panelGroup = boardPanel.GetComponent<CanvasGroup>();
 
         if (kickerText == null) kickerText = FindDeepText(root, "Kicker");
         if (titleText == null) titleText = FindDeepText(root, "Title");
@@ -696,19 +829,23 @@ public class SectorLeaderboard : MonoBehaviour
             exitLabel = exitButton.GetComponentInChildren<TMP_Text>(true);
 
         if (cachedFont == null)
-            cachedFont = titleText != null && titleText.font != null ? titleText.font : FindFont(root);
+            cachedFont = titleText != null && titleText.font != null ? titleText.font : FindFontInScene(gameObject.scene);
+
+        if (cachedSprite == null)
+            cachedSprite = FindButtonSpriteInScene(gameObject.scene);
     }
 
     private void BuildBoardUI()
     {
-        Transform canvasTransform = FindOrCreateCanvas(gameObject.scene);
-        cachedFont = FindFont(canvasTransform);
-        Sprite sharedSprite = FindButtonSprite(canvasTransform);
+        Transform canvasTransform = EnsureDedicatedCanvas(gameObject.scene);
+        cachedFont = FindFontInScene(gameObject.scene);
+        cachedSprite = FindButtonSpriteInScene(gameObject.scene);
 
         boardPanel = CreateLeaderboardHierarchy(
             canvasTransform,
             cachedFont,
-            sharedSprite,
+            cachedSprite,
+            out panelGroup,
             out kickerText,
             out titleText,
             out subtitleText,
@@ -731,6 +868,7 @@ public class SectorLeaderboard : MonoBehaviour
         Transform parent,
         TMP_FontAsset sharedFont,
         Sprite sharedSprite,
+        out CanvasGroup group,
         out TMP_Text kicker,
         out TMP_Text title,
         out TMP_Text subtitle,
@@ -755,51 +893,77 @@ public class SectorLeaderboard : MonoBehaviour
         backdrop.raycastTarget = true;
         Stretch((RectTransform)panel.transform, 0f);
 
+        group = panel.AddComponent<CanvasGroup>();
+        group.alpha = 1f;
+
+        // Bingkai utama 1540x900 (tampil utuh dengan margin rapi di 1920x1080)
         GameObject outerFrame = NewUI("BoardFrame", panel.transform);
         AddImage(outerFrame, BorderGold, sharedSprite, true);
-        Anchor((RectTransform)outerFrame.transform, center, Vector2.zero, new Vector2(1340f, 840f));
+        Anchor((RectTransform)outerFrame.transform, center, Vector2.zero, new Vector2(1540f, 900f));
 
         GameObject innerPanel = NewUI("BoardFill", outerFrame.transform);
         AddImage(innerPanel, PanelFill, sharedSprite, true);
-        Stretch((RectTransform)innerPanel.transform, 4f);
+        Stretch((RectTransform)innerPanel.transform, 5f);
 
-        Transform root = innerPanel.transform;
+        GameObject innerTrim = NewUI("InnerTrim", innerPanel.transform);
+        AddImage(innerTrim, Hex("C9A15A", 0.30f), sharedSprite, true);
+        Stretch((RectTransform)innerTrim.transform, 14f);
+
+        GameObject contentShell = NewUI("ContentShell", innerTrim.transform);
+        AddImage(contentShell, PanelFill, sharedSprite, true);
+        Stretch((RectTransform)contentShell.transform, 2f);
+
+        Transform root = contentShell.transform;
 
         kicker = MakeText(root, "Kicker", "REKOR PEMBERSIH VALTERA", 24f, TitleGold,
-            FontStyles.Bold, new Vector2(0f, 365f), new Vector2(1100f, 38f), sharedFont);
-        kicker.characterSpacing = 8f;
+            FontStyles.Bold, new Vector2(0f, 376f), new Vector2(1240f, 36f), sharedFont);
+        kicker.characterSpacing = 9f;
 
-        title = MakeText(root, "Title", "LEADERBOARD WAKTU", 62f, TitleGold,
-            FontStyles.Bold, new Vector2(0f, 305f), new Vector2(1100f, 82f), sharedFont);
+        title = MakeText(root, "Title", "LEADERBOARD WAKTU", 66f, TitleGold,
+            FontStyles.Bold, new Vector2(0f, 316f), new Vector2(1300f, 80f), sharedFont);
         title.characterSpacing = 8f;
 
         subtitle = MakeText(root, "Subtitle",
             "Diurutkan berdasarkan total waktu tercepat dari semua sektor",
-            23f, MutedParchment, FontStyles.Normal, new Vector2(0f, 248f), new Vector2(1100f, 36f), sharedFont);
+            23f, MutedParchment, FontStyles.Normal, new Vector2(0f, 258f), new Vector2(1300f, 34f), sharedFont);
 
+        GameObject divider = NewUI("HeaderDivider", root);
+        AddImage(divider, Hex("C9A15A", 0.55f), null, false);
+        Anchor((RectTransform)divider.transform, center, new Vector2(0f, 228f), new Vector2(1380f, 2f));
+
+        // Header Kolom Tabel
         GameObject tableHeader = NewUI("TableHeader", root);
         AddImage(tableHeader, HeaderRowFill, sharedSprite, true);
-        Anchor((RectTransform)tableHeader.transform, center, new Vector2(0f, 192f), new Vector2(1220f, 48f));
+        Anchor((RectTransform)tableHeader.transform, center, new Vector2(0f, 186f), new Vector2(1410f, 56f));
 
-        colRank = MakeHeaderCol(tableHeader.transform, "ColRank", "PERINGKAT", 0.00f, 0.13f, TextAlignmentOptions.Center, sharedFont);
-        colPlayer = MakeHeaderCol(tableHeader.transform, "ColPlayer", "SESI / TANGGAL", 0.14f, 0.43f, TextAlignmentOptions.Left, sharedFont);
-        colSectors = MakeHeaderCol(tableHeader.transform, "ColSectors", "RINCIAN WAKTU SEKTOR", 0.44f, 0.81f, TextAlignmentOptions.Center, sharedFont);
-        colTotal = MakeHeaderCol(tableHeader.transform, "ColTotal", "TOTAL WAKTU", 0.82f, 0.99f, TextAlignmentOptions.Center, sharedFont);
+        Outline headerOutline = tableHeader.AddComponent<Outline>();
+        headerOutline.effectColor = Hex("C9A15A", 0.45f);
+        headerOutline.effectDistance = new Vector2(1.5f, -1.5f);
 
+        colRank = MakeHeaderCol(tableHeader.transform, "ColRank", "PERINGKAT", 0.01f, 0.13f, TextAlignmentOptions.Center, sharedFont);
+        colPlayer = MakeHeaderCol(tableHeader.transform, "ColPlayer", "SESI / TANGGAL", 0.14f, 0.42f, TextAlignmentOptions.Left, sharedFont);
+        colSectors = MakeHeaderCol(tableHeader.transform, "ColSectors", "RINCIAN WAKTU SEKTOR", 0.43f, 0.80f, TextAlignmentOptions.Center, sharedFont);
+        colTotal = MakeHeaderCol(tableHeader.transform, "ColTotal", "TOTAL WAKTU", 0.81f, 0.99f, TextAlignmentOptions.Center, sharedFont);
+
+        // Area Scroll Daftar Peringkat
         GameObject scrollBox = NewUI("ScrollBox", root);
         AddImage(scrollBox, HeaderRowFill, sharedSprite, true);
-        Anchor((RectTransform)scrollBox.transform, center, new Vector2(0f, -65f), new Vector2(1220f, 455f));
+        Anchor((RectTransform)scrollBox.transform, center, new Vector2(0f, -76f), new Vector2(1410f, 444f));
+
+        Outline scrollOutline = scrollBox.AddComponent<Outline>();
+        scrollOutline.effectColor = Hex("C9A15A", 0.30f);
+        scrollOutline.effectDistance = new Vector2(1.5f, -1.5f);
 
         ScrollRect scroll = scrollBox.AddComponent<ScrollRect>();
         scroll.horizontal = false;
         scroll.vertical = true;
         scroll.movementType = ScrollRect.MovementType.Clamped;
-        scroll.scrollSensitivity = 32f;
+        scroll.scrollSensitivity = 40f;
 
         GameObject viewport = NewUI("Viewport", scrollBox.transform);
         viewport.AddComponent<RectMask2D>();
         RectTransform vpRect = (RectTransform)viewport.transform;
-        Stretch(vpRect, 8f);
+        Stretch(vpRect, 12f);
         scroll.viewport = vpRect;
 
         GameObject content = NewUI("Content", viewport.transform);
@@ -811,7 +975,7 @@ public class SectorLeaderboard : MonoBehaviour
         contentRect.sizeDelta = new Vector2(0f, 0f);
 
         VerticalLayoutGroup vlg = content.AddComponent<VerticalLayoutGroup>();
-        vlg.spacing = 8f;
+        vlg.spacing = 12f;
         vlg.padding = new RectOffset(4, 4, 4, 4);
         vlg.childControlWidth = true;
         vlg.childControlHeight = false;
@@ -824,14 +988,15 @@ public class SectorLeaderboard : MonoBehaviour
         scroll.content = contentRect;
 
         empty = MakeText(scrollBox.transform, "EmptyText", "Belum ada catatan waktu tersimpan.",
-            26f, MutedParchment, FontStyles.Italic, Vector2.zero, new Vector2(900f, 60f), sharedFont);
+            28f, MutedParchment, FontStyles.Italic, Vector2.zero, new Vector2(1050f, 64f), sharedFont);
 
+        // Baris Tombol Bawah
         GameObject btnRow = NewUI("Buttons", root);
         btnRowRect = (RectTransform)btnRow.transform;
-        Anchor(btnRowRect, center, new Vector2(0f, -345f), new Vector2(920f, 70f));
+        Anchor(btnRowRect, center, new Vector2(0f, -362f), new Vector2(980f, 76f));
 
         HorizontalLayoutGroup hlg = btnRow.AddComponent<HorizontalLayoutGroup>();
-        hlg.spacing = 24f;
+        hlg.spacing = 26f;
         hlg.childAlignment = TextAnchor.MiddleCenter;
         hlg.childControlWidth = true;
         hlg.childControlHeight = true;
@@ -843,6 +1008,52 @@ public class SectorLeaderboard : MonoBehaviour
         btnExit = MakeButton(btnRow.transform, "Btn_Exit", "Keluar", sharedFont, sharedSprite, out lblExit);
 
         return panel;
+    }
+
+    private static Transform EnsureDedicatedCanvas(Scene scene)
+    {
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            if (root != null && root.name == "UI_Leaderboard")
+            {
+                Canvas existingCanvas = root.GetComponent<Canvas>();
+                if (existingCanvas != null)
+                {
+                    existingCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                    existingCanvas.sortingOrder = Mathf.Max(260, existingCanvas.sortingOrder);
+
+                    CanvasScaler existingScaler = root.GetComponent<CanvasScaler>();
+                    if (existingScaler == null)
+                        existingScaler = root.AddComponent<CanvasScaler>();
+
+                    existingScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                    existingScaler.referenceResolution = new Vector2(1920f, 1080f);
+                    existingScaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+                    existingScaler.matchWidthOrHeight = 0.5f;
+
+                    if (root.GetComponent<GraphicRaycaster>() == null)
+                        root.AddComponent<GraphicRaycaster>();
+
+                    return root.transform;
+                }
+            }
+        }
+
+        GameObject canvasGo = new GameObject("UI_Leaderboard",
+            typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        canvasGo.layer = LayerMask.NameToLayer("UI");
+
+        Canvas canvas = canvasGo.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 260;
+
+        CanvasScaler scaler = canvasGo.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        scaler.matchWidthOrHeight = 0.5f;
+
+        return canvasGo.transform;
     }
 
     private static Transform FindPanelInScene(Scene scene, string objectName)
@@ -883,43 +1094,13 @@ public class SectorLeaderboard : MonoBehaviour
         return t != null ? t.GetComponent<Button>() : null;
     }
 
-    private static Transform FindOrCreateCanvas(Scene scene)
+    private static TMP_FontAsset FindFontInScene(Scene scene)
     {
         foreach (GameObject root in scene.GetRootGameObjects())
         {
-            if (root != null && root.name == "UI_Valtera" && root.GetComponent<Canvas>() != null)
-                return root.transform;
-        }
+            if (root == null)
+                continue;
 
-        foreach (GameObject root in scene.GetRootGameObjects())
-        {
-            if (root == null) continue;
-            Canvas c = root.GetComponentInChildren<Canvas>(true);
-            if (c != null && c.renderMode == RenderMode.ScreenSpaceOverlay)
-                return c.transform;
-        }
-
-        GameObject canvasGo = new GameObject("UI_Leaderboard",
-            typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        canvasGo.layer = LayerMask.NameToLayer("UI");
-
-        Canvas canvas = canvasGo.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 160;
-
-        CanvasScaler scaler = canvasGo.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
-
-        return canvasGo.transform;
-    }
-
-    private static TMP_FontAsset FindFont(Transform root)
-    {
-        if (root != null)
-        {
             TMP_Text sample = root.GetComponentInChildren<TMP_Text>(true);
             if (sample != null && sample.font != null)
                 return sample.font;
@@ -927,10 +1108,13 @@ public class SectorLeaderboard : MonoBehaviour
         return TMP_Settings.defaultFontAsset;
     }
 
-    private static Sprite FindButtonSprite(Transform root)
+    private static Sprite FindButtonSpriteInScene(Scene scene)
     {
-        if (root != null)
+        foreach (GameObject root in scene.GetRootGameObjects())
         {
+            if (root == null)
+                continue;
+
             Button sample = root.GetComponentInChildren<Button>(true);
             if (sample != null && sample.targetGraphic is Image img && img.sprite != null)
                 return img.sprite;
@@ -945,7 +1129,7 @@ public class SectorLeaderboard : MonoBehaviour
         TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
         if (font != null) tmp.font = font;
         tmp.text = label;
-        tmp.fontSize = 20f;
+        tmp.fontSize = 22f;
         tmp.color = TitleGold;
         tmp.fontStyle = FontStyles.Bold;
         tmp.alignment = align;
@@ -1029,13 +1213,13 @@ public class SectorLeaderboard : MonoBehaviour
 
         Outline outline = go.AddComponent<Outline>();
         outline.effectColor = BorderGold;
-        outline.effectDistance = new Vector2(2f, -2f);
+        outline.effectDistance = new Vector2(2.5f, -2.5f);
 
         Button btn = go.AddComponent<Button>();
         btn.targetGraphic = img;
 
         ColorBlock cb = btn.colors;
-        cb.normalColor = new Color(0.85f, 0.85f, 0.85f, 1f);
+        cb.normalColor = new Color(0.88f, 0.88f, 0.88f, 1f);
         cb.highlightedColor = Color.white;
         cb.selectedColor = Color.white;
         cb.pressedColor = new Color(0.65f, 0.65f, 0.65f, 1f);
@@ -1044,9 +1228,9 @@ public class SectorLeaderboard : MonoBehaviour
         cb.fadeDuration = 0.08f;
         btn.colors = cb;
 
-        textComp = MakeText(go.transform, "Text", label, 26f, Parchment,
+        textComp = MakeText(go.transform, "Text", label, 28f, Parchment,
             FontStyles.Bold, Vector2.zero, Vector2.zero, font);
-        Stretch((RectTransform)textComp.gameObject.transform, 8f);
+        Stretch((RectTransform)textComp.gameObject.transform, 10f);
 
         return btn;
     }
@@ -1072,19 +1256,19 @@ public class SectorLeaderboard : MonoBehaviour
             controller = Undo.AddComponent<SectorLeaderboard>(holder);
         }
 
-        Transform canvasTransform = FindOrCreateCanvas(activeScene);
-
         Transform oldPanel = FindPanelInScene(activeScene, "LeaderboardPanel");
         if (oldPanel != null)
             Undo.DestroyObjectImmediate(oldPanel.gameObject);
 
-        TMP_FontAsset font = FindFont(canvasTransform);
-        Sprite sprite = FindButtonSprite(canvasTransform);
+        Transform canvasTransform = EnsureDedicatedCanvas(activeScene);
+        TMP_FontAsset font = FindFontInScene(activeScene);
+        Sprite sprite = FindButtonSpriteInScene(activeScene);
 
         GameObject panel = CreateLeaderboardHierarchy(
             canvasTransform,
             font,
             sprite,
+            out controller.panelGroup,
             out controller.kickerText,
             out controller.titleText,
             out controller.subtitleText,
@@ -1105,6 +1289,7 @@ public class SectorLeaderboard : MonoBehaviour
         Undo.RegisterCreatedObjectUndo(panel, "Buat LeaderboardPanel");
         controller.boardPanel = panel;
         controller.cachedFont = font;
+        controller.cachedSprite = sprite;
         panel.SetActive(false);
 
         EditorUtility.SetDirty(controller);
@@ -1112,8 +1297,8 @@ public class SectorLeaderboard : MonoBehaviour
         Selection.activeGameObject = panel;
 
         EditorUtility.DisplayDialog("Valtera",
-            "UI Leaderboard ('LeaderboardPanel') berhasil dipasang di scene ini dalam keadaan nonaktif.\n\n" +
-            "• Aktifkan sementara checkbox di pojok kiri atas Inspector jika ingin melihat/mengedit tampilannya, lalu nonaktifkan kembali.\n" +
+            "UI Leaderboard ('UI_Leaderboard > LeaderboardPanel') berhasil dipasang di scene ini.\n\n" +
+            "• Aktifkan sementara checkbox di Inspector jika ingin melihat pratinjaunya, lalu nonaktifkan kembali.\n" +
             "• Tekan Ctrl+S untuk menyimpan scene.",
             "OK");
     }
