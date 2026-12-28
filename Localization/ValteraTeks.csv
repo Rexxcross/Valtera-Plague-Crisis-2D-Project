@@ -1,5 +1,4 @@
-﻿sep=,
-Scene,Path,Status,Indonesia,English
+﻿Scene,Path,Status,Indonesia,English
 Assets/Scenes/Scn_MainMenu.unity,Canvas/Title,SUDAH,VALTERA'S PLAGUE CRISIS,VALTERA'S PLAGUE CRISIS
 Assets/Scenes/Scn_MainMenu.unity,Canvas/Tagline,SUDAH,"When Hope Fades, The Plague Rises.","When Hope Fades, The Plague Rises."
 Assets/Scenes/Scn_MainMenu.unity,Canvas/StartButton/Text (TMP),SUDAH,MULAI,START
@@ -77,6 +76,10 @@ Assets/Scenes/Scn_Sector2.unity,TrapShopCanvas/Panel/Window/Card_Count/Title,ISI
 Assets/Scenes/Scn_Sector2.unity,TrapShopCanvas/Panel/Window/Card_Count/Description,ISI,Description,
 Assets/Scenes/Scn_Sector2.unity,TrapShopCanvas/Panel/Window/Card_Count/Status,ISI,Status,
 Assets/Scenes/Scn_Sector2.unity,TrapShopCanvas/Panel/Window/Card_Count/BuyButton/Label,ISI,Label,
+Assets/Scenes/Scn_Sector2.unity,TrapShopCanvas/Panel/Window/Card_Duration/Title,ISI,Title,
+Assets/Scenes/Scn_Sector2.unity,TrapShopCanvas/Panel/Window/Card_Duration/Description,ISI,Description,
+Assets/Scenes/Scn_Sector2.unity,TrapShopCanvas/Panel/Window/Card_Duration/Status,ISI,Status,
+Assets/Scenes/Scn_Sector2.unity,TrapShopCanvas/Panel/Window/Card_Duration/BuyButton/Label,ISI,Label,
 Assets/Scenes/Scn_Sector2.unity,TrapShopCanvas/Panel/Window/CloseButton/Label,ISI,Label,
 Assets/Scenes/Scn_Sector3.unity,UI_Valtera/GaugePanel/Fill/GlobalLabel,SUDAH,KONTAMINASI GLOBAL,GLOBAL CONTAMINATION
 Assets/Scenes/Scn_Sector3.unity,UI_Valtera/GaugePanel/Fill/LocalLabel,SUDAH,KONTAMINASI LOKAL,LOCAL CONTAMINATION
@@ -106,16 +109,14 @@ Assets/Scenes/Scn_Sector3.unity,UI_Valtera/VictoryPanel/Kicker,SUDAH,SEKTOR BERS
 Assets/Scenes/Scn_Sector3.unity,UI_Valtera/VictoryPanel/Title,SUDAH,KEMENANGAN,VICTORY
 Assets/Scenes/Scn_Sector3.unity,UI_Valtera/VictoryPanel/Subtitle,SUDAH,Semua kotoran berhasil dibersihkan. Sektor berikutnya terbuka.,All the filth has been cleaned. The next sector is now open.
 Assets/Scenes/Scn_Sector3.unity,UI_Valtera/VictoryPanel/Buttons/Btn_Lanjut ke Sektor Berikutnya/Text,SUDAH,Lanjut ke Sektor Berikutnya,Continue to Next Sector
-Assets/Scenes/Scn_Sector3.unity,TrapShopCanvas/Panel/Window/Header,ISI,Header,
-Assets/Scenes/Scn_Sector3.unity,TrapShopCanvas/Panel/Window/Card_Count/Title,ISI,Title,
-Assets/Scenes/Scn_Sector3.unity,TrapShopCanvas/Panel/Window/Card_Count/Description,ISI,Description,
-Assets/Scenes/Scn_Sector3.unity,TrapShopCanvas/Panel/Window/Card_Count/Status,ISI,Status,
-Assets/Scenes/Scn_Sector3.unity,TrapShopCanvas/Panel/Window/Card_Count/BuyButton/Label,ISI,Label,
-Assets/Scenes/Scn_Sector3.unity,TrapShopCanvas/Panel/Window/Card_Duration/Title,ISI,Title,
-Assets/Scenes/Scn_Sector3.unity,TrapShopCanvas/Panel/Window/Card_Duration/Description,ISI,Description,
-Assets/Scenes/Scn_Sector3.unity,TrapShopCanvas/Panel/Window/Card_Duration/Status,ISI,Status,
-Assets/Scenes/Scn_Sector3.unity,TrapShopCanvas/Panel/Window/Card_Duration/BuyButton/Label,ISI,Label,
-Assets/Scenes/Scn_Sector3.unity,TrapShopCanvas/Panel/Window/CloseButton/Label,ISI,Label,
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/FinalEndingPanel/CardFrame/CardFill/InnerBorder/Content/Kicker,ISI,KERAJAAN VALTERA  ·  MISI SELESAI,VALTERA KINGDOM  ·  MISSION COMPLETE
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/FinalEndingPanel/CardFrame/CardFill/InnerBorder/Content/Title,ISI,VALTERA PULIH,VALTERA RECOVERS
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/FinalEndingPanel/CardFrame/CardFill/InnerBorder/Content/Epilogue,ISI,"Seluruh sektor telah dibersihkan dari sumber wabah.
+Berkat ketekunanmu, udara Valtera kembali segar dan warga dapat hidup dengan tenang.","All sectors have been cleared of the source of the outbreak.
+Thanks to your perseverance, the air in Valtera is fresh again, and the residents can live in peace."
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/FinalEndingPanel/CardFrame/CardFill/InnerBorder/Content/StatsBox/Fill/Summary,DINAMIS?,SELURUH SEKTOR BERSIH (1 – 3)  ·  AKHIR,ALL SECTORS CLEAR (1–3)  ·  THE END
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/FinalEndingPanel/CardFrame/CardFill/InnerBorder/Content/StatsBox/Fill/Stats,DINAMIS?,Kotoran bersih 0/0   ·   Total Koin: 0,Clean Dirt 0/0   ·   Total Coins: 0
+Assets/Scenes/Scn_Sector3.unity,UI_Valtera/FinalEndingPanel/CardFrame/CardFill/InnerBorder/Content/Buttons/Btn_Exit/Text,SUDAH,Keluar,Exit
 Assets/Scenes/PauseMenu.unity,_Template (nonaktif)/Teks,SUDAH,DIJEDA,PAUSED
 Assets/Scenes/PauseMenu.unity,PauseMenu/Canvas/Root/Panel Pause/Titles/Title,SUDAH,DI-JEDA,PAUSED
 Assets/Scenes/PauseMenu.unity,PauseMenu/Canvas/Root/Panel Pause/Btn_Back_Resume/Label,SUDAH,LANJUT,RESUME

@@ -10,7 +10,7 @@ using UnityEngine.InputSystem.Controls;
 /// <summary>
 /// Musik latar berbeda per scene (crossfade) + DUCKING:
 /// BGM mengecil saat pemain menekan/melakukan sesuatu, lalu kembali normal saat idle.
-/// Pasang di Scn_MainMenu, jadikan prefab, dan taruh di scene lain (duplikat menghapus dirinya).
+/// Simpan prefab di Assets/Resources/SceneMusicManager.prefab agar otomatis aktif meski langsung Play dari scene sektor.
 /// </summary>
 public class SceneMusicManager : MonoBehaviour
 {
@@ -88,6 +88,21 @@ public class SceneMusicManager : MonoBehaviour
     private float activeDuckMultiplier = 1f;
 
     // =====================================
+    // AUTO-SPAWN JIKA LANGSUNG PLAY DI SEKTOR
+    // =====================================
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void AutoSpawnIfMissing()
+    {
+        if (Instance != null)
+            return;
+
+        GameObject prefab = Resources.Load<GameObject>("SceneMusicManager");
+        if (prefab != null)
+            Instantiate(prefab);
+    }
+
+    // =====================================
     // LIFECYCLE
     // =====================================
 
@@ -95,7 +110,6 @@ public class SceneMusicManager : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
-            // Nonaktifkan dulu agar Start/Update duplikat tidak sempat jalan.
             isDuplicate = true;
             enabled = false;
             Destroy(gameObject);
@@ -127,7 +141,6 @@ public class SceneMusicManager : MonoBehaviour
         if (isDuplicate)
             return;
 
-        // sceneLoaded tidak terpanggil untuk scene tempat manager dibuat.
         PlayForScene(SceneManager.GetActiveScene());
     }
 
@@ -145,7 +158,6 @@ public class SceneMusicManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        // Scene additive (pause, settings) tidak mengganti musik.
         if (mode != LoadSceneMode.Single)
             return;
 
@@ -160,7 +172,6 @@ public class SceneMusicManager : MonoBehaviour
     {
         SceneTrack track = FindTrack(scene.name);
 
-        // Scene tanpa entri: lanjutkan musik sebelumnya.
         if (track == null || track.clip == null)
         {
             if (logChanges)
@@ -168,7 +179,6 @@ public class SceneMusicManager : MonoBehaviour
             return;
         }
 
-        // Lagu sama: jangan diulang dari awal, cukup sesuaikan volumenya.
         if (activeIndex >= 0 && voices[activeIndex].src.clip == track.clip)
         {
             Voice current = voices[activeIndex];
@@ -183,7 +193,6 @@ public class SceneMusicManager : MonoBehaviour
             return;
         }
 
-        // Crossfade: voice lama memudar, voice lain memutar lagu baru.
         if (activeIndex >= 0)
             voices[activeIndex].fadeTarget = 0f;
 
@@ -207,10 +216,19 @@ public class SceneMusicManager : MonoBehaviour
 
     private SceneTrack FindTrack(string sceneName)
     {
+        if (string.IsNullOrWhiteSpace(sceneName))
+            return null;
+
+        string target = sceneName.Trim();
+
         for (int i = 0; i < tracks.Count; i++)
         {
-            if (tracks[i] != null && tracks[i].sceneName == sceneName)
+            if (tracks[i] != null &&
+                !string.IsNullOrWhiteSpace(tracks[i].sceneName) &&
+                string.Equals(tracks[i].sceneName.Trim(), target, StringComparison.OrdinalIgnoreCase))
+            {
                 return tracks[i];
+            }
         }
 
         return null;
@@ -225,7 +243,6 @@ public class SceneMusicManager : MonoBehaviour
         if (isDuplicate || voices == null)
             return;
 
-        // Waktu real agar tetap jalan saat Time.timeScale = 0.
         float dt = Time.unscaledDeltaTime;
 
         UpdateDucking(dt);
@@ -249,11 +266,9 @@ public class SceneMusicManager : MonoBehaviour
             activeDuckMultiplier = 1f;
         }
 
-        // BGM lebih pelan saat game di-pause (opsional).
         if (Time.timeScale <= 0.0001f)
             target = Mathf.Min(target, pausedMultiplier);
 
-        // Turun = attack (cepat), naik = release (halus).
         if (target < duckLevel)
             duckLevel = Mathf.MoveTowards(duckLevel, target, dt / Mathf.Max(0.005f, attackTime));
         else
@@ -370,21 +385,18 @@ public class SceneMusicManager : MonoBehaviour
     // DUCKING DARI SCRIPT LAIN
     // =====================================
 
-    /// <summary>Turunkan BGM dengan pengaturan bawaan.</summary>
     public static void Duck()
     {
         if (Instance != null)
             Instance.RequestDuck(Instance.holdTime, Instance.duckedMultiplier);
     }
 
-    /// <summary>Turunkan BGM selama holdSeconds (volume bawaan).</summary>
     public static void Duck(float holdSeconds)
     {
         if (Instance != null)
             Instance.RequestDuck(holdSeconds, Instance.duckedMultiplier);
     }
 
-    /// <summary>Turunkan BGM ke 'multiplier' (0..1) selama holdSeconds.</summary>
     public static void Duck(float holdSeconds, float multiplier)
     {
         if (Instance != null)
@@ -398,7 +410,6 @@ public class SceneMusicManager : MonoBehaviour
 
         multiplier = Mathf.Clamp(multiplier, 0.05f, 1f);
 
-        // Jika sudah ducking, pakai yang paling pelan.
         activeDuckMultiplier = duckTimer > 0f
             ? Mathf.Min(activeDuckMultiplier, multiplier)
             : multiplier;

@@ -4,7 +4,10 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>Toko skill perangkap. Muncul otomatis saat sektor berhasil dimenangkan.</summary>
+/// <summary>
+/// Toko skill perangkap (Sektor 1 & Sektor 2) dengan dukungan terjemahan penuh ID / EN.
+/// Nonaktif otomatis di Sektor 3 karena Sektor 3 langsung menuju layar tamat permainan.
+/// </summary>
 public class TrapShopUI : MonoBehaviour
 {
     public enum CardType { Unlock, Count, Duration }
@@ -19,15 +22,16 @@ public class TrapShopUI : MonoBehaviour
 
     [Header("Harga (koin)")]
     public int unlockPrice = 50;
-    [Tooltip("Satu angka per level upgrade.")]
+    [Tooltip("Index 0 = level 1/2 (pakai gold kemenangan), Index 1 = level 2/2 (pakai gold bonus).")]
     public int[] countPrices = { 60, 100 };
+    [Tooltip("Index 0 = level 1/2 (pakai gold kemenangan), Index 1 = level 2/2 (pakai gold bonus).")]
     public int[] durationPrices = { 80, 120 };
 
-    [Header("Hadiah Koin Otomatis Saat Menang")]
+    [Header("Aturan Sektor & Hadiah Koin Kemenangan")]
+    [Tooltip("Scene yang memuat kata kunci ini (mis. '3' untuk Scn_Sector3) tidak menampilkan toko.")]
+    public string disabledSceneKeyword = "3";
     [Tooltip("Centang jika TIDAK ingin memberi koin otomatis saat sektor selesai.")]
     public bool disableVictoryCoins = false;
-    [Tooltip("Centang jika hanya memberi koin sebesar harga kartu termurah (bukan total semua kartu).")]
-    public bool onlyLowestCardPrice = false;
 
     [Header("Ikon Koin (opsional, otomatis dibuat jika kosong)")]
     public Sprite coinSprite;
@@ -48,6 +52,7 @@ public class TrapShopUI : MonoBehaviour
 
     private bool victoryOpened;
     private bool openedOnVictory;
+    private string lastLangProbe;
 
     private bool IsOpen => panel != null && panel.activeSelf;
     private bool GameOver => manager != null && manager.IsGameOver;
@@ -60,6 +65,21 @@ public class TrapShopUI : MonoBehaviour
         Transform legacyOpen = transform.Find("OpenButton");
         if (legacyOpen != null)
             legacyOpen.gameObject.SetActive(false);
+
+        AutoBindReferences();
+
+        // Sektor 3 tidak memiliki Shop UI maupun upgrade.
+        if (IsDisabledInCurrentScene())
+        {
+            if (panel != null)
+                panel.SetActive(false);
+
+            enabled = false;
+            return;
+        }
+
+        EnsureSector2DualCards();
+        DisableConflictingLocalizers();
 
         if (closeButton != null)
             closeButton.onClick.AddListener(Close);
@@ -77,6 +97,7 @@ public class TrapShopUI : MonoBehaviour
         }
 
         EnsureCoinDisplay();
+        Refresh();
 
         if (panel != null)
             panel.SetActive(false);
@@ -86,6 +107,7 @@ public class TrapShopUI : MonoBehaviour
     {
         manager = FindAnyObjectByType<ContaminationGaugeManager>();
         placer = FindAnyObjectByType<PlayerTrapPlacer>();
+        DisableConflictingLocalizers();
         Refresh();
     }
 
@@ -93,6 +115,7 @@ public class TrapShopUI : MonoBehaviour
     {
         TrapProgress.Changed += Refresh;
         GameSettings.LanguageChanged += Refresh;
+        Refresh();
     }
 
     private void OnDisable()
@@ -103,6 +126,14 @@ public class TrapShopUI : MonoBehaviour
 
     private void Update()
     {
+        // Pantau perubahan bahasa langsung meskipun panel dibuka saat Time.timeScale = 0.
+        if (IsOpen)
+        {
+            string currentProbe = GameSettings.Tr("__ID__", "__EN__");
+            if (currentProbe != lastLangProbe)
+                Refresh();
+        }
+
         if (victoryOpened || GameOver)
             return;
 
@@ -113,10 +144,10 @@ public class TrapShopUI : MonoBehaviour
             OpenOnVictory();
     }
 
-    /// <summary>Membuka toko langsung saat sektor dimenangkan dan memberi koin sesuai harga beli.</summary>
+    /// <summary>Membuka toko langsung saat sektor dimenangkan dan memberi koin kemenangan standar (non-bonus).</summary>
     public void OpenOnVictory()
     {
-        if (victoryOpened || GameOver)
+        if (victoryOpened || GameOver || IsDisabledInCurrentScene())
             return;
 
         victoryOpened = true;
@@ -124,7 +155,7 @@ public class TrapShopUI : MonoBehaviour
 
         if (!disableVictoryCoins)
         {
-            int reward = CalculateVictoryReward();
+            int reward = CalculateBaseVictoryReward();
             if (reward > 0)
                 TrapProgress.AddCoins(reward);
         }
@@ -135,19 +166,19 @@ public class TrapShopUI : MonoBehaviour
         if (panel != null)
             panel.SetActive(true);
 
+        DisableConflictingLocalizers();
         Refresh();
 
         if (EventSystem.current != null && closeButton != null)
             EventSystem.current.SetSelectedGameObject(closeButton.gameObject);
     }
 
-    private int CalculateVictoryReward()
+    private int CalculateBaseVictoryReward()
     {
         if (cards == null || cards.Length == 0)
             return 0;
 
         int total = 0;
-        int lowest = int.MaxValue;
 
         for (int i = 0; i < cards.Length; i++)
         {
@@ -155,25 +186,30 @@ public class TrapShopUI : MonoBehaviour
                 continue;
 
             CardType type = Effective(cards[i]);
-            int price = PriceOf(type);
 
-            if (price <= 0)
-                continue;
-
-            total += price;
-            if (price < lowest)
-                lowest = price;
+            if (type == CardType.Unlock)
+            {
+                if (!TrapProgress.Unlocked)
+                    total += unlockPrice;
+            }
+            else if (type == CardType.Count)
+            {
+                if (TrapProgress.CountLevel == 0 && countPrices.Length > 0)
+                    total += countPrices[0];
+            }
+            else if (type == CardType.Duration)
+            {
+                if (TrapProgress.DurationLevel == 0 && durationPrices.Length > 0)
+                    total += durationPrices[0];
+            }
         }
 
-        if (total <= 0)
-            return 0;
-
-        return onlyLowestCardPrice ? lowest : total;
+        return total;
     }
 
     public void Open()
     {
-        if (IsOpen || GameOver)
+        if (IsOpen || GameOver || IsDisabledInCurrentScene())
             return;
 
         openedOnVictory = false;
@@ -183,6 +219,7 @@ public class TrapShopUI : MonoBehaviour
         if (panel != null)
             panel.SetActive(true);
 
+        DisableConflictingLocalizers();
         Refresh();
 
         if (EventSystem.current != null && closeButton != null)
@@ -213,6 +250,152 @@ public class TrapShopUI : MonoBehaviour
 
     [ContextMenu("Tes: Reset Koin dan Upgrade")]
     private void TestReset() => TrapProgress.ResetAll();
+
+    private bool IsDisabledInCurrentScene()
+    {
+        if (string.IsNullOrWhiteSpace(disabledSceneKeyword))
+            return false;
+
+        string sceneName = gameObject.scene.name;
+        return !string.IsNullOrEmpty(sceneName) &&
+               sceneName.IndexOf(disabledSceneKeyword.Trim(), StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
+    /// <summary>Melengkapi referensi UI jika ada yang terlepas di Inspector.</summary>
+    private void AutoBindReferences()
+    {
+        if (panel == null)
+        {
+            Transform p = transform.Find("Panel");
+            if (p != null)
+                panel = p.gameObject;
+        }
+
+        Transform searchRoot = panel != null ? panel.transform : transform;
+
+        if (headerText == null)
+            headerText = FindDeepText(searchRoot, "Header");
+
+        if (coinText == null)
+            coinText = FindDeepText(searchRoot, "Coins");
+
+        if (coinIcon == null)
+        {
+            Transform iconT = FindDeep(searchRoot, "CoinIcon");
+            if (iconT != null)
+                coinIcon = iconT.GetComponent<Image>();
+        }
+
+        if (closeButton == null)
+        {
+            Transform closeT = FindDeep(searchRoot, "CloseButton");
+            if (closeT != null)
+                closeButton = closeT.GetComponent<Button>();
+        }
+
+        if (closeLabel == null && closeButton != null)
+            closeLabel = closeButton.GetComponentInChildren<TMP_Text>(true);
+
+        if (cards != null)
+        {
+            for (int i = 0; i < cards.Length; i++)
+            {
+                if (cards[i] == null)
+                    continue;
+
+                if (cards[i].button != null && cards[i].buttonLabel == null)
+                    cards[i].buttonLabel = cards[i].button.GetComponentInChildren<TMP_Text>(true);
+
+                Transform cardRoot = cards[i].button != null ? cards[i].button.transform.parent : null;
+                if (cardRoot != null)
+                {
+                    if (cards[i].title == null) cards[i].title = FindDeepText(cardRoot, "Title");
+                    if (cards[i].description == null) cards[i].description = FindDeepText(cardRoot, "Description");
+                    if (cards[i].status == null) cards[i].status = FindDeepText(cardRoot, "Status");
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Menonaktifkan komponen LocalizedText statis di dalam TrapShopCanvas agar tidak menimpa
+    /// terjemahan dinamis (harga, level, status) milik TrapShopUI.
+    /// </summary>
+    private void DisableConflictingLocalizers()
+    {
+        Transform root = panel != null ? panel.transform : transform;
+        MonoBehaviour[] behaviours = root.GetComponentsInChildren<MonoBehaviour>(true);
+
+        for (int i = 0; i < behaviours.Length; i++)
+        {
+            MonoBehaviour mb = behaviours[i];
+            if (mb == null || mb == this)
+                continue;
+
+            string typeName = mb.GetType().Name;
+            if (typeName.IndexOf("Localiz", StringComparison.OrdinalIgnoreCase) >= 0)
+                mb.enabled = false;
+        }
+    }
+
+    private static Transform FindDeep(Transform root, string childName)
+    {
+        if (root == null)
+            return null;
+
+        foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (t.name == childName)
+                return t;
+        }
+        return null;
+    }
+
+    private static TMP_Text FindDeepText(Transform root, string childName)
+    {
+        Transform t = FindDeep(root, childName);
+        return t != null ? t.GetComponent<TMP_Text>() : null;
+    }
+
+    private void EnsureSector2DualCards()
+    {
+        string sceneName = gameObject.scene.name;
+        bool isSector2 = !string.IsNullOrEmpty(sceneName) &&
+                         sceneName.IndexOf("2", StringComparison.OrdinalIgnoreCase) >= 0;
+
+        if (!isSector2 || cards == null || cards.Length != 1 || cards[0] == null || cards[0].button == null)
+            return;
+
+        RectTransform firstCardRect = cards[0].button.transform.parent as RectTransform;
+        if (firstCardRect == null)
+            return;
+
+        RectTransform windowRect = firstCardRect.parent as RectTransform;
+        if (windowRect == null)
+            return;
+
+        windowRect.sizeDelta = new Vector2(Mathf.Max(windowRect.sizeDelta.x, 970f), windowRect.sizeDelta.y);
+        firstCardRect.anchoredPosition = new Vector2(-225f, firstCardRect.anchoredPosition.y);
+
+        GameObject secondCardGo = Instantiate(firstCardRect.gameObject, windowRect);
+        secondCardGo.name = "Card_Duration";
+        RectTransform secondCardRect = (RectTransform)secondCardGo.transform;
+        secondCardRect.anchoredPosition = new Vector2(225f, firstCardRect.anchoredPosition.y);
+
+        Card durationCard = new Card { type = CardType.Duration };
+        durationCard.title = FindDeepText(secondCardRect, "Title");
+        durationCard.description = FindDeepText(secondCardRect, "Description");
+        durationCard.status = FindDeepText(secondCardRect, "Status");
+
+        Transform btnT = secondCardRect.Find("BuyButton");
+        if (btnT != null)
+        {
+            durationCard.button = btnT.GetComponent<Button>();
+            durationCard.buttonLabel = btnT.GetComponentInChildren<TMP_Text>(true);
+        }
+
+        cards = new[] { cards[0], durationCard };
+    }
 
     private void BringCanvasToFront()
     {
@@ -258,10 +441,8 @@ public class TrapShopUI : MonoBehaviour
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
-            // Angka koin di sebelah kiri.
             textRect.SetParent(coinRowRect, false);
 
-            // Ikon koin di sebelah kanan angka.
             GameObject iconGo = new GameObject("CoinIcon", typeof(RectTransform), typeof(Image));
             iconGo.transform.SetParent(coinRowRect, false);
             ((RectTransform)iconGo.transform).sizeDelta = new Vector2(38f, 38f);
@@ -290,7 +471,6 @@ public class TrapShopUI : MonoBehaviour
             coinIcon.preserveAspect = true;
             coinIcon.raycastTarget = false;
 
-            // Pastikan angka di kiri dan ikon koin di sebelah kanannya.
             if (coinRowRect != null &&
                 coinText.transform.parent == coinRowRect &&
                 coinIcon.transform.parent == coinRowRect)
@@ -356,18 +536,18 @@ public class TrapShopUI : MonoBehaviour
         return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
     }
 
-    private static CardType Effective(Card card)
+    private CardType Effective(Card card)
     {
-        return card.type == CardType.Count && !TrapProgress.Unlocked ? CardType.Unlock : card.type;
+        if (cards != null && cards.Length == 1 && card.type == CardType.Count && !TrapProgress.Unlocked)
+            return CardType.Unlock;
+
+        return card.type;
     }
 
     private int PriceOf(CardType type)
     {
         if (type == CardType.Unlock)
             return TrapProgress.Unlocked ? -1 : unlockPrice;
-
-        if (!TrapProgress.Unlocked)
-            return -1;
 
         int[] prices = type == CardType.Count ? countPrices : durationPrices;
         int level = type == CardType.Count ? TrapProgress.CountLevel : TrapProgress.DurationLevel;
@@ -390,6 +570,8 @@ public class TrapShopUI : MonoBehaviour
 
     private void Refresh()
     {
+        lastLangProbe = GameSettings.Tr("__ID__", "__EN__");
+
         if (headerText != null)
             headerText.text = GameSettings.Tr("TOKO SKILL", "SKILL SHOP");
 
@@ -419,40 +601,59 @@ public class TrapShopUI : MonoBehaviour
 
         if (type == CardType.Unlock)
         {
-            card.title.text = GameSettings.Tr("Perangkap Tikus", "Rat Trap");
-            card.description.text = GameSettings.Tr(
-                "Letakkan perangkap untuk menangkap tikus.",
-                "Place traps to catch rats.");
-            card.status.text = TrapProgress.Unlocked
-                ? GameSettings.Tr("Sudah dimiliki", "Owned")
-                : GameSettings.Tr("Skill baru", "New skill");
+            if (card.title != null)
+                card.title.text = GameSettings.Tr("Perangkap Tikus", "Rat Trap");
+
+            if (card.description != null)
+                card.description.text = GameSettings.Tr(
+                    "Letakkan perangkap untuk menangkap tikus.",
+                    "Place traps to catch rats.");
+
+            if (card.status != null)
+                card.status.text = TrapProgress.Unlocked
+                    ? GameSettings.Tr("Sudah dimiliki", "Owned")
+                    : GameSettings.Tr("Skill baru", "New skill");
         }
         else if (type == CardType.Count)
         {
-            card.title.text = GameSettings.Tr("Tambah Perangkap", "More Traps");
-            card.description.text = GameSettings.Tr(
-                "Kapasitas perangkap +1.", "Trap capacity +1.");
-            card.status.text = "Level " + TrapProgress.CountLevel + "/" + countPrices.Length;
+            if (card.title != null)
+                card.title.text = GameSettings.Tr("Tambah Perangkap", "More Traps");
+
+            if (card.description != null)
+                card.description.text = GameSettings.Tr(
+                    "Kapasitas perangkap +1.",
+                    "Trap capacity +1.");
+
+            if (card.status != null)
+                card.status.text = "Level " + TrapProgress.CountLevel + "/" + countPrices.Length;
         }
         else
         {
             float bonus = placer != null ? placer.ExtraLifetimePerLevel : 10f;
-            card.title.text = GameSettings.Tr("Perangkap Tahan Lama", "Longer Traps");
-            card.description.text = GameSettings.Tr(
-                "Perangkap bertahan " + bonus + " detik lebih lama.",
-                "Traps last " + bonus + " seconds longer.");
-            card.status.text = "Level " + TrapProgress.DurationLevel + "/" + durationPrices.Length;
+
+            if (card.title != null)
+                card.title.text = GameSettings.Tr("Perangkap Tahan Lama", "Longer Traps");
+
+            if (card.description != null)
+                card.description.text = GameSettings.Tr(
+                    "Perangkap bertahan " + bonus + " detik lebih lama.",
+                    "Traps last " + bonus + " seconds longer.");
+
+            if (card.status != null)
+                card.status.text = "Level " + TrapProgress.DurationLevel + "/" + durationPrices.Length;
         }
 
-        card.button.interactable = price >= 0 && TrapProgress.Coins >= price;
+        if (card.button != null)
+            card.button.interactable = price >= 0 && TrapProgress.Coins >= price;
 
-        if (price >= 0)
-            card.buttonLabel.text = GameSettings.Tr("Beli - ", "Buy - ") + price + GameSettings.Tr(" koin", " coins");
-        else if (type == CardType.Unlock)
-            card.buttonLabel.text = GameSettings.Tr("Dimiliki", "Owned");
-        else if (!TrapProgress.Unlocked)
-            card.buttonLabel.text = GameSettings.Tr("Beli skill dulu", "Buy the skill first");
-        else
-            card.buttonLabel.text = GameSettings.Tr("Maksimal", "Maxed");
+        if (card.buttonLabel != null)
+        {
+            if (price >= 0)
+                card.buttonLabel.text = GameSettings.Tr("Beli - ", "Buy - ") + price + GameSettings.Tr(" koin", " coins");
+            else if (type == CardType.Unlock)
+                card.buttonLabel.text = GameSettings.Tr("Dimiliki", "Owned");
+            else
+                card.buttonLabel.text = GameSettings.Tr("Maksimal", "Maxed");
+        }
     }
 }
