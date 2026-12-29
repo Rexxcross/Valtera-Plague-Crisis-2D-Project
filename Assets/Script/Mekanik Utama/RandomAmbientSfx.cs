@@ -4,9 +4,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Suara ambient ACAK (burung, tetesan air, dll.) yang berbunyi hanya saat BGM menyala,
-/// ikut mengecil saat BGM di-duck, tidak menumpuk sesama ambient, dan terdengar "di belakang" musik.
-/// Pasang di Scn_MainMenu, jadikan prefab, dan taruh di scene lain (duplikat menghapus dirinya).
+/// Suara ambient ACAK (burung, tetesan air, dll.) yang berbunyi saat BGM aktif,
+/// ikut mengecil saat BGM di-duck, tidak menumpuk sesama ambient, dan mengikuti slider Suasana.
 /// </summary>
 public class RandomAmbientSfx : MonoBehaviour
 {
@@ -48,7 +47,7 @@ public class RandomAmbientSfx : MonoBehaviour
     [SerializeField, Range(0f, 3f)] private float fadeOut = 0.6f;
 
     [Header("Agar tidak menabrak BGM")]
-    [Tooltip("Ambient hanya berbunyi saat BGM terdengar.")]
+    [Tooltip("Ambient hanya berbunyi pada scene yang memutar BGM.")]
     [SerializeField] private bool requireMusic = true;
 
     [Tooltip("Volume minimum AudioSource BGM agar dianggap sedang menyala.")]
@@ -75,8 +74,8 @@ public class RandomAmbientSfx : MonoBehaviour
         public AudioSource src;
         public AudioLowPassFilter lowPass;
         public float baseVolume;
-        public float length;       // durasi klip (detik, waktu klip)
-        public bool killing;       // sedang dipudarkan karena pindah scene
+        public float length;
+        public bool killing;
         public float killMul = 1f;
     }
 
@@ -105,7 +104,6 @@ public class RandomAmbientSfx : MonoBehaviour
         set => masterVolume = Mathf.Clamp01(value);
     }
 
-
     // =====================================
     // LIFECYCLE
     // =====================================
@@ -114,7 +112,6 @@ public class RandomAmbientSfx : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
-            // Nonaktifkan dulu agar Start/Update duplikat tidak sempat jalan.
             isDuplicate = true;
             enabled = false;
             Destroy(gameObject);
@@ -122,9 +119,15 @@ public class RandomAmbientSfx : MonoBehaviour
         }
 
         Instance = this;
+
+        // Pastikan berada di root Hierarchy agar DontDestroyOnLoad tidak memunculkan warning.
+        if (transform.parent != null)
+            transform.SetParent(null, true);
+
         DontDestroyOnLoad(gameObject);
 
         voices = new Voice[VoiceCount];
+        bool initialMuted = GameSettings.AmbientVolume <= 0.0001f;
 
         for (int i = 0; i < VoiceCount; i++)
         {
@@ -135,6 +138,7 @@ public class RandomAmbientSfx : MonoBehaviour
             s.playOnAwake = false;
             s.loop = false;
             s.spatialBlend = 0f;
+            s.mute = initialMuted;
 
             AudioLowPassFilter f = go.AddComponent<AudioLowPassFilter>();
             f.enabled = false;
@@ -149,6 +153,7 @@ public class RandomAmbientSfx : MonoBehaviour
         }
 
         SceneManager.sceneLoaded += OnSceneLoaded;
+        GameSettings.VolumeChanged += ApplyImmediateAmbientVolume;
     }
 
     private void Start()
@@ -167,6 +172,7 @@ public class RandomAmbientSfx : MonoBehaviour
         if (Instance == this)
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            GameSettings.VolumeChanged -= ApplyImmediateAmbientVolume;
             Instance = null;
         }
     }
@@ -182,13 +188,31 @@ public class RandomAmbientSfx : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        // Scene additive (pause, settings) tidak mengganti profil ambient.
         if (mode != LoadSceneMode.Single)
             return;
 
         ApplyProfile(scene.name);
     }
 
+    public void ApplyImmediateAmbientVolume()
+    {
+        if (voices == null)
+            return;
+
+        float ambientBus = GameSettings.AmbientVolume;
+        bool muted = ambientBus <= 0.0001f;
+
+        for (int i = 0; i < voices.Length; i++)
+        {
+            Voice v = voices[i];
+            if (v == null || v.src == null)
+                continue;
+
+            v.src.mute = muted;
+            if (muted)
+                v.src.volume = 0f;
+        }
+    }
 
     // =====================================
     // PROFIL PER SCENE
@@ -198,7 +222,6 @@ public class RandomAmbientSfx : MonoBehaviour
     {
         AmbientProfile p = FindProfile(sceneName);
 
-        // Scene tanpa entri: lanjutkan profil sebelumnya.
         if (p == null)
         {
             if (logChanges)
@@ -212,7 +235,6 @@ public class RandomAmbientSfx : MonoBehaviour
         profile = p;
         lastIndex = -1;
 
-        // Suara dari scene sebelumnya dipudarkan, bukan dipotong.
         FadeOutAll();
 
         nextTime = Time.unscaledTime + p.firstDelay + Random.Range(0f, 2f);
@@ -245,7 +267,6 @@ public class RandomAmbientSfx : MonoBehaviour
         }
     }
 
-
     // =====================================
     // UPDATE
     // =====================================
@@ -255,7 +276,6 @@ public class RandomAmbientSfx : MonoBehaviour
         if (isDuplicate || voices == null)
             return;
 
-        // Waktu real agar tetap berjalan saat Time.timeScale = 0.
         float dt = Time.unscaledDeltaTime;
 
         UpdateDuck(dt);
@@ -278,6 +298,9 @@ public class RandomAmbientSfx : MonoBehaviour
 
     private void UpdateVoices(float dt)
     {
+        float ambientBus = GameSettings.AmbientVolume;
+        bool muted = ambientBus <= 0.0001f;
+
         for (int i = 0; i < voices.Length; i++)
         {
             Voice v = voices[i];
@@ -296,7 +319,6 @@ public class RandomAmbientSfx : MonoBehaviour
                 }
             }
 
-            // Fade in di awal dan fade out di akhir tiap suara (tanpa bunyi "klik").
             float t = v.src.time;
             float remain = v.length - t;
 
@@ -312,7 +334,10 @@ public class RandomAmbientSfx : MonoBehaviour
 
             float duck = followMusicDucking ? duckSmoothed : 1f;
 
-            v.src.volume = v.baseVolume * masterVolume * env * v.killMul * duck;
+            v.src.mute = muted;
+            v.src.volume = muted
+                ? 0f
+                : v.baseVolume * masterVolume * env * v.killMul * duck * ambientBus;
         }
     }
 
@@ -358,7 +383,6 @@ public class RandomAmbientSfx : MonoBehaviour
         return false;
     }
 
-
     // =====================================
     // MEMUTAR SATU AMBIENT
     // =====================================
@@ -389,7 +413,8 @@ public class RandomAmbientSfx : MonoBehaviour
         v.src.clip = c.clip;
         v.src.pitch = pitch;
         v.src.panStereo = Random.Range(-panRange, panRange);
-        v.src.volume = 0f; // naik lewat fade in di UpdateVoices
+        v.src.mute = GameSettings.AmbientVolume <= 0.0001f;
+        v.src.volume = 0f;
         v.src.time = 0f;
 
         v.lowPass.enabled = softenHighs;
@@ -399,8 +424,6 @@ public class RandomAmbientSfx : MonoBehaviour
 
         v.src.Play();
 
-        // Jeda sampai ambient berikutnya dihitung SETELAH suara ini selesai,
-        // sehingga tidak saling menumpuk.
         float interval = Random.Range(profile.interval.x, profile.interval.y);
         float duration = allowOverlap ? 0f : v.length / Mathf.Max(0.1f, pitch);
 
@@ -424,7 +447,6 @@ public class RandomAmbientSfx : MonoBehaviour
         return null;
     }
 
-    // Pilih klip berdasarkan bobot, tanpa mengulang klip yang sama berturut-turut.
     private int PickClipIndex()
     {
         List<AmbientClip> list = profile.clips;
@@ -464,7 +486,6 @@ public class RandomAmbientSfx : MonoBehaviour
         return -1;
     }
 
-
     // =====================================
     // MEMBACA STATUS BGM
     // =====================================
@@ -473,15 +494,23 @@ public class RandomAmbientSfx : MonoBehaviour
     {
         FindMusic();
 
-        // Tidak ada SceneMusicManager di scene: tidak bisa dicek, anggap boleh.
         if (music == null || musicSources == null)
             return true;
+
+        float musicMul = GameSettings.MusicVolume;
 
         for (int i = 0; i < musicSources.Length; i++)
         {
             AudioSource s = musicSources[i];
+            if (s == null || !s.isPlaying || s.clip == null)
+                continue;
 
-            if (s != null && s.isPlaying && s.volume > musicAudibleThreshold)
+            // Jika pemain membisukan slider Musik (0%), BGM tetap dianggap aktif
+            // sehingga suara Suasana tidak ikut mati.
+            if (musicMul <= 0.0001f)
+                return true;
+
+            if (s.volume > musicAudibleThreshold * musicMul)
                 return true;
         }
 
@@ -518,7 +547,6 @@ public class RandomAmbientSfx : MonoBehaviour
 
         return value is float f ? Mathf.Clamp01(f) : 1f;
     }
-
 
     // =====================================
     // TES DARI EDITOR

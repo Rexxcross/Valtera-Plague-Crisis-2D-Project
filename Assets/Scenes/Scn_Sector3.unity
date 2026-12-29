@@ -3893,6 +3893,72 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
   indonesia: Ulang dari Sektor
   english: Retry Sector
+--- !u!1 &193150781
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 193150782}
+  - component: {fileID: 193150783}
+  m_Layer: 0
+  m_Name: RandomAmbient
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &193150782
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 193150781}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 2.7115197, y: 1.67139, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1361453273}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &193150783
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 193150781}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e71c918a1e5b39c4ca2b2e19b621b033, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RandomAmbientSfx
+  scenes:
+  - sceneName: Scn_Sector3
+    clips:
+    - clip: {fileID: 8300000, guid: 56ebee45284a43d47a68ebc271ca58a7, type: 3}
+      volume: 0.5
+      weight: 2
+    interval: {x: 8, y: 20}
+    firstDelay: 4
+  masterVolume: 0.7
+  pitchVariation: 0
+  volumeVariation: 0.15
+  panRange: 0.7
+  fadeIn: 0.4
+  fadeOut: 0.6
+  requireMusic: 1
+  musicAudibleThreshold: 0.02
+  followMusicDucking: 1
+  softenHighs: 1
+  lowPassCutoff: 9000
+  allowOverlap: 0
+  pauseWhenTimeStopped: 1
+  logChanges: 0
 --- !u!1 &196458971
 GameObject:
   m_ObjectHideFlags: 0
@@ -107857,6 +107923,7 @@ Transform:
   - {fileID: 332715161}
   - {fileID: 1446614956}
   - {fileID: 2053340850}
+  - {fileID: 193150782}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1363017303

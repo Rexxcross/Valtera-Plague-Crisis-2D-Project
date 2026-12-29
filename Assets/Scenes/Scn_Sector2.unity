@@ -4978,6 +4978,7 @@ Transform:
   - {fileID: 1602512166}
   - {fileID: 1625955057}
   - {fileID: 247603744}
+  - {fileID: 2136039787}
   - {fileID: 524559082}
   - {fileID: 150988753}
   - {fileID: 2127547856}
@@ -37937,6 +37938,72 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -4.8273, y: 2.72651, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 495921196}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2136039785
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2136039787}
+  - component: {fileID: 2136039786}
+  m_Layer: 0
+  m_Name: RandomAmbient
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2136039786
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2136039785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e71c918a1e5b39c4ca2b2e19b621b033, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RandomAmbientSfx
+  scenes:
+  - sceneName: Scn_Sector2
+    clips:
+    - clip: {fileID: 8300000, guid: 56ebee45284a43d47a68ebc271ca58a7, type: 3}
+      volume: 0.5
+      weight: 2
+    interval: {x: 8, y: 20}
+    firstDelay: 4
+  masterVolume: 0.7
+  pitchVariation: 0
+  volumeVariation: 0.15
+  panRange: 0.7
+  fadeIn: 0.4
+  fadeOut: 0.6
+  requireMusic: 1
+  musicAudibleThreshold: 0.02
+  followMusicDucking: 1
+  softenHighs: 1
+  lowPassCutoff: 9000
+  allowOverlap: 0
+  pauseWhenTimeStopped: 1
+  logChanges: 0
+--- !u!4 &2136039787
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2136039785}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 2.7115197, y: 1.67139, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
