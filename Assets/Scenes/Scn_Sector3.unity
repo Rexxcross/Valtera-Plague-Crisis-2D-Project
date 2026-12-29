@@ -6170,12 +6170,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 332715159}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -4.8273, y: 2.72651, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1361453273}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &339653943
 GameObject:
@@ -107854,6 +107854,9 @@ Transform:
   - {fileID: 1090203208}
   - {fileID: 573400382}
   - {fileID: 648560093}
+  - {fileID: 332715161}
+  - {fileID: 1446614956}
+  - {fileID: 2053340850}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1363017303
@@ -109508,12 +109511,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1446614954}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -4.8273, y: 2.72651, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1361453273}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1448331293
 GameObject:
@@ -120934,12 +120937,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2053340848}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -4.8273, y: 2.72651, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1361453273}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2065513397
 GameObject:
@@ -121488,7 +121491,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d8bde251d7dbca4bac654070ba22d03, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridPathfinder2D
-  boundsCollider: {fileID: 0}
+  boundsCollider: {fileID: 818470460}
   manualMin: {x: -30, y: -30}
   manualMax: {x: 30, y: 30}
   cellSize: 0.5
@@ -122109,6 +122112,7 @@ SceneRoots:
   - {fileID: 302246201}
   - {fileID: 497331501}
   - {fileID: 1297640042}
+  - {fileID: 1311864996}
   - {fileID: 78835842}
   - {fileID: 966044304}
   - {fileID: 23537356}
@@ -122120,8 +122124,4 @@ SceneRoots:
   - {fileID: 884215378}
   - {fileID: 1719797326}
   - {fileID: 731586241}
-  - {fileID: 332715161}
-  - {fileID: 1446614956}
   - {fileID: 82981308}
-  - {fileID: 2053340850}
-  - {fileID: 1311864996}

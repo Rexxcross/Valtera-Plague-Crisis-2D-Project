@@ -14,14 +14,11 @@ using UnityEngine.InputSystem.UI;
 #endif
 
 /// <summary>
-/// Membangun panel Setting tiga kolom (Resolusi, Suara, Bahasa) langsung ke Hierarchy,
-/// meniru scene template "Settings" (ornamen, font, warna, posisi), memasang audio klik tombol,
-/// menerjemahkan teks menu di scene, lalu menyambungkannya ke MainMenuController / PauseMenu.
+/// Membangun panel Setting tiga kolom (Resolusi, Suara: Musik/SFX/Suasana, Bahasa) langsung ke Hierarchy.
 /// Menu: Valtera > Bangun Panel Setting (scene aktif). Taruh file ini di Assets/Editor.
 /// </summary>
 public static class SettingsPanelBuilder
 {
-    // Skala desain template agar kontrol punya ruang cukup.
     private const float S = 1.3f;
 
     private static readonly Color Light = Hex("EAF0FA");
@@ -34,14 +31,13 @@ public static class SettingsPanelBuilder
     private static Sprite uiSprite;
     private static Sprite knobSprite;
 
-    // ---------- data template ----------
     private class SpriteInfo
     {
         public string name;
         public Sprite sprite;
         public Color color;
-        public Vector2 pos;      // piksel canvas (belum diskalakan)
-        public Vector2 size;     // piksel canvas (belum diskalakan)
+        public Vector2 pos;
+        public Vector2 size;
         public float rotation;
         public bool flipX, flipY;
         public SpriteDrawMode mode;
@@ -56,7 +52,7 @@ public static class SettingsPanelBuilder
         public Color color;
         public FontStyles style;
         public float spacing;
-        public Vector2 pos;      // piksel canvas (belum diskalakan)
+        public Vector2 pos;
     }
 
     private class Template
@@ -66,7 +62,6 @@ public static class SettingsPanelBuilder
         public List<TextInfo> texts = new List<TextInfo>();
     }
 
-    // Kamus cadangan lengkap (selaras dengan LocalizationGlossary) jika LocalizationGlossary tidak dipakai.
     private static readonly Dictionary<string, (string id, string en)> FallbackTranslations =
         new Dictionary<string, (string, string)>(System.StringComparer.OrdinalIgnoreCase)
     {
@@ -114,8 +109,6 @@ public static class SettingsPanelBuilder
         { "TEKAN TOMBOL APA SAJA UNTUK MULAI", ("Tekan tombol apa saja untuk mulai", "Press any key to start") }
     };
 
-
-    // =====================================================================
     [MenuItem("Valtera/Bangun Panel Setting (scene aktif)")]
     public static void Build()
     {
@@ -123,7 +116,7 @@ public static class SettingsPanelBuilder
 
         if (!EditorUtility.DisplayDialog("Bangun Panel Setting",
             "Tool ini akan:\n" +
-            "• membuat 'SettingsCanvas' berisi panel Setting tiga kolom (Resolusi, Suara, Bahasa)\n" +
+            "• membuat 'SettingsCanvas' berisi panel Setting tiga kolom (Resolusi, Suara: Musik / SFX / Suasana, Bahasa)\n" +
             "• meniru scene template 'Settings' (ornamen, font, warna)\n" +
             "• menyambungkan judul dua bahasa, suara klik tombol, serta pengaturan resolusi & layar penuh\n" +
             "• menyambungkan ke tombol Option di Main Menu atau tombol Setting di Pause Menu\n" +
@@ -142,7 +135,6 @@ public static class SettingsPanelBuilder
         Undo.IncrementCurrentGroup();
         int undoGroup = Undo.GetCurrentGroup();
 
-        // Hapus hasil build sebelumnya.
         foreach (GameObject root in scene.GetRootGameObjects())
         {
             if (root.name == "SettingsCanvas")
@@ -155,7 +147,6 @@ public static class SettingsPanelBuilder
         if (template == null)
             template = new Template();
 
-        // Jika dijalankan langsung di scene 'Settings', nonaktifkan objek template dunia agar tidak bertumpuk.
         if (isSettingsSceneItself)
             HideWorldTemplateObjects(scene);
 
@@ -167,7 +158,7 @@ public static class SettingsPanelBuilder
 
         Canvas canvas = canvasGO.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 600; // di atas Pause Menu (500)
+        canvas.sortingOrder = 600;
 
         CanvasScaler scaler = canvasGO.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -180,13 +171,12 @@ public static class SettingsPanelBuilder
         Stretch(Rect(panel));
         Color bg = template.background;
         bg.a = 0.98f;
-        AddImage(panel, bg, false).raycastTarget = true; // menahan klik ke belakang panel
+        AddImage(panel, bg, false).raycastTarget = true;
         panel.AddComponent<CanvasGroup>();
         SettingsPanel script = panel.AddComponent<SettingsPanel>();
 
         BuildOrnaments(panel.transform, template, out float lineDownY);
 
-        // Posisi judul dan kolom dibaca dari template (atau bawaan).
         TextInfo title = FindText(template, "settings") ?? FindText(template, "pengaturan");
         TextInfo colRes = FindText(template, "resolusi") ?? FindText(template, "resolution");
         TextInfo colSound = FindText(template, "suara") ?? FindText(template, "sound");
@@ -226,9 +216,9 @@ public static class SettingsPanelBuilder
         Button fullscreen = MakeButton(panel.transform, "Fullscreen", "Layar Penuh: Ya",
             new Vector2(x0, y - 95f), new Vector2(320f, 58f), 28f, font, out fsText);
 
-        // ---------- Kolom 2: Suara ----------
-        Slider master = SoundRow(panel.transform, "Master", "Utama", "Master", new Vector2(x1, colY - 85f), font, out TMP_Text masterValue);
-        Slider music = SoundRow(panel.transform, "Music", "Musik", "Music", new Vector2(x1, colY - 175f), font, out TMP_Text musicValue);
+        // ---------- Kolom 2: Suara (Musik, SFX, Suasana) ----------
+        Slider music = SoundRow(panel.transform, "Music", "Musik", "Music", new Vector2(x1, colY - 85f), font, out TMP_Text musicValue);
+        Slider sfx = SoundRow(panel.transform, "SFX", "SFX", "SFX", new Vector2(x1, colY - 175f), font, out TMP_Text sfxValue);
         Slider ambient = SoundRow(panel.transform, "Ambient", "Suasana", "Ambience", new Vector2(x1, colY - 265f), font, out TMP_Text ambientValue);
 
         // ---------- Kolom 3: Bahasa ----------
@@ -248,11 +238,11 @@ public static class SettingsPanelBuilder
 
         // ---------- Sambungkan ke script ----------
         SetRef(script, "titleLabel", titleText);
-        SetRef(script, "masterSlider", master);
         SetRef(script, "musicSlider", music);
+        SetRef(script, "sfxSlider", sfx);
         SetRef(script, "ambientSlider", ambient);
-        SetRef(script, "masterValue", masterValue);
         SetRef(script, "musicValue", musicValue);
+        SetRef(script, "sfxValue", sfxValue);
         SetRef(script, "ambientValue", ambientValue);
         SetRef(script, "resolutionPrev", prev);
         SetRef(script, "resolutionNext", next);
@@ -270,10 +260,8 @@ public static class SettingsPanelBuilder
         if (clickClip != null)
             SetRef(script, "buttonClickClip", clickClip);
 
-        // Jika dijalankan langsung di scene 'Settings', panel dibiarkan aktif agar langsung tampil saat dimuat additive.
         panel.SetActive(isSettingsSceneItself);
 
-        // ---------- Sambungkan ke Main Menu / Pause Menu ----------
         WireMainMenu(panel);
         WirePauseMenu(script);
 
@@ -292,17 +280,12 @@ public static class SettingsPanelBuilder
             : "• Klip suara klik tidak ditemukan otomatis; isi 'Button Click Clip' di Inspector SettingsPanel jika diperlukan.\n";
 
         EditorUtility.DisplayDialog("Valtera",
-            "Panel Setting berhasil dibuat di 'SettingsCanvas > SettingsPanel'.\n\n" +
+            "Panel Setting berhasil dibuat dengan 3 jalur suara: Musik, SFX, dan Suasana.\n\n" +
             clipInfo +
-            "• Judul dua bahasa (PENGATURAN / SETTINGS), resolusi, dan layar penuh sudah terhubung.\n" +
             "• Tekan Ctrl+S untuk menyimpan scene, lalu Play.",
             "OK");
     }
 
-
-    // =====================================================================
-    //  BACA TEMPLATE (scene 'Settings')
-    // =====================================================================
     private static Template ReadTemplate(Scene activeScene, bool isSettingsSceneItself)
     {
         if (isSettingsSceneItself)
@@ -355,10 +338,7 @@ public static class SettingsPanelBuilder
         }
 
         if (cam == null || !cam.orthographic)
-        {
-            Debug.LogWarning("[SettingsBuilder] Kamera orthographic di scene 'Settings' tidak ditemukan. Dipakai tata letak bawaan.");
             return null;
-        }
 
         float ppu = 1080f / (2f * cam.orthographicSize);
         Vector3 cp = cam.transform.position;
@@ -376,7 +356,7 @@ public static class SettingsPanelBuilder
                     continue;
 
                 if (sr.name.Trim().ToLowerInvariant() == "circle")
-                    continue; // penanda putih di template
+                    continue;
 
                 Vector3 ls = sr.transform.lossyScale;
 
@@ -423,8 +403,6 @@ public static class SettingsPanelBuilder
             }
         }
 
-        Debug.Log("[SettingsBuilder] Template dibaca: " + t.sprites.Count + " ornamen, " + t.texts.Count + " teks.");
-
         return t;
     }
 
@@ -463,7 +441,6 @@ public static class SettingsPanelBuilder
         return null;
     }
 
-    // Ornamen template menjadi Image UI. Mengembalikan posisi Y garis bawah (untuk tombol bawah).
     private static void BuildOrnaments(Transform parent, Template t, out float lineDownY)
     {
         lineDownY = -338f;
@@ -513,10 +490,6 @@ public static class SettingsPanelBuilder
         Loc(t, id, en);
     }
 
-
-    // =====================================================================
-    //  KONTROL UI
-    // =====================================================================
     private static Slider SoundRow(Transform parent, string name, string labelId, string labelEn, Vector2 pos, TMP_FontAsset font, out TMP_Text valueText)
     {
         TMP_Text label = Txt(parent, name + "Label", labelId, 28, Light, TextAlignmentOptions.Left,
@@ -557,7 +530,7 @@ public static class SettingsPanelBuilder
         handleImg.sprite = knobSprite;
         handleImg.color = Color.white;
         Anchor(Rect(handle), Vector2.zero, new Vector2(34f, 34f));
-        Rect(handle).sizeDelta = new Vector2(34f, 0f); // tinggi mengikuti area (24 + 10)
+        Rect(handle).sizeDelta = new Vector2(34f, 0f);
 
         Slider slider = go.AddComponent<Slider>();
         slider.fillRect = Rect(fill);
@@ -610,13 +583,8 @@ public static class SettingsPanelBuilder
         LocalizationGlossary.SetFields(loc, indonesia, english);
     }
 
-
-    // =====================================================================
-    //  SAMBUNGKAN KE MENU & AUDIO YANG SUDAH ADA
-    // =====================================================================
     private static AudioClip FindButtonClickClip(Scene scene)
     {
-        // 1. Cek AudioSource pada tombol/UI di scene aktif terlebih dahulu.
         foreach (GameObject root in scene.GetRootGameObjects())
         {
             foreach (AudioSource src in root.GetComponentsInChildren<AudioSource>(true))
@@ -626,7 +594,6 @@ public static class SettingsPanelBuilder
             }
         }
 
-        // 2. Cari di folder Assets berdasarkan kata kunci suara klik tombol.
         string[] keywords = { "click", "button", "btn", "ui", "select", "tap" };
         for (int k = 0; k < keywords.Length; k++)
         {
@@ -669,10 +636,7 @@ public static class SettingsPanelBuilder
         SerializedProperty prop = so.FindProperty("settingsPanel");
 
         if (prop == null)
-        {
-            Debug.LogWarning("[SettingsBuilder] Field 'settingsPanel' tidak ada di MainMenuController.");
             return;
-        }
 
         GameObject old = prop.objectReferenceValue as GameObject;
 
@@ -684,11 +648,8 @@ public static class SettingsPanelBuilder
 
         prop.objectReferenceValue = panel;
         so.ApplyModifiedProperties();
-
-        Debug.Log("[SettingsBuilder] MainMenuController.settingsPanel sekarang menunjuk ke panel Setting baru. Tombol Option membukanya.");
     }
 
-    // Tombol "Setting" milik PauseMenu dialihkan membuka panel ini.
     private static void WirePauseMenu(SettingsPanel script)
     {
         System.Type pauseType = System.Type.GetType("PauseMenu");
@@ -701,8 +662,6 @@ public static class SettingsPanelBuilder
         if (pause == null)
             return;
 
-        int rewired = 0;
-
         foreach (Button b in pause.GetComponentsInChildren<Button>(true))
         {
             if (!LooksLikeSettingButton(b))
@@ -713,15 +672,6 @@ public static class SettingsPanelBuilder
 
             UnityEventTools.AddPersistentListener(b.onClick, new UnityAction(script.Open));
             EditorUtility.SetDirty(b);
-            rewired++;
-
-            Debug.Log("[SettingsBuilder] Tombol '" + b.name + "' di Pause Menu sekarang membuka panel Setting baru.");
-        }
-
-        if (rewired == 0)
-        {
-            Debug.LogWarning("[SettingsBuilder] Tombol Setting di Pause Menu tidak ditemukan otomatis. " +
-                             "Sambungkan manual: OnClick tombol Setting > SettingsPanel > Open().");
         }
     }
 
@@ -743,11 +693,8 @@ public static class SettingsPanelBuilder
         return false;
     }
 
-    // Teks menu lain (START, EXIT, ...) ikut berganti bahasa menggunakan LocalizationGlossary.
     private static void TranslateSceneTexts(Scene scene, GameObject exclude)
     {
-        int count = 0;
-
         foreach (GameObject root in scene.GetRootGameObjects())
         {
             foreach (TMP_Text t in root.GetComponentsInChildren<TMP_Text>(true))
@@ -758,7 +705,6 @@ public static class SettingsPanelBuilder
                 if (LocalizationGlossary.Localize(t))
                 {
                     EditorUtility.SetDirty(t);
-                    count++;
                     continue;
                 }
 
@@ -768,22 +714,14 @@ public static class SettingsPanelBuilder
                     LocalizedText loc = Undo.AddComponent<LocalizedText>(t.gameObject);
                     LocalizationGlossary.SetFields(loc, pair.id, pair.en);
                     EditorUtility.SetDirty(t);
-                    count++;
                 }
             }
         }
-
-        Debug.Log("[SettingsBuilder] " + count + " teks menu diberi terjemahan.");
     }
 
-
-    // =====================================================================
-    //  HELPER
-    // =====================================================================
     private static Color Hex(string hex, float alpha = 1f)
     {
-        Color c;
-        ColorUtility.TryParseHtmlString("#" + hex, out c);
+        ColorUtility.TryParseHtmlString("#" + hex, out Color c);
         c.a = alpha;
         return c;
     }
@@ -801,7 +739,6 @@ public static class SettingsPanelBuilder
         return (RectTransform)go.transform;
     }
 
-    // Titik tengah dengan ukuran tetap.
     private static void Anchor(RectTransform r, Vector2 pos, Vector2 size)
     {
         r.anchorMin = C;
@@ -863,10 +800,7 @@ public static class SettingsPanelBuilder
         SerializedProperty p = so.FindProperty(field);
 
         if (p == null)
-        {
-            Debug.LogWarning("[SettingsBuilder] Field '" + field + "' tidak ditemukan di " + target.GetType().Name + ".");
             return;
-        }
 
         p.objectReferenceValue = value;
         so.ApplyModifiedProperties();

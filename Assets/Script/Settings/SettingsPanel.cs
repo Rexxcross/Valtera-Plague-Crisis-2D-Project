@@ -8,22 +8,21 @@ using UnityEngine.UI;
 using TMPro;
 
 /// <summary>
-/// Panel Setting tiga kolom (Resolusi, Suara, Bahasa) untuk Main Menu dan Pause Menu.
+/// Panel Setting tiga kolom (Resolusi, Suara: Musik / SFX / Suasana, Bahasa) untuk Main Menu dan Pause Menu.
 /// </summary>
 public class SettingsPanel : MonoBehaviour
 {
-    /// <summary>Menandai bahwa panel ditutup lewat tombol Kembali (agar PauseMenu tidak memutar suara ganda).</summary>
     public static bool ClosedByButton { get; private set; }
 
     [Header("Judul Panel (otomatis dicari jika kosong)")]
     [SerializeField] private TMP_Text titleLabel;
 
-    [Header("Kolom Suara")]
-    [SerializeField] private Slider masterSlider;
+    [Header("Kolom Suara (Musik, SFX, Suasana)")]
     [SerializeField] private Slider musicSlider;
+    [SerializeField] private Slider sfxSlider;
     [SerializeField] private Slider ambientSlider;
-    [SerializeField] private TMP_Text masterValue;
     [SerializeField] private TMP_Text musicValue;
+    [SerializeField] private TMP_Text sfxValue;
     [SerializeField] private TMP_Text ambientValue;
 
     [Header("Kolom Resolusi")]
@@ -85,11 +84,6 @@ public class SettingsPanel : MonoBehaviour
     private readonly HashSet<Button> audioWiredButtons = new HashSet<Button>();
     private float lastClickSoundTime = -10f;
 
-
-    // =====================================
-    // LIFECYCLE
-    // =====================================
-
     private void Awake()
     {
         group = GetComponent<CanvasGroup>();
@@ -107,6 +101,42 @@ public class SettingsPanel : MonoBehaviour
         if (titleLabel == null)
             titleLabel = FindChildComponent<TMP_Text>("Title");
 
+        if (musicSlider == null)
+            musicSlider = FindChildComponent<Slider>("MusicSlider");
+
+        if (sfxSlider == null)
+            sfxSlider = FindChildComponent<Slider>("SFXSlider");
+
+        if (ambientSlider == null)
+            ambientSlider = FindChildComponent<Slider>("AmbientSlider");
+
+        if (musicValue == null)
+            musicValue = FindChildComponent<TMP_Text>("MusicValue");
+
+        if (sfxValue == null)
+            sfxValue = FindChildComponent<TMP_Text>("SFXValue");
+
+        if (ambientValue == null)
+            ambientValue = FindChildComponent<TMP_Text>("AmbientValue");
+
+        // Jika scene memakai build lama ("MasterSlider"), konversi otomatis menjadi "SFX".
+        if (sfxSlider == null)
+        {
+            Slider legacyMaster = FindChildComponent<Slider>("MasterSlider");
+            if (legacyMaster != null)
+            {
+                sfxSlider = legacyMaster;
+                TMP_Text legacyLabel = FindChildComponent<TMP_Text>("MasterLabel");
+                if (legacyLabel != null)
+                {
+                    StripLocalizedText(legacyLabel);
+                    legacyLabel.text = "SFX";
+                }
+                if (sfxValue == null)
+                    sfxValue = FindChildComponent<TMP_Text>("MasterValue");
+            }
+        }
+
         if (resolutionPrev == null)
             resolutionPrev = FindChildComponent<Button>("ResolutionPrev", "PrevResolution");
 
@@ -122,9 +152,11 @@ public class SettingsPanel : MonoBehaviour
         if (fullscreenLabel == null && fullscreenButton != null)
             fullscreenLabel = fullscreenButton.GetComponentInChildren<TMP_Text>(true);
 
-        // Hapus LocalizedText pada label dinamis agar tidak menimpa teks resolusi atau status layar penuh.
         StripLocalizedText(resolutionLabel);
         StripLocalizedText(fullscreenLabel);
+        StripLocalizedText(musicValue);
+        StripLocalizedText(sfxValue);
+        StripLocalizedText(ambientValue);
     }
 
     private T FindChildComponent<T>(params string[] candidateNames) where T : Component
@@ -190,7 +222,6 @@ public class SettingsPanel : MonoBehaviour
 
         WireAllButtonSounds();
 
-        // Tunggu 1 frame agar tombol dinamis milik KeybindsPanel ikut terpasang suaranya.
         yield return null;
         WireAllButtonSounds();
     }
@@ -215,7 +246,6 @@ public class SettingsPanel : MonoBehaviour
         if (closing || !gameObject.activeInHierarchy)
             return;
 
-        // Jika halaman Kontrol terbuka, tutup halaman Kontrol dulu.
         if (keybinds != null && keybinds.IsOpen)
         {
             keybinds.Hide();
@@ -271,16 +301,12 @@ public class SettingsPanel : MonoBehaviour
     private IEnumerator UnloadSelfRoutine()
     {
         closing = true;
-
         GameSettings.Save();
-
         yield return new WaitForSecondsRealtime(leaveDelay);
 
         AsyncOperation operation = SceneManager.UnloadSceneAsync(gameObject.scene);
-
         if (operation == null)
         {
-            Debug.LogError("[SettingsPanel] Scene Settings gagal ditutup.", this);
             closing = false;
             if (backButton != null)
                 backButton.interactable = true;
@@ -290,15 +316,11 @@ public class SettingsPanel : MonoBehaviour
     private IEnumerator LeaveToMainMenuRoutine()
     {
         closing = true;
-
         GameSettings.Save();
-
         Time.timeScale = 1f;
-
         yield return new WaitForSecondsRealtime(leaveDelay);
 
         AsyncOperation operation = SceneManager.LoadSceneAsync(mainMenuSceneName);
-
         while (operation != null && !operation.isDone)
             yield return null;
     }
@@ -306,11 +328,8 @@ public class SettingsPanel : MonoBehaviour
     private IEnumerator CloseRoutine()
     {
         closing = true;
-
         GameSettings.Save();
-
         yield return null;
-
         closing = false;
         gameObject.SetActive(false);
     }
@@ -333,7 +352,6 @@ public class SettingsPanel : MonoBehaviour
 
     private void Update()
     {
-        // Pindai ulang tombol saat halaman Kontrol baru dibuka agar tombol dinamisnya ikut bersuara.
         bool keybindsOpen = keybinds != null && keybinds.IsOpen;
         if (keybindsOpen != lastKeybindsOpen)
         {
@@ -354,11 +372,6 @@ public class SettingsPanel : MonoBehaviour
         if (esc || back)
             CloseInternal(false);
     }
-
-
-    // =====================================
-    // SCENE ADDITIVE (dibuka dari Pause Menu)
-    // =====================================
 
     private void PrepareAdditiveScene()
     {
@@ -406,9 +419,8 @@ public class SettingsPanel : MonoBehaviour
         }
     }
 
-
     // =====================================
-    // SUARA TOMBOL UI
+    // SUARA TOMBOL UI (MENGIKUTI SLIDER SFX)
     // =====================================
 
     private void EnsureUiAudioSource()
@@ -444,7 +456,6 @@ public class SettingsPanel : MonoBehaviour
     {
         EnsureUiAudioSource();
 
-        // Pindai seluruh tombol di dalam scene Settings (termasuk KeybindsPanel yang dibuat dinamis).
         Scene mine = gameObject.scene;
         foreach (GameObject root in mine.GetRootGameObjects())
         {
@@ -468,13 +479,18 @@ public class SettingsPanel : MonoBehaviour
         if (buttonClickClip == null || uiSfxSource == null)
             return;
 
+        float sfxVol = GameSettings.SfxVolume;
+        if (sfxVol <= 0.0001f)
+            return;
+
         if (Time.unscaledTime - lastClickSoundTime < 0.12f)
             return;
 
         lastClickSoundTime = Time.unscaledTime;
-        uiSfxSource.PlayOneShot(buttonClickClip, buttonClickVolume);
+        uiSfxSource.mute = false;
+        uiSfxSource.volume = 1f;
+        uiSfxSource.PlayOneShot(buttonClickClip, buttonClickVolume * sfxVol);
     }
-
 
     // =====================================
     // HUBUNGKAN KONTROL
@@ -487,19 +503,19 @@ public class SettingsPanel : MonoBehaviour
 
         wired = true;
 
-        if (masterSlider != null)
-            masterSlider.onValueChanged.AddListener(v =>
-            {
-                if (binding) return;
-                GameSettings.SetMasterVolume(v);
-                UpdateValueTexts();
-            });
-
         if (musicSlider != null)
             musicSlider.onValueChanged.AddListener(v =>
             {
                 if (binding) return;
                 GameSettings.SetMusicVolume(v);
+                UpdateValueTexts();
+            });
+
+        if (sfxSlider != null)
+            sfxSlider.onValueChanged.AddListener(v =>
+            {
+                if (binding) return;
+                GameSettings.SetSfxVolume(v);
                 UpdateValueTexts();
             });
 
@@ -560,7 +576,6 @@ public class SettingsPanel : MonoBehaviour
         keybinds.Init(transform as RectTransform, backButton, resetButton, controlsButton);
     }
 
-
     // =====================================
     // TAMPILKAN NILAI
     // =====================================
@@ -569,8 +584,8 @@ public class SettingsPanel : MonoBehaviour
     {
         binding = true;
 
-        if (masterSlider != null) masterSlider.value = GameSettings.MasterVolume;
         if (musicSlider != null) musicSlider.value = GameSettings.MusicVolume;
+        if (sfxSlider != null) sfxSlider.value = GameSettings.SfxVolume;
         if (ambientSlider != null) ambientSlider.value = GameSettings.AmbientVolume;
 
         resolutions = BuildResolutionList();
@@ -620,8 +635,8 @@ public class SettingsPanel : MonoBehaviour
 
     private void UpdateValueTexts()
     {
-        if (masterValue != null) masterValue.text = Percent(masterSlider);
         if (musicValue != null) musicValue.text = Percent(musicSlider);
+        if (sfxValue != null) sfxValue.text = Percent(sfxSlider);
         if (ambientValue != null) ambientValue.text = Percent(ambientSlider);
     }
 
@@ -638,7 +653,6 @@ public class SettingsPanel : MonoBehaviour
         if (label != null)
             label.color = selected ? selectedText : normalText;
     }
-
 
     // =====================================
     // RESOLUSI & LAYAR PENUH
