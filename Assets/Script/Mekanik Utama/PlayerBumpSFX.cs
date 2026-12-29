@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// SFX "kebentur" saat Player menabrak lingkungan (rumah, tembok, objek) dan ujung peta.
-/// Tidak berbunyi untuk tikus, item, atau debu. Pasang di objek Player
+/// Tidak berbunyi untuk tikus atau debu. Pasang di objek Player
 /// (yang punya Rigidbody2D dan Collider2D non-trigger).
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
@@ -101,9 +101,6 @@ public class PlayerBumpSFX : MonoBehaviour
 
         if (other.GetComponentInParent<RatEnemy>() != null)
             return "tikus";
-
-        if (other.GetComponentInParent<PowerUpPickup>() != null)
-            return "item";
 
         if (other.GetComponentInParent<SweepableArea>() != null)
             return "debu";

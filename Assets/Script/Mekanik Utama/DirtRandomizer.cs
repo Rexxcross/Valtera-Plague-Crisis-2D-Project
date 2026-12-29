@@ -3,7 +3,8 @@ using UnityEngine;
 
 /// <summary>
 /// Mengocok posisi Kotoran (SweepableArea) ke semua titik acak (ikon ungu) di scene
-/// setiap kali game dimulai atau diulang setelah kalah. Sarang Tikus (RatNest) tidak diacak.
+/// setiap kali game dimulai atau diulang setelah kalah.
+/// Sarang Tikus (RatNest) dan Sumber Rembesan (LeakSource) tidak ikut diacak.
 /// </summary>
 public class DirtRandomizer : MonoBehaviour
 {
@@ -37,10 +38,24 @@ public class DirtRandomizer : MonoBehaviour
     [ContextMenu("Tes Acak Sekarang")]
     public void RandomizeAll()
     {
-        RatNest[] nests = FindObjectsByType<RatNest>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-        SweepableArea[] dirts = FindObjectsByType<SweepableArea>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        RatNest[] nests = FindObjectsByType<RatNest>(FindObjectsInactive.Exclude);
+        LeakSource[] leaks = FindObjectsByType<LeakSource>(FindObjectsInactive.Exclude);
+        SweepableArea[] allSweepables = FindObjectsByType<SweepableArea>(FindObjectsInactive.Include);
 
-        List<Vector3> points = CollectCandidatePoints(nests, dirts);
+        // Kecualikan LeakSource agar posisi aslinya tetap dan tidak ikut dinonaktifkan.
+        List<SweepableArea> filteredDirts = new List<SweepableArea>(allSweepables.Length);
+        for (int i = 0; i < allSweepables.Length; i++)
+        {
+            SweepableArea area = allSweepables[i];
+            if (area == null || area.GetComponentInParent<LeakSource>() != null)
+                continue;
+
+            filteredDirts.Add(area);
+        }
+
+        SweepableArea[] dirts = filteredDirts.ToArray();
+
+        List<Vector3> points = CollectCandidatePoints(nests, leaks, dirts);
 
         if (points.Count == 0)
         {
@@ -69,7 +84,7 @@ public class DirtRandomizer : MonoBehaviour
 
         int pointIndex = 0;
 
-        // Tempatkan Kotoran saja (RatNest dibiarkan tetap di posisi aslinya)
+        // Tempatkan Kotoran saja (RatNest & LeakSource dibiarkan tetap di posisi aslinya)
         for (int i = 0; i < shuffledDirts.Length; i++)
         {
             bool shouldActive = i < targetDirts;
@@ -84,11 +99,11 @@ public class DirtRandomizer : MonoBehaviour
 
         if (logRandomResult)
         {
-            Debug.Log($"[DirtRandomizer] Berhasil mengacak {targetDirts} kotoran ke {points.Count} titik acak (sarang tetap di posisinya).", this);
+            Debug.Log($"[DirtRandomizer] Berhasil mengacak {targetDirts} kotoran ke {points.Count} titik acak (sarang & sumber rembesan tetap di posisinya).", this);
         }
     }
 
-    private List<Vector3> CollectCandidatePoints(RatNest[] nests, SweepableArea[] dirts)
+    private List<Vector3> CollectCandidatePoints(RatNest[] nests, LeakSource[] leaks, SweepableArea[] dirts)
     {
         List<Vector3> points = new List<Vector3>();
 
@@ -100,7 +115,7 @@ public class DirtRandomizer : MonoBehaviour
             {
                 Transform child = parent.GetChild(i);
                 if (IsValidPointTransform(child))
-                    AddPointIfValid(points, nests, child.position);
+                    AddPointIfValid(points, nests, leaks, child.position);
             }
         }
 
@@ -108,7 +123,7 @@ public class DirtRandomizer : MonoBehaviour
         if (!string.IsNullOrWhiteSpace(autoFindNamePrefix))
         {
             string prefix = autoFindNamePrefix.Trim();
-            Transform[] allTransforms = FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            Transform[] allTransforms = FindObjectsByType<Transform>(FindObjectsInactive.Exclude);
 
             for (int i = 0; i < allTransforms.Length; i++)
             {
@@ -120,7 +135,7 @@ public class DirtRandomizer : MonoBehaviour
                     continue;
 
                 if (t.name.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase))
-                    AddPointIfValid(points, nests, t.position);
+                    AddPointIfValid(points, nests, leaks, t.position);
             }
         }
 
@@ -130,7 +145,7 @@ public class DirtRandomizer : MonoBehaviour
             for (int i = 0; i < extraSpawnPoints.Count; i++)
             {
                 if (IsValidPointTransform(extraSpawnPoints[i]))
-                    AddPointIfValid(points, nests, extraSpawnPoints[i].position);
+                    AddPointIfValid(points, nests, leaks, extraSpawnPoints[i].position);
             }
         }
 
@@ -140,7 +155,7 @@ public class DirtRandomizer : MonoBehaviour
             for (int i = 0; i < dirts.Length; i++)
             {
                 if (dirts[i] != null)
-                    AddPointIfValid(points, nests, dirts[i].transform.position);
+                    AddPointIfValid(points, nests, leaks, dirts[i].transform.position);
             }
         }
 
@@ -165,13 +180,15 @@ public class DirtRandomizer : MonoBehaviour
         if (t == null || !t.gameObject.activeInHierarchy)
             return false;
 
-        if (t.GetComponent<RatNest>() != null || t.GetComponent<SweepableArea>() != null)
+        if (t.GetComponent<RatNest>() != null ||
+            t.GetComponent<LeakSource>() != null ||
+            t.GetComponent<SweepableArea>() != null)
             return false;
 
         return true;
     }
 
-    private void AddPointIfValid(List<Vector3> list, RatNest[] nests, Vector3 pos)
+    private void AddPointIfValid(List<Vector3> list, RatNest[] nests, LeakSource[] leaks, Vector3 pos)
     {
         // Hindari titik yang terlalu dekat dengan Sarang Tikus tetap
         if (nests != null)
@@ -179,6 +196,16 @@ public class DirtRandomizer : MonoBehaviour
             for (int i = 0; i < nests.Length; i++)
             {
                 if (nests[i] != null && Vector2.Distance(nests[i].transform.position, pos) < minDistanceBetweenPoints)
+                    return;
+            }
+        }
+
+        // Hindari titik yang terlalu dekat dengan Sumber Rembesan tetap
+        if (leaks != null)
+        {
+            for (int i = 0; i < leaks.Length; i++)
+            {
+                if (leaks[i] != null && Vector2.Distance(leaks[i].transform.position, pos) < minDistanceBetweenPoints)
                     return;
             }
         }
@@ -232,7 +259,7 @@ public class DirtRandomizer : MonoBehaviour
         if (!string.IsNullOrWhiteSpace(autoFindNamePrefix))
         {
             string prefix = autoFindNamePrefix.Trim();
-            Transform[] allTransforms = FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            Transform[] allTransforms = FindObjectsByType<Transform>(FindObjectsInactive.Exclude);
             for (int i = 0; i < allTransforms.Length; i++)
             {
                 Transform t = allTransforms[i];

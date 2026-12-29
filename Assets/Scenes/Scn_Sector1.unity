@@ -72199,7 +72199,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &883723766
 Transform:
   m_ObjectHideFlags: 0
@@ -139525,7 +139525,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0.000061035156, y: 849.62}
+  m_AnchoredPosition: {x: 0, y: 849.62}
   m_SizeDelta: {x: 426.678, y: 61.999}
   m_Pivot: {x: 1, y: 0}
 --- !u!1 &994425344
@@ -140824,10 +140824,10 @@ PolygonCollider2D:
   m_AutoTiling: 0
   m_Points:
     m_Paths:
-    - - {x: 24.115088, y: 15.367191}
-      - {x: -18.766779, y: 19.71827}
-      - {x: -18.316519, y: -19.70847}
-      - {x: 24.340189, y: -18.603802}
+    - - {x: 27.157772, y: 18.587566}
+      - {x: -18.831842, y: 18.509666}
+      - {x: -18.898523, y: -20.486687}
+      - {x: 27.172323, y: -20.493958}
   m_UseDelaunayMesh: 1
 --- !u!1 &1157710428
 GameObject:
@@ -143078,7 +143078,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -63.339, y: -24}
+  m_AnchoredPosition: {x: -63.33911, y: -24}
   m_SizeDelta: {x: 300, y: 130}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &1418013173

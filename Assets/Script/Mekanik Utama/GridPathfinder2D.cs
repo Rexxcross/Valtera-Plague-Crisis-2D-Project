@@ -221,9 +221,6 @@ public class GridPathfinder2D : MonoBehaviour
         if (c.GetComponentInParent<SweepableArea>() != null)
             return false;
 
-        if (c.GetComponentInParent<PowerUpPickup>() != null)
-            return false;
-
         return true;
     }
 

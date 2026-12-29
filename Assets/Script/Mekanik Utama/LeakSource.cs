@@ -2,14 +2,18 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Sumber Rembesan (Sektor 2 - Sumur). Terus merembes: tiap beberapa detik ia
+/// Sumber Rembesan (Sektor 2 & Sektor 3). Terus merembes: tiap beberapa detik ia
 /// menaikkan gauge lokal dan mengotori lagi satu area bersih di dekatnya,
 /// sampai Player menyegelnya (tahan E lebih lama, diatur di SweepableArea).
-/// Pasang di objek yang SUDAH punya SweepableArea (komponen ditambahkan otomatis).
 /// </summary>
 [RequireComponent(typeof(SweepableArea))]
 public class LeakSource : MonoBehaviour
 {
+    [Header("Interaksi Trigger")]
+    [Tooltip("Otomatis tambah CircleCollider2D (Is Trigger) jika objek belum punya trigger agar tombol E bisa mendeteksi.")]
+    [SerializeField] private bool autoCreateTrigger = true;
+    [SerializeField, Min(0.3f)] private float triggerRadius = 1.2f;
+
     [Header("Rembesan")]
     [SerializeField, Min(1f)] private float leakInterval = 20f;
     [Tooltip("Hanya area dalam jarak ini yang bisa dikotori lagi")]
@@ -26,6 +30,7 @@ public class LeakSource : MonoBehaviour
     private SweepableArea area;
     private ContaminationGaugeManager manager;
 
+    private Vector3 initialPosition;
     private Vector3 baseScale;
     private float timer;
 
@@ -38,11 +43,33 @@ public class LeakSource : MonoBehaviour
         // Sumber rembesan sendiri tidak boleh dikotori lagi (hanya disegel sekali).
         area.SetRecontaminable(false);
 
+        initialPosition = transform.position;
         baseScale = transform.localScale;
+
+        EnsureTriggerCollider();
+    }
+
+    private void EnsureTriggerCollider()
+    {
+        if (!autoCreateTrigger)
+            return;
+
+        Collider2D[] cols = GetComponentsInChildren<Collider2D>(true);
+        for (int i = 0; i < cols.Length; i++)
+        {
+            if (cols[i] != null && cols[i].isTrigger)
+                return;
+        }
+
+        CircleCollider2D trigger = gameObject.AddComponent<CircleCollider2D>();
+        trigger.isTrigger = true;
+        trigger.radius = triggerRadius;
     }
 
     private void Start()
     {
+        // Jaga posisi asli jika ada randomizer yang menggeser di Start().
+        transform.position = initialPosition;
         manager = FindAnyObjectByType<ContaminationGaugeManager>();
     }
 
@@ -97,7 +124,7 @@ public class LeakSource : MonoBehaviour
         DustBurst.Spawn(transform.position, new Color(0.35f, 0.8f, 0.9f), 16);
 
         if (leakSFX != null)
-            AudioSource.PlayClipAtPoint(leakSFX, transform.position);
+            RuntimeUtil.PlayFlat(leakSFX, GameSettings.SfxVolume);
     }
 
     private void OnDrawGizmosSelected()
