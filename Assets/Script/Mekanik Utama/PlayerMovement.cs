@@ -65,6 +65,9 @@ public class PlayerMovement : MonoBehaviour
     public bool IsSprintLocked => Time.time < sprintLockedUntil;
     public float SprintLockRemaining => Mathf.Max(0f, sprintLockedUntil - Time.time);
 
+    /// <summary>Arah hadap terakhir (sama dengan yang dipakai animasi jalan). Dibaca PlayerSweep untuk animasi menyapu.</summary>
+    public Vector2 FacingDirection => lastMoveDir;
+
     // =====================================
     // START
     // =====================================

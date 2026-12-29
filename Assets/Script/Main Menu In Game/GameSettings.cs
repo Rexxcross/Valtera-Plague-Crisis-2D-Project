@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public enum GameLanguage
 {
@@ -10,260 +9,219 @@ public enum GameLanguage
 }
 
 /// <summary>
-/// Pengaturan permainan yang tersimpan (PlayerPrefs) dan langsung diterapkan:
-/// volume (utama, musik, suasana), resolusi, layar penuh, dan bahasa.
-/// Dimuat otomatis saat game dimulai, sebelum scene pertama.
+/// Menyimpan & menerapkan pengaturan global (Musik, SFX, Suasana, Bahasa, Resolusi, Layar Penuh).
 /// </summary>
 public static class GameSettings
 {
-    // Kunci Master sama dengan PauseMenu lama, jadi nilai yang sudah tersimpan tetap dipakai.
-    private const string KeyMaster = "Valtera.MasterVolume";
-    private const string KeyMusic = "Valtera.MusicVolume";
-    private const string KeyAmbient = "Valtera.AmbientVolume";
-    private const string KeyWidth = "Valtera.ResWidth";
-    private const string KeyHeight = "Valtera.ResHeight";
-    private const string KeyFullscreen = "Valtera.Fullscreen";
-    private const string KeyLanguage = "Valtera.Language";
+    private const string MusicKey = "Valtera.Settings.MusicVolume";
+    private const string SfxKey = "Valtera.Settings.SfxVolume";
+    private const string AmbientKey = "Valtera.Settings.AmbientVolume";
+    private const string LanguageKey = "Valtera.Settings.Language";
+    private const string WidthKey = "Valtera.Settings.ResolutionWidth";
+    private const string HeightKey = "Valtera.Settings.ResolutionHeight";
+    private const string FullscreenKey = "Valtera.Settings.Fullscreen";
 
-    public static float MasterVolume { get; private set; } = 1f;
-    public static float MusicVolume { get; private set; } = 1f;
-    public static float AmbientVolume { get; private set; } = 1f;
-    public static int ResolutionWidth { get; private set; }
-    public static int ResolutionHeight { get; private set; }
-    public static bool Fullscreen { get; private set; }
-    public static GameLanguage Language { get; private set; } = GameLanguage.Indonesia;
-
-    public static event Action Changed;
     public static event Action LanguageChanged;
+    public static event Action VolumeChanged;
 
-    private static float ambientBase = -1f;
+    private static bool loaded;
+    private static float musicVolume = 1f;
+    private static float sfxVolume = 1f;
+    private static float ambientVolume = 1f;
+    private static GameLanguage language = GameLanguage.Indonesia;
+    private static int resolutionWidth = 1920;
+    private static int resolutionHeight = 1080;
+    private static bool fullscreen = true;
 
+    public static float MusicVolume
+    {
+        get { EnsureLoaded(); return musicVolume; }
+    }
 
-    // =====================================
-    // MULAI
-    // =====================================
+    public static float SfxVolume
+    {
+        get { EnsureLoaded(); return sfxVolume; }
+    }
+
+    public static float AmbientVolume
+    {
+        get { EnsureLoaded(); return ambientVolume; }
+    }
+
+    // Dipertahankan untuk kompatibilitas script lama; selalu 1 agar tidak mematikan jalur lain.
+    public static float MasterVolume => 1f;
+
+    public static GameLanguage Language
+    {
+        get { EnsureLoaded(); return language; }
+    }
+
+    public static int ResolutionWidth
+    {
+        get { EnsureLoaded(); return resolutionWidth; }
+    }
+
+    public static int ResolutionHeight
+    {
+        get { EnsureLoaded(); return resolutionHeight; }
+    }
+
+    public static bool Fullscreen
+    {
+        get { EnsureLoaded(); return fullscreen; }
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    private static void Boot()
+    private static void InitOnBoot()
     {
-        ambientBase = -1f;
-
-        Load();
-        ApplyAudio();
-
-        // Resolusi hanya diterapkan jika pemain pernah mengubahnya.
-        if (PlayerPrefs.HasKey(KeyWidth))
-            ApplyDisplay();
-
-        SceneManager.sceneLoaded -= OnSceneLoaded;
-        SceneManager.sceneLoaded += OnSceneLoaded;
+        loaded = false;
+        EnsureLoaded();
+        AudioListener.volume = 1f;
+        ValteraAudioRouter.ApplyAllImmediate();
     }
 
-    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    private static void EnsureLoaded()
     {
-        // Pengatur musik / ambient mungkin baru muncul di scene ini.
-        ApplyAudio();
-    }
+        if (loaded)
+            return;
 
-    private static void Load()
-    {
-        MasterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyMaster, 1f));
-        MusicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyMusic, 1f));
-        AmbientVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyAmbient, 1f));
+        loaded = true;
 
-        ResolutionWidth = PlayerPrefs.GetInt(KeyWidth, Screen.width);
-        ResolutionHeight = PlayerPrefs.GetInt(KeyHeight, Screen.height);
-        Fullscreen = PlayerPrefs.GetInt(KeyFullscreen, Screen.fullScreen ? 1 : 0) == 1;
+        musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicKey, 1f));
+        sfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxKey, 1f));
+        ambientVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(AmbientKey, 1f));
 
-        Language = (GameLanguage)Mathf.Clamp(PlayerPrefs.GetInt(KeyLanguage, 0), 0, 1);
-    }
+        int langInt = PlayerPrefs.GetInt(LanguageKey, (int)GameLanguage.Indonesia);
+        language = Enum.IsDefined(typeof(GameLanguage), langInt)
+            ? (GameLanguage)langInt
+            : GameLanguage.Indonesia;
 
-    public static void Save()
-    {
-        PlayerPrefs.Save();
-    }
-
-
-    // =====================================
-    // UBAH PENGATURAN
-    // =====================================
-
-    public static void SetMasterVolume(float value)
-    {
-        MasterVolume = Mathf.Clamp01(value);
-        PlayerPrefs.SetFloat(KeyMaster, MasterVolume);
-
-        ApplyAudio();
-        Changed?.Invoke();
+        resolutionWidth = PlayerPrefs.GetInt(WidthKey, Screen.currentResolution.width > 0 ? Screen.currentResolution.width : 1920);
+        resolutionHeight = PlayerPrefs.GetInt(HeightKey, Screen.currentResolution.height > 0 ? Screen.currentResolution.height : 1080);
+        fullscreen = PlayerPrefs.GetInt(FullscreenKey, Screen.fullScreen ? 1 : 0) == 1;
     }
 
     public static void SetMusicVolume(float value)
     {
-        MusicVolume = Mathf.Clamp01(value);
-        PlayerPrefs.SetFloat(KeyMusic, MusicVolume);
+        EnsureLoaded();
+        musicVolume = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat(MusicKey, musicVolume);
+        AudioListener.volume = 1f;
+        ValteraAudioRouter.ApplyAllImmediate();
+        VolumeChanged?.Invoke();
+    }
 
-        Changed?.Invoke();
+    public static void SetSfxVolume(float value)
+    {
+        EnsureLoaded();
+        sfxVolume = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat(SfxKey, sfxVolume);
+        AudioListener.volume = 1f;
+        ValteraAudioRouter.ApplyAllImmediate();
+        VolumeChanged?.Invoke();
     }
 
     public static void SetAmbientVolume(float value)
     {
-        AmbientVolume = Mathf.Clamp01(value);
-        PlayerPrefs.SetFloat(KeyAmbient, AmbientVolume);
+        EnsureLoaded();
+        ambientVolume = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat(AmbientKey, ambientVolume);
+        AudioListener.volume = 1f;
+        ValteraAudioRouter.ApplyAllImmediate();
+        VolumeChanged?.Invoke();
+    }
 
-        ApplyAmbient();
-        Changed?.Invoke();
+    public static void SetMasterVolume(float value)
+    {
+        AudioListener.volume = 1f;
+    }
+
+    public static void SetLanguage(GameLanguage lang)
+    {
+        EnsureLoaded();
+        if (language == lang)
+            return;
+
+        language = lang;
+        PlayerPrefs.SetInt(LanguageKey, (int)language);
+        PlayerPrefs.Save();
+        LanguageChanged?.Invoke();
+    }
+
+    public static string Tr(string indonesia, string english)
+    {
+        EnsureLoaded();
+        return language == GameLanguage.English ? english : indonesia;
     }
 
     public static void SetResolution(int width, int height)
     {
-        ResolutionWidth = width;
-        ResolutionHeight = height;
-
-        PlayerPrefs.SetInt(KeyWidth, width);
-        PlayerPrefs.SetInt(KeyHeight, height);
-
-        ApplyDisplay();
-        Changed?.Invoke();
+        EnsureLoaded();
+        resolutionWidth = Mathf.Max(640, width);
+        resolutionHeight = Mathf.Max(360, height);
+        PlayerPrefs.SetInt(WidthKey, resolutionWidth);
+        PlayerPrefs.SetInt(HeightKey, resolutionHeight);
     }
 
-    public static void SetFullscreen(bool value)
+    public static void SetFullscreen(bool isFullscreen)
     {
-        Fullscreen = value;
-        PlayerPrefs.SetInt(KeyFullscreen, value ? 1 : 0);
-
-        ApplyDisplay();
-        Changed?.Invoke();
+        EnsureLoaded();
+        fullscreen = isFullscreen;
+        PlayerPrefs.SetInt(FullscreenKey, fullscreen ? 1 : 0);
     }
-
-    public static void SetLanguage(GameLanguage language)
-    {
-        if (Language == language)
-            return;
-
-        Language = language;
-        PlayerPrefs.SetInt(KeyLanguage, (int)language);
-
-        LanguageChanged?.Invoke();
-        Changed?.Invoke();
-    }
-
-    // Semua kembali ke bawaan: volume penuh, bahasa Indonesia, layar penuh pada resolusi monitor.
-    public static void ResetToDefaults()
-    {
-        MasterVolume = 1f;
-        MusicVolume = 1f;
-        AmbientVolume = 1f;
-
-        PlayerPrefs.SetFloat(KeyMaster, 1f);
-        PlayerPrefs.SetFloat(KeyMusic, 1f);
-        PlayerPrefs.SetFloat(KeyAmbient, 1f);
-
-        Resolution native = Screen.currentResolution;
-
-        ResolutionWidth = native.width;
-        ResolutionHeight = native.height;
-        Fullscreen = true;
-
-        PlayerPrefs.SetInt(KeyWidth, ResolutionWidth);
-        PlayerPrefs.SetInt(KeyHeight, ResolutionHeight);
-        PlayerPrefs.SetInt(KeyFullscreen, 1);
-
-        bool languageChanged = Language != GameLanguage.Indonesia;
-
-        Language = GameLanguage.Indonesia;
-        PlayerPrefs.SetInt(KeyLanguage, 0);
-
-        ApplyAudio();
-        ApplyDisplay();
-
-        if (languageChanged)
-            LanguageChanged?.Invoke();
-
-        Changed?.Invoke();
-    }
-
-
-    // =====================================
-    // TERAPKAN
-    // =====================================
-
-    private static void ApplyAudio()
-    {
-        AudioListener.volume = MasterVolume;
-
-        AudioCategoryBridge.EnsureAttached();
-
-        ApplyAmbient();
-    }
-
-    private static void ApplyDisplay()
-    {
-        Screen.SetResolution(
-            ResolutionWidth,
-            ResolutionHeight,
-            Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
-    }
-
-    // Volume ambient = volume asli di Inspector x slider (lewat reflection, aman jika script tidak ada).
-    private static void ApplyAmbient()
-    {
-        Type type = Type.GetType("AmbientSoundManager");
-
-        if (type == null)
-            return;
-
-        System.Reflection.PropertyInfo instanceProperty = type.GetProperty("Instance");
-        System.Reflection.PropertyInfo masterProperty = type.GetProperty("MasterVolume");
-
-        if (instanceProperty == null || masterProperty == null)
-            return;
-
-        object instance = instanceProperty.GetValue(null);
-
-        UnityEngine.Object unityObject = instance as UnityEngine.Object;
-
-        if (instance == null || unityObject == null)
-            return;
-
-        if (ambientBase < 0f)
-            ambientBase = (float)masterProperty.GetValue(instance);
-
-        masterProperty.SetValue(instance, ambientBase * AmbientVolume);
-    }
-
-
-    // =====================================
-    // DAFTAR RESOLUSI & BAHASA
-    // =====================================
 
     public static List<Vector2Int> GetResolutions()
     {
         List<Vector2Int> list = new List<Vector2Int>();
-
-        foreach (Resolution r in Screen.resolutions)
+        Resolution[] all = Screen.resolutions;
+        for (int i = 0; i < all.Length; i++)
         {
-            if (r.width < 800 || r.height < 600)
-                continue;
-
-            Vector2Int v = new Vector2Int(r.width, r.height);
-
-            if (!list.Contains(v))
-                list.Add(v);
+            Vector2Int res = new Vector2Int(all[i].width, all[i].height);
+            if (!list.Contains(res))
+                list.Add(res);
         }
-
-        Vector2Int current = new Vector2Int(ResolutionWidth, ResolutionHeight);
-
-        if (!list.Contains(current))
-            list.Add(current);
-
-        list.Sort((a, b) => a.x != b.x ? a.x.CompareTo(b.x) : a.y.CompareTo(b.y));
-
         return list;
     }
 
-    /// <summary>Pilih teks sesuai bahasa: Tr("Kembali", "Back").</summary>
-    public static string Tr(string indonesia, string english)
+    public static void ResetToDefaults()
     {
-        return Language == GameLanguage.English ? english : indonesia;
+        EnsureLoaded();
+        musicVolume = 1f;
+        sfxVolume = 1f;
+        ambientVolume = 1f;
+        language = GameLanguage.Indonesia;
+        fullscreen = true;
+
+        if (Display.main != null && Display.main.systemWidth > 0 && Display.main.systemHeight > 0)
+        {
+            resolutionWidth = Display.main.systemWidth;
+            resolutionHeight = Display.main.systemHeight;
+        }
+        else
+        {
+            resolutionWidth = 1920;
+            resolutionHeight = 1080;
+        }
+
+        AudioListener.volume = 1f;
+        Save();
+        ValteraAudioRouter.ApplyAllImmediate();
+        VolumeChanged?.Invoke();
+        LanguageChanged?.Invoke();
+    }
+
+    public static void Save()
+    {
+        if (!loaded)
+            return;
+
+        PlayerPrefs.SetFloat(MusicKey, musicVolume);
+        PlayerPrefs.SetFloat(SfxKey, sfxVolume);
+        PlayerPrefs.SetFloat(AmbientKey, ambientVolume);
+        PlayerPrefs.SetInt(LanguageKey, (int)language);
+        PlayerPrefs.SetInt(WidthKey, resolutionWidth);
+        PlayerPrefs.SetInt(HeightKey, resolutionHeight);
+        PlayerPrefs.SetInt(FullscreenKey, fullscreen ? 1 : 0);
+        PlayerPrefs.Save();
     }
 }

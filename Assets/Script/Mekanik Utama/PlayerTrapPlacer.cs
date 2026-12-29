@@ -17,6 +17,10 @@ public class PlayerTrapPlacer : MonoBehaviour
     [Tooltip("Detik untuk mendapat 1 perangkap baru saat jumlah di bawah maksimal. 0 = tidak mengisi ulang.")]
     [SerializeField, Min(0f)] private float regenSeconds = 20f;
 
+    [Header("Skill (dibeli di toko)")]
+    [SerializeField] private bool requireSkill = true;
+    [SerializeField, Min(0f)] private float extraLifetimePerLevel = 10f;
+
     [Header("Perangkap")]
     [Tooltip("Posisi peletakan relatif terhadap Player (sekitar kaki).")]
     [SerializeField] private Vector2 placeOffset = new Vector2(0f, -0.35f);
@@ -47,7 +51,12 @@ public class PlayerTrapPlacer : MonoBehaviour
     public event Action<int, int> Changed;
 
     public int Traps => traps;
-    public int MaxTraps => maxTraps;
+    public int MaxTraps => maxTraps + TrapProgress.CountLevel;
+    public float ExtraLifetimePerLevel => extraLifetimePerLevel;
+
+    private bool HasSkill => !requireSkill || TrapProgress.Unlocked;
+    private bool hadSkill;
+    private int lastCountLevel;
 
     private int traps;
     private float regenTimer;
@@ -57,7 +66,9 @@ public class PlayerTrapPlacer : MonoBehaviour
 
     private void Awake()
     {
-        traps = Mathf.Min(startTraps, maxTraps);
+        hadSkill = HasSkill;
+        lastCountLevel = TrapProgress.CountLevel;
+        traps = hadSkill ? StartAmount() : 0;
         playerRenderer = GetComponentInChildren<SpriteRenderer>();
 
         if (trapColor.a <= 0.05f)
@@ -67,7 +78,37 @@ public class PlayerTrapPlacer : MonoBehaviour
     private void Start()
     {
         manager = FindAnyObjectByType<ContaminationGaugeManager>();
-        Changed?.Invoke(traps, maxTraps);
+        Changed?.Invoke(traps, MaxTraps);
+    }
+
+    private void OnEnable()
+    {
+        TrapProgress.Changed += OnProgressChanged;
+    }
+
+    private void OnDisable()
+    {
+        TrapProgress.Changed -= OnProgressChanged;
+    }
+
+    private int StartAmount()
+    {
+        return Mathf.Min(startTraps + TrapProgress.CountLevel, MaxTraps);
+    }
+
+    // Pembelian di toko langsung berlaku tanpa memuat ulang scene.
+    private void OnProgressChanged()
+    {
+        if (!HasSkill)
+            traps = 0;
+        else if (!hadSkill)
+            traps = StartAmount();
+        else
+            traps = Mathf.Clamp(traps + Mathf.Max(0, TrapProgress.CountLevel - lastCountLevel), 0, MaxTraps);
+
+        hadSkill = HasSkill;
+        lastCountLevel = TrapProgress.CountLevel;
+        Changed?.Invoke(traps, MaxTraps);
     }
 
     private void Update()
@@ -78,6 +119,9 @@ public class PlayerTrapPlacer : MonoBehaviour
         if (manager != null && manager.IsGameOver)
             return;
 
+        if (!HasSkill)
+            return;
+
         UpdateRegen();
 
         if (PlacePressed())
@@ -86,7 +130,7 @@ public class PlayerTrapPlacer : MonoBehaviour
 
     private void UpdateRegen()
     {
-        if (regenSeconds <= 0f || traps >= maxTraps)
+        if (regenSeconds <= 0f || traps >= MaxTraps)
         {
             regenTimer = 0f;
             return;
@@ -104,11 +148,14 @@ public class PlayerTrapPlacer : MonoBehaviour
     /// <summary>Tambah perangkap (bisa dipanggil dari item atau event On Sealed).</summary>
     public void AddTrap(int amount)
     {
+        if (!HasSkill)
+            return;
+
         int before = traps;
-        traps = Mathf.Clamp(traps + amount, 0, maxTraps);
+        traps = Mathf.Clamp(traps + amount, 0, MaxTraps);
 
         if (traps != before)
-            Changed?.Invoke(traps, maxTraps);
+            Changed?.Invoke(traps, MaxTraps);
     }
 
     private void TryPlace()
@@ -124,7 +171,7 @@ public class PlayerTrapPlacer : MonoBehaviour
         if (manager != null)
             manager.RegisterActivity();
 
-        Changed?.Invoke(traps, maxTraps);
+        Changed?.Invoke(traps, MaxTraps);
 
         Vector3 spawnPos = transform.position + (Vector3)placeOffset;
         spawnPos.z = 0f;
@@ -148,7 +195,7 @@ public class PlayerTrapPlacer : MonoBehaviour
         RatTrap trap = go.AddComponent<RatTrap>();
         trap.Setup(
             Mathf.Max(0.2f, trapRadius),
-            trapLifetime,
+            trapLifetime + TrapProgress.DurationLevel * extraLifetimePerLevel,
             trapSprite,
             validColor,
             catchClip,
@@ -178,7 +225,7 @@ public class PlayerTrapPlacer : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!showHud || Event.current.type != EventType.Repaint)
+        if (!showHud || !HasSkill || Event.current.type != EventType.Repaint)
             return;
 
         float s = Screen.height / 1080f;
@@ -199,7 +246,7 @@ public class PlayerTrapPlacer : MonoBehaviour
         if (hudColor.a <= 0.05f)
             hudColor.a = 1f;
 
-        for (int i = 0; i < maxTraps; i++)
+        for (int i = 0; i < MaxTraps; i++)
         {
             Rect r = new Rect(x + i * (size + gap), y, size, size);
 
@@ -211,9 +258,9 @@ public class PlayerTrapPlacer : MonoBehaviour
             GUI.DrawTexture(r, disc);
         }
 
-        if (regenSeconds > 0f && traps < maxTraps)
+        if (regenSeconds > 0f && traps < MaxTraps)
         {
-            float totalWidth = maxTraps * (size + gap) - gap;
+            float totalWidth = MaxTraps * (size + gap) - gap;
             Rect bar = new Rect(x, y + size + 6f * s, totalWidth, 5f * s);
 
             GUI.color = new Color(0f, 0f, 0f, 0.5f);

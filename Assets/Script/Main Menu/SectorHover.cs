@@ -13,6 +13,8 @@ public class SectorHover : MonoBehaviour,
     IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     [Header("Referensi")]
+    [Tooltip("Nama scene sektor (mis. Scn_Sector2) untuk cek status kunci otomatis dari GameProgress.")]
+    [SerializeField] private string sceneName;
     [Tooltip("Gambar sektor (Sector01Art)")]
     [SerializeField] private Image art;
     [Tooltip("Objek ikon gembok (Locked)")]
@@ -51,6 +53,7 @@ public class SectorHover : MonoBehaviour,
     {
         basePos = rect.anchoredPosition;
         hovering = false;
+        SyncWithProgress();
         Refresh(true);
     }
 
@@ -64,10 +67,21 @@ public class SectorHover : MonoBehaviour,
 
     public bool IsLocked => isLocked;
 
-    public void SetLocked(bool locked)
+    /// <summary>Sinkronkan status kunci otomatis jika sceneName diisi.</summary>
+    public void SyncWithProgress()
+    {
+        if (string.IsNullOrWhiteSpace(sceneName))
+            return;
+
+        int index = GameProgress.IndexOf(sceneName.Trim());
+        if (index >= 0)
+            isLocked = !GameProgress.IsUnlocked(index);
+    }
+
+    public void SetLocked(bool locked, bool instant = false)
     {
         isLocked = locked;
-        Refresh(false);
+        Refresh(instant);
     }
 
     private void Refresh(bool instant)

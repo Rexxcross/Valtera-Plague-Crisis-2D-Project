@@ -2,13 +2,12 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// SFX untuk panel Game Over, Bad Ending, dan Victory. Berbunyi tepat saat panel
-/// muncul, apa pun script yang memunculkannya (tidak perlu mengubah script lain).
+/// SFX untuk panel Game Over, Bad Ending, Victory, dan Final Ending. Berbunyi tepat saat panel
+/// muncul, apa pun script yang memunculkannya.
 /// Saat KALAH (Game Over / Bad Ending): BGM dihilangkan dengan fade-out dan ambient
-/// dikecilkan. Saat Victory: BGM hanya dikecilkan sementara.
-/// Panel dicari otomatis berdasarkan nama (GameOverPanel, BadEndingPanel, VictoryPanel
-/// atau SectorCompletePanel), atau seret manual di Inspector.
-/// Jadikan prefab lalu taruh di setiap scene sektor.
+/// dikecilkan. Saat Victory / Final Ending: BGM dikecilkan sementara.
+/// Panel dicari otomatis berdasarkan nama (GameOverPanel, BadEndingPanel, VictoryPanel,
+/// FinalEndingPanel), atau seret manual di Inspector.
 /// </summary>
 public class EndScreenSFX : MonoBehaviour
 {
@@ -16,6 +15,7 @@ public class EndScreenSFX : MonoBehaviour
     [SerializeField] private GameObject gameOverPanel;
     [SerializeField] private GameObject badEndingPanel;
     [SerializeField] private GameObject victoryPanel;
+    [SerializeField] private GameObject finalEndingPanel;
 
     [Header("Game Over (gauge lokal penuh)")]
     [SerializeField] private AudioClip gameOverClip;
@@ -29,6 +29,10 @@ public class EndScreenSFX : MonoBehaviour
     [SerializeField] private AudioClip victoryClip;
     [SerializeField, Range(0f, 1f)] private float victoryVolume = 0.9f;
 
+    [Header("Final Ending (tamat permainan / sektor terakhir)")]
+    [SerializeField] private AudioClip finalEndingClip;
+    [SerializeField, Range(0f, 1f)] private float finalEndingVolume = 0.9f;
+
     [Header("Saat KALAH (Game Over / Bad Ending)")]
     [Tooltip("BGM dihilangkan dengan fade-out, dan kembali otomatis saat scene dimuat ulang")]
     [SerializeField] private bool silenceMusicOnLose = true;
@@ -37,8 +41,8 @@ public class EndScreenSFX : MonoBehaviour
     [SerializeField] private bool lowerAmbientOnLose = true;
     [SerializeField, Range(0f, 1f)] private float ambientMultiplierOnLose = 0.2f;
 
-    [Header("Saat Victory")]
-    [Tooltip("BGM dikecilkan sementara agar suara Victory terdengar (butuh SceneMusicManager dengan fungsi Duck)")]
+    [Header("Saat Victory / Final Ending")]
+    [Tooltip("BGM dikecilkan sementara agar suara Victory / Final Ending terdengar (butuh SceneMusicManager dengan fungsi Duck)")]
     [SerializeField] private bool duckMusicOnVictory = true;
     [SerializeField, Min(0.5f)] private float duckSeconds = 4f;
     [SerializeField, Range(0.05f, 1f)] private float duckMultiplier = 0.25f;
@@ -51,10 +55,12 @@ public class EndScreenSFX : MonoBehaviour
     [SerializeField] private bool logEvents = false;
 
     private AudioSource source;
+    private FinalEndingUI finalEndingController;
 
     private bool gameOverWasOpen;
     private bool badEndingWasOpen;
     private bool victoryWasOpen;
+    private bool finalEndingWasOpen;
 
 
     // =====================================
@@ -72,6 +78,8 @@ public class EndScreenSFX : MonoBehaviour
 
     private void Start()
     {
+        finalEndingController = FindAnyObjectByType<FinalEndingUI>(FindObjectsInactive.Include);
+
         if (gameOverPanel == null)
             gameOverPanel = FindPanel("gameover");
 
@@ -84,26 +92,48 @@ public class EndScreenSFX : MonoBehaviour
         if (victoryPanel == null)
             victoryPanel = FindPanel("sectorcomplete");
 
+        if (finalEndingPanel == null)
+            finalEndingPanel = FindPanel("finalending");
+
         if (logEvents)
         {
             Debug.Log(
                 "[EndSFX] Panel ditemukan: GameOver=" + Name(gameOverPanel) +
                 ", BadEnding=" + Name(badEndingPanel) +
-                ", Victory=" + Name(victoryPanel));
+                ", Victory=" + Name(victoryPanel) +
+                ", FinalEnding=" + Name(finalEndingPanel));
         }
 
         // Catat kondisi awal agar panel yang sudah aktif sejak scene dimuat tidak memicu suara.
         gameOverWasOpen = IsOpen(gameOverPanel);
         badEndingWasOpen = IsOpen(badEndingPanel);
         victoryWasOpen = IsOpen(victoryPanel);
+        finalEndingWasOpen = IsOpen(finalEndingPanel) ||
+                             (finalEndingController != null && finalEndingController.IsEndingShown);
     }
 
-    // Update tetap berjalan saat Time.timeScale = 0 (Game Over / Victory).
+    // Update tetap berjalan saat Time.timeScale = 0 (Game Over / Victory / Final Ending).
     private void Update()
     {
         Check(gameOverPanel, ref gameOverWasOpen, gameOverClip, gameOverVolume, "Game Over", true);
         Check(badEndingPanel, ref badEndingWasOpen, badEndingClip, badEndingVolume, "Bad Ending", true);
-        Check(victoryPanel, ref victoryWasOpen, victoryClip, victoryVolume, "Victory", false);
+
+        // Di sektor terakhir (Sektor 3), lewati Victory biasa agar tidak bentrok dengan Final Ending.
+        bool isFinalSectorActive = finalEndingController != null && finalEndingController.isActiveAndEnabled;
+        if (!isFinalSectorActive)
+            Check(victoryPanel, ref victoryWasOpen, victoryClip, victoryVolume, "Victory", false);
+
+        if (finalEndingPanel != null)
+        {
+            Check(finalEndingPanel, ref finalEndingWasOpen, finalEndingClip, finalEndingVolume, "Final Ending", false);
+        }
+        else if (finalEndingController != null)
+        {
+            bool open = finalEndingController.IsEndingShown;
+            if (open && !finalEndingWasOpen)
+                Trigger(finalEndingClip, finalEndingVolume, "Final Ending", false);
+            finalEndingWasOpen = open;
+        }
     }
 
 
@@ -173,8 +203,6 @@ public class EndScreenSFX : MonoBehaviour
     // CARI PANEL BERDASARKAN NAMA
     // =====================================
 
-    // Mencari objek (termasuk yang nonaktif) di scene ini yang namanya memuat kata kunci.
-    // Nama berakhiran "panel" diutamakan agar yang dipilih adalah panel induknya.
     private GameObject FindPanel(string keyword)
     {
         GameObject best = null;
@@ -207,7 +235,6 @@ public class EndScreenSFX : MonoBehaviour
 
     // =====================================
     // PANGGILAN KE MANAGER LAIN (LEWAT REFLECTION)
-    // Tidak error jika script tujuan tidak ada di project.
     // =====================================
 
     private static void DuckMusic(float seconds, float multiplier)
