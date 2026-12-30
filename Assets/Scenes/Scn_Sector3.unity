@@ -110780,18 +110780,12 @@ Transform:
   m_Children: []
   m_Father: {fileID: 966044304}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-<<<<<<< Updated upstream
 --- !u!61 &1484709429
 BoxCollider2D:
-=======
---- !u!1 &1495977091
-GameObject:
->>>>>>> Stashed changes
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-<<<<<<< Updated upstream
   m_GameObject: {fileID: 1484709426}
   m_Enabled: 1
   serializedVersion: 3
@@ -110832,61 +110826,6 @@ GameObject:
   m_AutoTiling: 0
   m_Size: {x: 6.5416665, y: 2.375}
   m_EdgeRadius: 0
-=======
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1495977093}
-  - component: {fileID: 1495977092}
-  m_Layer: 0
-  m_Name: TileAssetFootstep
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1495977092
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1495977091}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5ad2b50b3b15bbf41b4dee2e1cf17a0f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TileAssetFootstep
-  rules:
-  - label: Batu
-    tileAssets:
-    - {fileID: 0}
-    clips: []
-    volumeMultiplier: 0
-  defaultClips: []
-  baseVolume: 0.8
-  walkStepInterval: 0.45
-  runStepInterval: 0.3
-  runSpeedThreshold: 6.2
-  minMoveSpeed: 0.4
-  pitchRange: {x: 0.94, y: 1.06}
-  footOffset: {x: 0, y: -0.3}
-  logTileAsset: 0
---- !u!4 &1495977093
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1495977091}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 71.67474, y: -59.45773, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
->>>>>>> Stashed changes
 --- !u!1 &1506051947
 GameObject:
   m_ObjectHideFlags: 0
@@ -122876,10 +122815,4 @@ SceneRoots:
   - {fileID: 884215378}
   - {fileID: 1719797326}
   - {fileID: 731586241}
-<<<<<<< Updated upstream
   - {fileID: 82981308}
-=======
-  - {fileID: 332715161}
-  - {fileID: 1952710975}
-  - {fileID: 1495977093}
->>>>>>> Stashed changes
