@@ -71463,6 +71463,34 @@ PrefabInstance:
       propertyPath: m_Name
       value: MusicManager
       objectReference: {fileID: 0}
+    - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
+      propertyPath: duckOnGamepad
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
+      propertyPath: duckOnKeyboard
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
+      propertyPath: duckingEnabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
+      propertyPath: duckOnMouseClick
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
+      propertyPath: tracks.Array.data[2].volume
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
+      propertyPath: tracks.Array.data[3].volume
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
+      propertyPath: tracks.Array.data[4].volume
+      value: 0.25
+      objectReference: {fileID: 0}
     - target: {fileID: 6205861744079442578, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
       propertyPath: m_LocalPosition.x
       value: 51.7021
@@ -143233,16 +143261,16 @@ MonoBehaviour:
       weight: 2
     interval: {x: 8, y: 20}
     firstDelay: 4
-  masterVolume: 0.7
+  masterVolume: 0.6
   pitchVariation: 0
   volumeVariation: 0.15
   panRange: 0.7
   fadeIn: 0.4
   fadeOut: 0.6
-  requireMusic: 1
+  requireMusic: 0
   musicAudibleThreshold: 0.02
-  followMusicDucking: 1
-  softenHighs: 1
+  followMusicDucking: 0
+  softenHighs: 0
   lowPassCutoff: 9000
   allowOverlap: 0
   pauseWhenTimeStopped: 1
@@ -143635,9 +143663,9 @@ MonoBehaviour:
   uiOffset: {x: 0, y: 2, z: 0}
   interruptRecoverySeconds: 0.25
   sweepLoopClip: {fileID: 8300000, guid: 851c00b79b0d1c94c8e7487f3627c8ee, type: 3}
-  sweepLoopVolume: 0.5
+  sweepLoopVolume: 0.52
   cleaningSFX: {fileID: 8300000, guid: 8e7af3eb73843b94689c19562e5c787b, type: 3}
-  cleaningSFXVolume: 0.5
+  cleaningSFXVolume: 0.52
   animator: {fileID: 0}
   sweepBoolParameter: IsSweeping
   sweepDirXParameter: SweepX
@@ -143978,7 +144006,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerBumpSFX
   bumpClips:
   - {fileID: 8300000, guid: e22c251e4e905b24ebd5e9287a6f0a96, type: 3}
-  volume: 0.5
+  volume: 0.4
   pitchVariation: 0
   minImpactSpeed: 1.5
   fullVolumeSpeed: 6
@@ -144015,7 +144043,7 @@ MonoBehaviour:
     tilemapName: 
     clips:
     - {fileID: 8300000, guid: 34a85116d91f2b14d8df397d4ebd9b55, type: 3}
-    volumeMultiplier: 0.5
+    volumeMultiplier: 0.65
   footOffset: {x: 0, y: -0.3}
   logSurface: 0
 --- !u!114 &1528455361
