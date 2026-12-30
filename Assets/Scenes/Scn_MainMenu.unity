@@ -3562,11 +3562,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIAudioManager
   navigateClip: {fileID: 8300000, guid: ed1f8c74f213f684c8e550195efbec17, type: 3}
-  navigateVolume: 0.67
+  navigateVolume: 0.5
   clickOpenClip: {fileID: 8300000, guid: 9b587b29d27fba24eb876b88623722cf, type: 3}
-  clickOpenVolume: 0.67
+  clickOpenVolume: 0.5
   clickCloseClip: {fileID: 8300000, guid: 9a8e7bf9bf446bd49b8020a4ee8c97aa, type: 3}
-  clickCloseVolume: 0.67
+  clickCloseVolume: 0.5
   autoAttachToButtons: 1
 --- !u!4 &993041382
 Transform:
@@ -7597,26 +7597,6 @@ PrefabInstance:
       value: MusicManager
       objectReference: {fileID: 0}
     - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
-      propertyPath: duckOnGamepad
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
-      propertyPath: duckOnKeyboard
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
-      propertyPath: duckingEnabled
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
-      propertyPath: duckOnMouseMove
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
-      propertyPath: duckOnMouseClick
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
       propertyPath: tracks.Array.data[0].clip
       value: 
       objectReference: {fileID: 8300000, guid: 6690cd3c093de034ba2ae726032a0002, type: 3}
@@ -7630,15 +7610,15 @@ PrefabInstance:
       objectReference: {fileID: 8300000, guid: fca51692f075bf347bc1b77f963d1bbd, type: 3}
     - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
       propertyPath: tracks.Array.data[2].volume
-      value: 0.25
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
       propertyPath: tracks.Array.data[3].volume
-      value: 0.25
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 1718413824787834480, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
       propertyPath: tracks.Array.data[4].volume
-      value: 0.25
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 6205861744079442578, guid: d9f285a4d3b97f4418d86a5f4bfd6abc, type: 3}
       propertyPath: m_LocalPosition.x
